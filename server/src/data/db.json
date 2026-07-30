@@ -1,0 +1,148 @@
+{
+  "profiles": {
+    "user_Z2FuZXNobWV0a3U3": {
+      "tenantId": "user_Z2FuZXNobWV0a3U3",
+      "businessName": "GANESH METKU",
+      "legalName": "GANESH",
+      "gstin": "29ABCDE1234F1Z8",
+      "stateCode": "29",
+      "stateName": "Karnataka",
+      "phone": "8433877355",
+      "email": "ganeshmetku7832@gmail.com",
+      "addressLine1": "Murdha Village Uttan Road Bhayandar West",
+      "addressLine2": "",
+      "city": "Mumbai",
+      "pincode": "401101",
+      "bankName": "CANERA BANK",
+      "accountName": "GANESH KRISHNA METKU",
+      "accountNumber": "110004983114",
+      "ifscCode": "CNRB0001483",
+      "branchName": "",
+      "logoUrl": "",
+      "defaultTerms": "1. Goods once sold will not be taken back.\n2. Payment due within 15 days of invoice date.",
+      "isProfileComplete": true,
+      "updatedAt": "2026-07-30T03:13:00.787Z"
+    }
+  },
+  "items": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "name": "CEMEENT",
+        "hsnCode": "3454",
+        "price": 1300,
+        "uom": "Pcs",
+        "gstRate": 5,
+        "description": "OK",
+        "createdAt": "2026-07-30T03:03:00.858Z",
+        "updatedAt": "2026-07-30T03:03:00.858Z",
+        "id": "item_1785380580858_7ivzcq"
+      }
+    ]
+  },
+  "customers": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "name": "SHARMA",
+        "gstin": "",
+        "stateCode": "27",
+        "stateName": "Maharashtra",
+        "phone": "8433877355",
+        "email": "ganeshmetku7832@gmail.com",
+        "addressLine1": "SADANAND NAGAR , MURDHGA GOAN , UTTAN ROAD , BHAYANDER WEST",
+        "addressLine2": "",
+        "city": "Mumbai",
+        "pincode": "401101",
+        "shippingAddressLine1": "SADANAND NAGAR , MURDHGA GOAN , UTTAN ROAD , BHAYANDER WEST",
+        "shippingCity": "Mumbai",
+        "shippingStateCode": "27",
+        "shippingPincode": "401101",
+        "createdAt": "2026-07-30T03:04:58.099Z",
+        "updatedAt": "2026-07-30T03:04:58.099Z",
+        "id": "cust_1785380698099_4wxyqg"
+      }
+    ]
+  },
+  "invoices": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "invoiceNumber": "INV-2026-0001",
+        "invoiceDate": "2026-07-30",
+        "dueDate": "2026-08-14",
+        "customer": {
+          "id": "",
+          "name": "First",
+          "gstin": "2700F485CFFFF8F",
+          "stateCode": "27",
+          "stateName": "Maharashtra",
+          "phone": "08433877355",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": ""
+        },
+        "business": {
+          "businessName": "My Business",
+          "legalName": "",
+          "gstin": "",
+          "stateCode": "27",
+          "stateName": "Maharashtra",
+          "phone": "",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": "",
+          "bankName": "",
+          "accountNumber": "",
+          "ifscCode": "",
+          "logoUrl": ""
+        },
+        "items": [
+          {
+            "name": "CEMENT",
+            "hsnCode": "3434",
+            "quantity": 10,
+            "rate": 399,
+            "uom": "Pcs",
+            "gstRate": 5,
+            "taxableValue": 3990,
+            "cgstAmount": 99.75,
+            "sgstAmount": 99.75,
+            "igstAmount": 0,
+            "itemTotal": 4189.5
+          }
+        ],
+        "isIntraState": true,
+        "subtotal": 3990,
+        "totalCgst": 99.75,
+        "totalSgst": 99.75,
+        "totalIgst": 0,
+        "totalTax": 199.5,
+        "roundOff": 0.5,
+        "grandTotal": 4190,
+        "notes": "Thank you for doing business with us!",
+        "terms": "Goods once sold will not be taken back.",
+        "status": "UNPAID",
+        "createdAt": "2026-07-30T03:02:33.380Z",
+        "updatedAt": "2026-07-30T03:02:33.380Z",
+        "id": "inv_1785380553380_l6u48j"
+      }
+    ]
+  },
+  "counters": {
+    "user_Z2FuZXNobWV0a3U3": 1
+  },
+  "subscriptions": {
+    "user_Z2FuZXNobWV0a3U3": {
+      "plan": "PRO_MONTHLY",
+      "status": "ACTIVE",
+      "isPro": true,
+      "paymentId": "pay_sim_1785381213860",
+      "orderId": "order_1785381212356_mndap7",
+      "activatedAt": "2026-07-30T03:13:33.867Z",
+      "expiresAt": "2026-08-29T03:13:33.867Z"
+    }
+  }
+}

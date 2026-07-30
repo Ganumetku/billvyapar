@@ -1,0 +1,16 @@
+{
+  "name": "gst-invoice-generator-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-Tenant SaaS GST Invoice Generator Root Workspace",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "install:all": "npm install --prefix server && npm install --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "vercel": "^58.4.0"
+  }
+}
