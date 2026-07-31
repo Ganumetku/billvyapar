@@ -108,13 +108,43 @@ export default function Invoices() {
   };
 
   const handleDownloadPDF = async (invoice) => {
-    const doc = await generateInvoicePDF(invoice);
-    doc.save(`Invoice_${invoice.invoiceNumber}.pdf`);
+    try {
+      const doc = await generateInvoicePDF(invoice);
+      doc.save(`Invoice_${invoice.invoiceNumber}.pdf`);
+    } catch (err) {
+      console.error('PDF Download Error:', err);
+      alert('Failed to generate PDF. Please try again.');
+    }
   };
 
-  const handleWhatsAppShare = (invoice) => {
+  const handleWhatsAppShare = async (invoice) => {
+    try {
+      const doc = await generateInvoicePDF(invoice);
+      const pdfBlob = doc.output('blob');
+      const fileName = `Invoice_${invoice.invoiceNumber}.pdf`;
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+      // If Mobile browser supports file sharing via Web Share API
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          title: `Invoice #${invoice.invoiceNumber}`,
+          text: `Tax Invoice #${invoice.invoiceNumber} from ${invoice.business?.businessName || 'our business'}`,
+          files: [pdfFile]
+        });
+        return;
+      }
+    } catch (err) {
+      console.warn('Web share file failed or cancelled by user:', err);
+    }
+
+    // Fallback for desktop browsers: Download PDF and open WhatsApp Web with text
+    try {
+      const doc = await generateInvoicePDF(invoice);
+      doc.save(`Invoice_${invoice.invoiceNumber}.pdf`);
+    } catch (e) {}
+
     const totalVal = getInvoiceGrandTotal(invoice).toLocaleString('en-IN');
-    const message = `Hello ${invoice.customer?.name || 'Customer'},\n\nHere is your Tax Invoice *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n*Total Amount:* ₹${totalVal}.00\n*Date:* ${invoice.invoiceDate || ''}\n\nThank you for doing business with us!`;
+    const message = `Hello ${invoice.customer?.name || 'Customer'},\n\nHere is your Tax Invoice *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n*Total Amount:* ₹${totalVal}.00\n*Date:* ${invoice.invoiceDate || ''}\n\n(PDF file downloaded to your device)\n\nThank you for doing business with us!`;
     const encoded = encodeURIComponent(message);
     const phone = invoice.customer?.phone ? invoice.customer.phone.replace(/\D/g, '') : '';
     const url = phone ? `https://wa.me/91${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;

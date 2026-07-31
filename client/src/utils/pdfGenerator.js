@@ -202,37 +202,45 @@ export async function generateInvoicePDF(invoice) {
   const sumX = 196 - sumWidth;
   let sY = finalY;
 
+  const subtotalVal = parseFloat(invoice.subtotal) || 0;
+  const flatDiscVal = parseFloat(invoice.flatDiscount) || 0;
+  const cgstVal = parseFloat(invoice.totalCgst) || 0;
+  const sgstVal = parseFloat(invoice.totalSgst) || 0;
+  const igstVal = parseFloat(invoice.totalIgst) || 0;
+  const roundOffVal = parseFloat(invoice.roundOff) || 0;
+  const grandTotalVal = parseFloat(invoice.grandTotal) || 0;
+
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(71, 85, 105);
 
   doc.text('Gross Subtotal:', sumX, sY);
-  doc.text(`₹${(invoice.subtotal + (invoice.flatDiscount || 0)).toFixed(2)}`, 196, sY, { align: 'right' });
+  doc.text(`₹${(subtotalVal + flatDiscVal).toFixed(2)}`, 196, sY, { align: 'right' });
   sY += 5;
 
-  if (invoice.flatDiscount > 0) {
+  if (flatDiscVal > 0) {
     doc.text('Discount (Flat):', sumX, sY);
-    doc.text(`-₹${invoice.flatDiscount.toFixed(2)}`, 196, sY, { align: 'right' });
+    doc.text(`-₹${flatDiscVal.toFixed(2)}`, 196, sY, { align: 'right' });
     sY += 5;
   }
 
   if (isIntraState) {
     doc.text('CGST:', sumX, sY);
-    doc.text(`₹${(invoice.totalCgst || 0).toFixed(2)}`, 196, sY, { align: 'right' });
+    doc.text(`₹${cgstVal.toFixed(2)}`, 196, sY, { align: 'right' });
     sY += 5;
 
     doc.text('SGST:', sumX, sY);
-    doc.text(`₹${(invoice.totalSgst || 0).toFixed(2)}`, 196, sY, { align: 'right' });
+    doc.text(`₹${sgstVal.toFixed(2)}`, 196, sY, { align: 'right' });
     sY += 5;
   } else {
     doc.text('IGST:', sumX, sY);
-    doc.text(`₹${(invoice.totalIgst || 0).toFixed(2)}`, 196, sY, { align: 'right' });
+    doc.text(`₹${igstVal.toFixed(2)}`, 196, sY, { align: 'right' });
     sY += 5;
   }
 
-  if (invoice.roundOff !== 0) {
+  if (roundOffVal !== 0) {
     doc.text('Round Off:', sumX, sY);
-    doc.text(`₹${(invoice.roundOff || 0).toFixed(2)}`, 196, sY, { align: 'right' });
+    doc.text(`₹${roundOffVal.toFixed(2)}`, 196, sY, { align: 'right' });
     sY += 5;
   }
 
@@ -245,7 +253,7 @@ export async function generateInvoicePDF(invoice) {
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(...primaryColor);
   doc.text('Grand Total:', sumX, sY);
-  doc.text(`₹${(invoice.grandTotal || 0).toLocaleString('en-IN')}.00`, 196, sY, { align: 'right' });
+  doc.text(`₹${grandTotalVal.toLocaleString('en-IN')}.00`, 196, sY, { align: 'right' });
   sY += 8;
 
   // Amount in Words
@@ -257,7 +265,7 @@ export async function generateInvoicePDF(invoice) {
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  const words = numberToWordsINR(invoice.grandTotal || 0);
+  const words = numberToWordsINR(grandTotalVal);
   doc.text(words, 14, finalY + 4.5);
 
   // Bank Details & Signatory
