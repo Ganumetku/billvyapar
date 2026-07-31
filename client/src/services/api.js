@@ -19,6 +19,96 @@ function getLocalStore() {
   }
 }
 
+// Background Supabase Sync Helper
+async function syncToSupabase(table, action, data, tenantId) {
+  if (!isSupabaseConfigured() || !supabase) return;
+  try {
+    if (table === 'invoices') {
+      if (action === 'upsert' && data) {
+        await supabase.from('invoices').upsert({
+          user_id: tenantId,
+          invoice_number: data.invoiceNumber || 'INV-001',
+          invoice_date: data.invoiceDate || new Date().toISOString().split('T')[0],
+          due_date: data.dueDate || null,
+          customer: data.customer || {},
+          business: data.business || {},
+          items: data.items || [],
+          transport: data.transport || {},
+          subtotal: parseFloat(data.subtotal) || 0,
+          flat_discount: parseFloat(data.flatDiscount) || 0,
+          total_tax: parseFloat(data.totalTax) || 0,
+          total_cgst: parseFloat(data.totalCgst) || 0,
+          total_sgst: parseFloat(data.totalSgst) || 0,
+          total_igst: parseFloat(data.totalIgst) || 0,
+          round_off: parseFloat(data.roundOff) || 0,
+          grand_total: parseFloat(data.grandTotal) || 0,
+          status: data.status || 'UNPAID',
+          is_intra_state: data.isIntraState !== undefined ? data.isIntraState : true,
+          notes: data.notes || '',
+          terms: data.terms || ''
+        });
+      } else if (action === 'delete' && data) {
+        await supabase.from('invoices').delete().eq('invoice_number', data);
+      }
+    } else if (table === 'customers') {
+      if (action === 'upsert' && data) {
+        await supabase.from('customers').upsert({
+          user_id: tenantId,
+          name: data.name,
+          gstin: data.gstin || '',
+          state_code: data.stateCode || '27',
+          state_name: data.stateName || 'Maharashtra',
+          phone: data.phone || '',
+          email: data.email || '',
+          address_line1: data.addressLine1 || '',
+          city: data.city || '',
+          pincode: data.pincode || ''
+        });
+      } else if (action === 'delete' && data) {
+        await supabase.from('customers').delete().eq('id', data);
+      }
+    } else if (table === 'items') {
+      if (action === 'upsert' && data) {
+        await supabase.from('items').upsert({
+          user_id: tenantId,
+          name: data.name,
+          hsn_code: data.hsnCode || '',
+          price: parseFloat(data.price) || 0,
+          gst_rate: parseFloat(data.gstRate) || 18,
+          uom: data.uom || 'Pcs'
+        });
+      } else if (action === 'delete' && data) {
+        await supabase.from('items').delete().eq('id', data);
+      }
+    } else if (table === 'business_profiles') {
+      if (action === 'upsert' && data) {
+        await supabase.from('business_profiles').upsert({
+          user_id: tenantId,
+          trade_name: data.tradeName || data.businessName || 'Business',
+          legal_name: data.legalName || '',
+          gstin: data.gstin || '',
+          state_code: data.stateCode || '27',
+          state_name: data.stateName || 'Maharashtra',
+          phone: data.phone || '',
+          email: data.email || '',
+          address_line1: data.addressLine1 || '',
+          city: data.city || '',
+          pincode: data.pincode || '',
+          bank_name: data.bankName || '',
+          account_number: data.accountNumber || '',
+          ifsc_code: data.ifscCode || '',
+          branch_name: data.branchName || '',
+          upi_id: data.upiId || 'shop@okicici',
+          default_terms: data.defaultTerms || '',
+          logo_url: data.logoUrl || ''
+        });
+      }
+    }
+  } catch (err) {
+    console.warn('Supabase async sync notice:', err);
+  }
+}
+
 function saveLocalStore(store) {
   try {
     localStorage.setItem('billvyapar_cloud_db_v2', JSON.stringify(store));
