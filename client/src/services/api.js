@@ -41,6 +41,113 @@ function getTenantIdFromToken() {
   return 'default_tenant';
 }
 
+function calculateStatsFromInvoices(invoices = []) {
+  let totalRevenue = 0;
+  let totalGstCollected = 0;
+  let totalIgst = 0;
+  let totalCgst = 0;
+  let totalSgst = 0;
+  let unpaidAmount = 0;
+  let unpaidCount = 0;
+
+  invoices.forEach(inv => {
+    const grandTotal = parseFloat(inv.grandTotal) || 0;
+    const status = inv.status || 'UNPAID';
+    totalRevenue += grandTotal;
+
+    if (inv.items && Array.isArray(inv.items)) {
+      inv.items.forEach(item => {
+        const cgst = parseFloat(item.cgst) || 0;
+        const sgst = parseFloat(item.sgst) || 0;
+        const igst = parseFloat(item.igst) || 0;
+        totalCgst += cgst;
+        totalSgst += sgst;
+        totalIgst += igst;
+        totalGstCollected += (cgst + sgst + igst);
+      });
+    }
+
+    if (status !== 'PAID') {
+      unpaidAmount += grandTotal;
+      unpaidCount += 1;
+    }
+  });
+
+  return {
+    totalInvoices: invoices.length,
+    totalRevenue,
+    totalGstCollected,
+    totalIgst,
+    totalCgst,
+    totalSgst,
+    unpaidAmount,
+    unpaidCount
+  };
+}
+
+function calculateGstr1FromInvoices(invoices = [], selectedMonth = '') {
+  let totalTaxableValue = 0;
+  let totalTax = 0;
+  let totalIgst = 0;
+  let totalCgst = 0;
+  let totalSgst = 0;
+  let totalRevenue = 0;
+  let unpaidAmount = 0;
+  const rateWiseMap = {};
+
+  const filtered = invoices.filter(inv => {
+    if (!selectedMonth) return true;
+    return (inv.invoiceDate || '').startsWith(selectedMonth);
+  });
+
+  filtered.forEach(inv => {
+    const grandTotal = parseFloat(inv.grandTotal) || 0;
+    totalRevenue += grandTotal;
+    if (inv.status !== 'PAID') unpaidAmount += grandTotal;
+
+    if (inv.items && Array.isArray(inv.items)) {
+      inv.items.forEach(item => {
+        const rate = parseFloat(item.gstRate) || 0;
+        const taxable = parseFloat(item.taxableValue) || 0;
+        const cgst = parseFloat(item.cgst) || 0;
+        const sgst = parseFloat(item.sgst) || 0;
+        const igst = parseFloat(item.igst) || 0;
+        const taxAmount = cgst + sgst + igst;
+
+        totalTaxableValue += taxable;
+        totalTax += taxAmount;
+        totalCgst += cgst;
+        totalSgst += sgst;
+        totalIgst += igst;
+
+        if (!rateWiseMap[rate]) {
+          rateWiseMap[rate] = { gstRate: rate, taxableValue: 0, cgst: 0, sgst: 0, igst: 0, taxAmount: 0, count: 0 };
+        }
+        rateWiseMap[rate].taxableValue += taxable;
+        rateWiseMap[rate].cgst += cgst;
+        rateWiseMap[rate].sgst += sgst;
+        rateWiseMap[rate].igst += igst;
+        rateWiseMap[rate].taxAmount += taxAmount;
+        rateWiseMap[rate].count += 1;
+      });
+    }
+  });
+
+  return {
+    month: selectedMonth,
+    totalInvoices: filtered.length,
+    totalRevenue,
+    totalTaxableValue,
+    totalTax,
+    totalIgst,
+    totalCgst,
+    totalSgst,
+    unpaidAmount,
+    rateWiseSummary: Object.values(rateWiseMap),
+    invoices: filtered
+  };
+}
+
 // Request Interceptor to attach Authorization Token
 api.interceptors.request.use(async (config) => {
   try {
@@ -71,6 +178,25 @@ api.interceptors.response.use((response) => {
   if (!localStore.customers[tenantId]) localStore.customers[tenantId] = [];
   if (!localStore.invoices[tenantId]) localStore.invoices[tenantId] = [];
   if (!localStore.counters[tenantId]) localStore.counters[tenantId] = 0;
+
+  // Intercept & Hydrate Reports / Dashboard Stats
+  if (url.includes('/reports/dashboard-stats')) {
+    const userInvoices = localStore.invoices[tenantId] || [];
+    if (userInvoices.length > 0 || !response.data?.data?.totalInvoices) {
+      const calculatedStats = calculateStatsFromInvoices(userInvoices);
+      response.data = { success: true, data: calculatedStats };
+    }
+  }
+
+  if (url.includes('/reports/gstr1')) {
+    const userInvoices = localStore.invoices[tenantId] || [];
+    const urlObj = new URL('http://dummy.com' + url);
+    const monthParam = urlObj.searchParams.get('month') || '';
+    if (userInvoices.length > 0 || !response.data?.data?.totalInvoices) {
+      const calculatedGstr1 = calculateGstr1FromInvoices(userInvoices, monthParam);
+      response.data = { success: true, data: calculatedGstr1 };
+    }
+  }
 
   // Intercept & Mirror Profile
   if (url.includes('/profile')) {
@@ -186,6 +312,18 @@ api.interceptors.response.use((response) => {
   const userInvoices = localStore.invoices[tenantId];
 
   // Handling Fallback Reads
+  if (url.includes('/reports/dashboard-stats')) {
+    const stats = calculateStatsFromInvoices(userInvoices);
+    return Promise.resolve({ data: { success: true, data: stats } });
+  }
+
+  if (url.includes('/reports/gstr1')) {
+    const urlObj = new URL('http://dummy.com' + url);
+    const monthParam = urlObj.searchParams.get('month') || '';
+    const gstr1 = calculateGstr1FromInvoices(userInvoices, monthParam);
+    return Promise.resolve({ data: { success: true, data: gstr1 } });
+  }
+
   if (url.includes('/profile') && method === 'get') {
     return Promise.resolve({ data: { success: true, data: userProfiles } });
   }
