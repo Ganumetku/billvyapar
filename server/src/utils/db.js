@@ -1,36 +1,50 @@
 const fs = require('fs');
 const path = require('path');
 
-const DB_FILE = path.resolve(__dirname, '../data/db.json');
-const BACKUP_DIR = path.resolve(__dirname, '../data/backups');
+// On Vercel, serverless filesystem is read-only except /tmp
+const isVercel = process.env.VERCEL || process.env.NOW_REGION;
+const DB_FILE = isVercel 
+  ? path.join('/tmp', 'db.json') 
+  : path.resolve(__dirname, '../data/db.json');
+
+const BACKUP_DIR = isVercel 
+  ? path.join('/tmp', 'backups') 
+  : path.resolve(__dirname, '../data/backups');
 
 // Ensure data and backup folders exist
 function ensureDb() {
-  const dir = path.dirname(DB_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+  try {
+    const dir = path.dirname(DB_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
 
-  if (!fs.existsSync(BACKUP_DIR)) {
-    fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  }
+    if (!fs.existsSync(BACKUP_DIR)) {
+      fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    }
 
-  if (!fs.existsSync(DB_FILE)) {
-    const initialData = {
-      profiles: {},
-      items: {},
-      customers: {},
-      invoices: {},
-      counters: {},
-      subscriptions: {}
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2), 'utf8');
+    if (!fs.existsSync(DB_FILE)) {
+      const initialData = {
+        profiles: {},
+        items: {},
+        customers: {},
+        invoices: {},
+        counters: {},
+        subscriptions: {}
+      };
+      fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2), 'utf8');
+    }
+  } catch (err) {
+    console.warn('Filesystem init warning:', err.message);
   }
 }
 
 function readDb() {
   try {
     ensureDb();
+    if (!fs.existsSync(DB_FILE)) {
+      return { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {}, subscriptions: {} };
+    }
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     return JSON.parse(raw);
   } catch (err) {
@@ -46,15 +60,13 @@ function backupDb(data) {
     ensureDb();
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
     
-    // Perform automated daily rolling backup
     if (lastBackupDate !== today) {
       const backupPath = path.join(BACKUP_DIR, `db_backup_${today}.json`);
       fs.writeFileSync(backupPath, JSON.stringify(data, null, 2), 'utf8');
       lastBackupDate = today;
-      console.log(`[Backup Engine] Automatic daily database backup saved to ${backupPath}`);
     }
   } catch (err) {
-    console.error('[Backup Engine] Error creating automatic backup:', err);
+    // Ignore backup write errors on serverless
   }
 }
 
