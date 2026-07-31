@@ -67,14 +67,14 @@ export default function Admin() {
   if (!isAuthorizedOwner) {
     return (
       <div className="min-h-[75vh] bg-[#F8F9FA] flex flex-col items-center justify-center p-6 text-center space-y-4 font-sans text-slate-900">
-        <SEO title="404 Page Not Found | BillVyapar" noindex={true} />
-        <div className="text-6xl font-extrabold text-slate-300 tracking-wider">404</div>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Page Not Found</h2>
+        <SEO title="404 - Page Not Found | BillVyapar" noindex={true} />
+        <div className="text-7xl font-black text-slate-200 tracking-wider">404</div>
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">404 - Page Not Found</h2>
         <p className="text-slate-500 text-xs max-w-sm">
-          The requested URL <code className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-mono">/admin</code> was not found on this server.
+          The page you are looking for does not exist or has been moved.
         </p>
         <Link to="/" className="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-xs">
-          Return to Home Page →
+          Go Back to Home →
         </Link>
       </div>
     );
