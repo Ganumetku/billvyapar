@@ -463,7 +463,138 @@ export default function CreateInvoice() {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Item Cards View (Visible on Mobile Screens) */}
+          <div className="md:hidden space-y-4">
+            {items.map((item, idx) => {
+              const qty = parseFloat(item.quantity) || 0;
+              const rate = parseFloat(item.rate) || 0;
+              const discPct = parseFloat(item.discountPercent) || 0;
+              const gstRate = parseFloat(item.gstRate) || 0;
+              const lineTaxable = (qty * rate) - ((qty * rate) * (discPct / 100));
+              const lineTotal = lineTaxable * (1 + (gstRate / 100));
+
+              return (
+                <div key={item.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-100">
+                      Item #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeItemRow(idx)}
+                      disabled={items.length <= 1}
+                      className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Item Description *</label>
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => updateItemRow(idx, 'name', e.target.value)}
+                      placeholder="Item or Service Name"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-indigo-500"
+                      required
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">HSN/SAC</label>
+                      <input
+                        type="text"
+                        value={item.hsnCode}
+                        onChange={(e) => updateItemRow(idx, 'hsnCode', e.target.value)}
+                        placeholder="e.g. 8471"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Catalog Select</label>
+                      <select
+                        onChange={(e) => handleSelectItemCatalog(idx, e.target.value)}
+                        className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs focus:outline-none"
+                      >
+                        <option value="">Select Item...</option>
+                        {savedItems.map(i => (
+                          <option key={i.id} value={i.id}>{i.name} (₹{i.price})</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Quantity</label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.quantity}
+                        onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Unit (UOM)</label>
+                      <select
+                        value={item.uom}
+                        onChange={(e) => updateItemRow(idx, 'uom', e.target.value)}
+                        className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs focus:outline-none font-medium"
+                      >
+                        {UOM_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-700 mb-1">Rate (₹)</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={item.rate}
+                        onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
+                        className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-right focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-700 mb-1">Disc (%)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={item.discountPercent || 0}
+                        onChange={(e) => updateItemRow(idx, 'discountPercent', e.target.value)}
+                        placeholder="0%"
+                        className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-700 mb-1">GST %</label>
+                      <select
+                        value={item.gstRate}
+                        onChange={(e) => updateItemRow(idx, 'gstRate', e.target.value)}
+                        className="w-full px-1 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none"
+                      >
+                        {GST_RATES.map(r => <option key={r} value={r}>{r}%</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+                    <span className="text-slate-500 font-medium">Line Total (incl. GST):</span>
+                    <span className="font-extrabold text-slate-900 text-sm">₹{lineTotal.toFixed(2)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Items Table View (Visible on Tablet & Desktop) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
