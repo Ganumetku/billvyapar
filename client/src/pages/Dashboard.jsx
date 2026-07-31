@@ -73,21 +73,41 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Trial Banner */}
-      {subStatus && !subStatus.isPro && (
-        <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 flex items-center justify-between gap-4">
+      {/* Trial Status Banners */}
+      {subStatus && subStatus.isTrialExpired && (
+        <div className="bg-rose-50 rounded-xl p-4 sm:p-5 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Clock className="w-5 h-5 text-amber-700 shrink-0" />
-            <div className="text-sm">
-              <span className="font-semibold text-amber-950">15-Day Free Trial Active</span>
-              <span className="text-amber-800 ml-2">({subStatus.daysRemaining || 14} days remaining)</span>
+            <div className="h-10 w-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="font-bold text-rose-950 text-sm">Your 15-Day Free Trial Has Expired</div>
+              <div className="text-rose-700 text-xs mt-0.5">Upgrade to Pro to unlock UPI QR Codes, Logo Branding, and GSTR-1 Exports!</div>
             </div>
           </div>
           <Link
             to="/subscription"
-            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors shrink-0"
+            className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition-colors shrink-0 shadow-xs"
           >
-            Upgrade Pro
+            Upgrade Pro Now (₹1,999/Yr)
+          </Link>
+        </div>
+      )}
+
+      {subStatus && !subStatus.isPro && !subStatus.isTrialExpired && (
+        <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Clock className="w-5 h-5 text-amber-700 shrink-0" />
+            <div className="text-sm">
+              <span className="font-bold text-amber-950">⚡ 15-Day Free PRO Trial Active</span>
+              <span className="text-amber-800 ml-2">({subStatus.daysRemaining} days remaining)</span>
+            </div>
+          </div>
+          <Link
+            to="/subscription"
+            className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors shrink-0 shadow-xs"
+          >
+            Upgrade Pro Plan
           </Link>
         </div>
       )}

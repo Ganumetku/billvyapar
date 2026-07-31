@@ -424,6 +424,60 @@ api.interceptors.response.use((response) => {
   const userCustomers = localStore.customers[tenantId];
   const userInvoices = localStore.invoices[tenantId];
 
+  if (url.includes('/subscription/status')) {
+    if (!localStore.subscriptions) localStore.subscriptions = {};
+    let sub = localStore.subscriptions[tenantId];
+    if (!sub) {
+      const now = new Date();
+      sub = {
+        plan: 'FREE_TRIAL',
+        status: 'ACTIVE',
+        trialStartDate: now.toISOString(),
+        trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
+        isPro: false
+      };
+      localStore.subscriptions[tenantId] = sub;
+      saveLocalStore(localStore);
+    }
+    const nowMs = Date.now();
+    const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
+    const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
+    const isTrialExpired = !sub.isPro && daysRemaining <= 0;
+    const isPro = sub.isPro || (daysRemaining > 0);
+
+    return Promise.resolve({
+      data: {
+        success: true,
+        data: {
+          ...sub,
+          isPro,
+          daysRemaining,
+          isTrialExpired,
+          planName: sub.isPro ? 'Pro Unlimited Plan' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
+        }
+      }
+    });
+  }
+
+  if (url.includes('/subscription/activate')) {
+    if (!localStore.subscriptions) localStore.subscriptions = {};
+    const activatedSub = {
+      plan: 'PRO_UNLIMITED',
+      status: 'ACTIVE',
+      isPro: true,
+      activatedAt: new Date().toISOString()
+    };
+    localStore.subscriptions[tenantId] = activatedSub;
+    saveLocalStore(localStore);
+    return Promise.resolve({
+      data: {
+        success: true,
+        data: activatedSub,
+        message: '🎉 Pro Subscription Activated Successfully!'
+      }
+    });
+  }
+
   // Handling Fallback Reads
   if (url.includes('/reports/dashboard-stats')) {
     const stats = calculateStatsFromInvoices(userInvoices);
