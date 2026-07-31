@@ -14,9 +14,24 @@ import {
   Phone
 } from 'lucide-react';
 
+function getCachedCustomers() {
+  try {
+    const raw = localStorage.getItem('billvyapar_cloud_db_v2');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const keys = Object.keys(parsed.customers || {});
+      if (keys.length > 0 && parsed.customers[keys[0]]?.length > 0) {
+        return parsed.customers[keys[0]];
+      }
+    }
+  } catch (e) {}
+  return [];
+}
+
 export default function Customers() {
-  const [customers, setCustomers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedCustomers();
+  const [customers, setCustomers] = useState(initialCache);
+  const [loading, setLoading] = useState(initialCache.length === 0);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modal State
@@ -40,9 +55,8 @@ export default function Customers() {
 
   const fetchCustomers = async () => {
     try {
-      setLoading(true);
       const res = await api.get('/customers');
-      if (res.data.success) {
+      if (res.data?.success && res.data?.data) {
         setCustomers(res.data.data);
       }
     } catch (err) {
@@ -212,7 +226,11 @@ export default function Customers() {
       {/* Customers Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading customers...</div>
+          <div className="p-6 space-y-4 animate-pulse">
+            <div className="h-6 bg-slate-100 rounded w-1/4"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+          </div>
         ) : filteredCustomers.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Users className="w-12 h-12 text-slate-300 mx-auto" />

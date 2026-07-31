@@ -15,9 +15,24 @@ import {
 const GST_RATES = [0, 5, 12, 18, 28];
 const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.Ft', 'Pack'];
 
+function getCachedItems() {
+  try {
+    const raw = localStorage.getItem('billvyapar_cloud_db_v2');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const keys = Object.keys(parsed.items || {});
+      if (keys.length > 0 && parsed.items[keys[0]]?.length > 0) {
+        return parsed.items[keys[0]];
+      }
+    }
+  } catch (e) {}
+  return [];
+}
+
 export default function Items() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedItems();
+  const [items, setItems] = useState(initialCache);
+  const [loading, setLoading] = useState(initialCache.length === 0);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modal State
@@ -38,9 +53,8 @@ export default function Items() {
 
   const fetchItems = async () => {
     try {
-      setLoading(true);
       const res = await api.get('/items');
-      if (res.data.success) {
+      if (res.data?.success && res.data?.data) {
         setItems(res.data.data);
       }
     } catch (err) {
@@ -192,7 +206,11 @@ export default function Items() {
       {/* Items Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading catalog...</div>
+          <div className="p-6 space-y-4 animate-pulse">
+            <div className="h-6 bg-slate-100 rounded w-1/4"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+          </div>
         ) : filteredItems.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Package className="w-12 h-12 text-slate-300 mx-auto" />

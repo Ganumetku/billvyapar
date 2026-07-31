@@ -93,18 +93,7 @@ export default function Subscription() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center text-slate-500 text-sm">
-        <SEO 
-          title="Pricing &amp; Pro Plans - BillVyapar GST Billing"
-          description="Affordable GST billing subscription plans for Indian businesses. Unlimited invoices, custom logos, PDF downloads, and GSTR reports."
-          canonicalUrl="https://billvyapar.vercel.app/subscription"
-        />
-        Loading subscription plan...
-      </div>
-    );
-  }
+
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">

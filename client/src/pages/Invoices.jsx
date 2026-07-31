@@ -44,10 +44,25 @@ function getInvoiceGrandTotal(inv) {
   return Math.round(sum);
 }
 
+function getCachedInvoices() {
+  try {
+    const raw = localStorage.getItem('billvyapar_cloud_db_v2');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const keys = Object.keys(parsed.invoices || {});
+      if (keys.length > 0 && parsed.invoices[keys[0]]?.length > 0) {
+        return parsed.invoices[keys[0]];
+      }
+    }
+  } catch (e) {}
+  return [];
+}
+
 export default function Invoices() {
   const navigate = useNavigate();
-  const [invoices, setInvoices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedInvoices();
+  const [invoices, setInvoices] = useState(initialCache);
+  const [loading, setLoading] = useState(initialCache.length === 0);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedInvoice, setSelectedInvoice] = useState(null);
@@ -56,9 +71,8 @@ export default function Invoices() {
 
   const fetchInvoices = async () => {
     try {
-      setLoading(true);
       const res = await api.get('/invoices');
-      if (res.data.success) {
+      if (res.data?.success && res.data?.data) {
         setInvoices(res.data.data);
       }
     } catch (err) {
@@ -237,7 +251,11 @@ export default function Invoices() {
       {/* Invoices List Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading invoices...</div>
+          <div className="p-6 space-y-4 animate-pulse">
+            <div className="h-6 bg-slate-100 rounded w-1/4"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+            <div className="h-12 bg-slate-100 rounded w-full"></div>
+          </div>
         ) : filteredInvoices.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FileText className="w-12 h-12 text-slate-300 mx-auto" />
