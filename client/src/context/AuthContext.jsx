@@ -154,10 +154,19 @@ export function AuthProvider({ children }) {
     setCurrentUser(null);
   }
 
-  async function resetPassword(email) {
+  async function resetPassword(email, newPassword) {
     if (!isDemoMode && auth) {
       return await sendPasswordResetEmail(auth, email);
     } else {
+      const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
+      const normalizedEmail = (email || '').toLowerCase().trim();
+      if (!usersDb[normalizedEmail]) {
+        throw new Error('No registered account found with this email address.');
+      }
+      if (newPassword) {
+        usersDb[normalizedEmail].password = newPassword;
+        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
+      }
       return true;
     }
   }
