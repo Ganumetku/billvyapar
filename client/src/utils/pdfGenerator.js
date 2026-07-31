@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import QRCode from 'qrcode';
 import { numberToWordsINR } from './numberToWordsINR';
 
@@ -162,7 +162,7 @@ export async function generateInvoicePDF(invoice) {
     }
   });
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: tableStartY,
     head: tableHeaders,
     body: tableRows,
@@ -195,7 +195,7 @@ export async function generateInvoicePDF(invoice) {
     }
   });
 
-  const finalY = doc.lastAutoTable.finalY + 6;
+  const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? (doc.lastAutoTable.finalY + 6) : 140;
 
   // Summary Box (Right Aligned)
   const sumWidth = 85;

@@ -110,10 +110,18 @@ export default function Invoices() {
   const handleDownloadPDF = async (invoice) => {
     try {
       const doc = await generateInvoicePDF(invoice);
-      doc.save(`Invoice_${invoice.invoiceNumber}.pdf`);
+      const pdfBlob = doc.output('blob');
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `Invoice_${invoice.invoiceNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
     } catch (err) {
       console.error('PDF Download Error:', err);
-      alert('Failed to generate PDF. Please try again.');
+      alert('Failed to generate PDF: ' + (err?.message || 'Unknown error'));
     }
   };
 
