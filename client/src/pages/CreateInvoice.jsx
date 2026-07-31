@@ -50,10 +50,16 @@ export default function CreateInvoice() {
   const [customerCity, setCustomerCity] = useState('');
   const [customerPincode, setCustomerPincode] = useState('');
 
-  // Dynamic Line Items
+  // Dynamic Line Items & Discounts
   const [items, setItems] = useState([
-    { id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, uom: 'Pcs', gstRate: 18 }
+    { id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }
   ]);
+  const [flatDiscount, setFlatDiscount] = useState(0);
+
+  // Optional Transport / E-Way Bill Details
+  const [vehicleNumber, setVehicleNumber] = useState('');
+  const [transporterName, setTransporterName] = useState('');
+  const [lrNumber, setLrNumber] = useState('');
 
   // Footer & Terms
   const [notes, setNotes] = useState('');
@@ -171,7 +177,7 @@ export default function CreateInvoice() {
   const addItemRow = () => {
     setItems(prev => [
       ...prev,
-      { id: String(Date.now()), name: '', hsnCode: '', quantity: 1, rate: 0, uom: 'Pcs', gstRate: 18 }
+      { id: String(Date.now()), name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }
     ]);
   };
 
@@ -184,11 +190,11 @@ export default function CreateInvoice() {
     setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
   };
 
-  // Real-Time Tax Split Calculations
+  // Real-Time Tax Split & Discount Calculations
   const businessStateCode = businessProfile?.stateCode || '27';
   const isIntraState = String(businessStateCode) === String(customerStateCode);
 
-  let subtotal = 0;
+  let rawSubtotal = 0;
   let totalCgst = 0;
   let totalSgst = 0;
   let totalIgst = 0;
@@ -196,10 +202,13 @@ export default function CreateInvoice() {
   const calculatedItems = items.map(item => {
     const qty = parseFloat(item.quantity) || 0;
     const rate = parseFloat(item.rate) || 0;
+    const discPct = parseFloat(item.discountPercent) || 0;
     const gstRate = parseFloat(item.gstRate) || 0;
 
-    const taxableValue = Math.round(qty * rate * 100) / 100;
-    subtotal += taxableValue;
+    const baseGross = qty * rate;
+    const discAmount = Math.round((baseGross * (discPct / 100)) * 100) / 100;
+    const taxableValue = Math.max(0, Math.round((baseGross - discAmount) * 100) / 100);
+    rawSubtotal += taxableValue;
 
     const totalTaxForLine = Math.round(taxableValue * (gstRate / 100) * 100) / 100;
     let cgst = 0;
@@ -220,6 +229,8 @@ export default function CreateInvoice() {
 
     return {
       ...item,
+      discountPercent: discPct,
+      discountAmount: discAmount,
       taxableValue,
       cgst,
       sgst,
@@ -228,6 +239,8 @@ export default function CreateInvoice() {
     };
   });
 
+  const flatDiscVal = parseFloat(flatDiscount) || 0;
+  const subtotal = Math.max(0, rawSubtotal - flatDiscVal);
   const totalTax = isIntraState ? (totalCgst + totalSgst) : totalIgst;
   const unroundedGrandTotal = subtotal + totalTax;
   const grandTotal = Math.round(unroundedGrandTotal);
@@ -267,7 +280,13 @@ export default function CreateInvoice() {
           city: customerCity.trim(),
           pincode: customerPincode.trim()
         },
+        transport: {
+          vehicleNumber: vehicleNumber.trim().toUpperCase(),
+          transporterName: transporterName.trim(),
+          lrNumber: lrNumber.trim()
+        },
         items: calculatedItems,
+        flatDiscount: flatDiscVal,
         subtotal,
         totalTax,
         totalCgst,
@@ -451,91 +470,158 @@ export default function CreateInvoice() {
                   <th className="py-2.5 px-3">HSN/SAC</th>
                   <th className="py-2.5 px-3 text-center">Qty</th>
                   <th className="py-2.5 px-3">UOM</th>
-                  <th className="py-2.5 px-3 text-right">Unit Rate (₹)</th>
+                  <th className="py-2.5 px-3">Unit Rate (₹)</th>
+                  <th className="py-2.5 px-3 text-center">Disc (%)</th>
                   <th className="py-2.5 px-3 text-center">GST %</th>
                   <th className="py-2.5 px-3 text-right">Total (₹)</th>
                   <th className="py-2.5 px-3 text-center"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
-                {items.map((item, idx) => (
-                  <tr key={item.id}>
-                    <td className="py-2.5 px-3 min-w-[200px]">
-                      <input
-                        type="text"
-                        value={item.name}
-                        onChange={(e) => updateItemRow(idx, 'name', e.target.value)}
-                        placeholder="Item or Service Name"
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
-                        required
-                      />
-                    </td>
-                    <td className="py-2.5 px-3 w-28">
-                      <input
-                        type="text"
-                        value={item.hsnCode}
-                        onChange={(e) => updateItemRow(idx, 'hsnCode', e.target.value)}
-                        placeholder="HSN"
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500 font-mono"
-                      />
-                    </td>
-                    <td className="py-2.5 px-3 w-20 text-center">
-                      <input
-                        type="number"
-                        min="1"
-                        value={item.quantity}
-                        onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
-                        className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-center font-bold focus:outline-none focus:border-indigo-500"
-                      />
-                    </td>
-                    <td className="py-2.5 px-3 w-24">
-                      <select
-                        value={item.uom}
-                        onChange={(e) => updateItemRow(idx, 'uom', e.target.value)}
-                        className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs focus:outline-none"
-                      >
-                        {UOM_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
-                      </select>
-                    </td>
-                    <td className="py-2.5 px-3 w-28 text-right">
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={item.rate}
-                        onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
-                        className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-right font-bold focus:outline-none focus:border-indigo-500"
-                      />
-                    </td>
-                    <td className="py-2.5 px-3 w-24 text-center">
-                      <select
-                        value={item.gstRate}
-                        onChange={(e) => updateItemRow(idx, 'gstRate', e.target.value)}
-                        className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold text-center focus:outline-none"
-                      >
-                        {GST_RATES.map(r => <option key={r} value={r}>{r}%</option>)}
-                      </select>
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-slate-900 text-xs">
-                      ₹{((parseFloat(item.quantity) || 0) * (parseFloat(item.rate) || 0) * (1 + (parseFloat(item.gstRate) || 0)/100)).toFixed(2)}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => removeItemRow(idx)}
-                        disabled={items.length <= 1}
-                        className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {items.map((item, idx) => {
+                  const qty = parseFloat(item.quantity) || 0;
+                  const rate = parseFloat(item.rate) || 0;
+                  const discPct = parseFloat(item.discountPercent) || 0;
+                  const gstRate = parseFloat(item.gstRate) || 0;
+                  const lineTaxable = (qty * rate) - ((qty * rate) * (discPct / 100));
+                  const lineTotal = lineTaxable * (1 + (gstRate / 100));
+
+                  return (
+                    <tr key={item.id}>
+                      <td className="py-2.5 px-3 min-w-[200px]">
+                        <input
+                          type="text"
+                          value={item.name}
+                          onChange={(e) => updateItemRow(idx, 'name', e.target.value)}
+                          placeholder="Item or Service Name"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                          required
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 w-24">
+                        <input
+                          type="text"
+                          value={item.hsnCode}
+                          onChange={(e) => updateItemRow(idx, 'hsnCode', e.target.value)}
+                          placeholder="HSN"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500 font-mono"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 w-20 text-center">
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.quantity}
+                          onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-center font-bold focus:outline-none focus:border-indigo-500"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 w-20">
+                        <select
+                          value={item.uom}
+                          onChange={(e) => updateItemRow(idx, 'uom', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs focus:outline-none"
+                        >
+                          {UOM_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
+                        </select>
+                      </td>
+                      <td className="py-2.5 px-3 w-24 text-right">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={item.rate}
+                          onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-right font-bold focus:outline-none focus:border-indigo-500"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 w-20 text-center">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          value={item.discountPercent || 0}
+                          onChange={(e) => updateItemRow(idx, 'discountPercent', e.target.value)}
+                          placeholder="0%"
+                          className="w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-center font-bold focus:outline-none focus:border-indigo-500"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 w-20 text-center">
+                        <select
+                          value={item.gstRate}
+                          onChange={(e) => updateItemRow(idx, 'gstRate', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold text-center focus:outline-none"
+                        >
+                          {GST_RATES.map(r => <option key={r} value={r}>{r}%</option>)}
+                        </select>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-bold text-slate-900 text-xs">
+                        ₹{lineTotal.toFixed(2)}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => removeItemRow(idx)}
+                          disabled={items.length <= 1}
+                          className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
 
-        {/* Section 3: Real-Time Tax Split Summary */}
+        {/* Section 3: Transport & E-Way Bill Details (Optional) */}
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 className="text-sm font-bold text-slate-900 flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-indigo-600" />
+              Transport & E-Way Bill Details (Optional)
+            </span>
+            <span className="text-[11px] font-normal text-slate-400">Required for B2B Consignments &gt; ₹50,000</span>
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-slate-700 font-bold mb-1 text-xs">Vehicle Number</label>
+              <input
+                type="text"
+                value={vehicleNumber}
+                onChange={(e) => setVehicleNumber(e.target.value)}
+                placeholder="e.g. MH-12-AB-1234"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-700 font-bold mb-1 text-xs">Transporter Name / ID</label>
+              <input
+                type="text"
+                value={transporterName}
+                onChange={(e) => setTransporterName(e.target.value)}
+                placeholder="e.g. VRL Logistics / 27AAAAA0000A1Z5"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-700 font-bold mb-1 text-xs">L.R. / E-Way Bill Number</label>
+              <input
+                type="text"
+                value={lrNumber}
+                onChange={(e) => setLrNumber(e.target.value)}
+                placeholder="e.g. LR-99881122"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Section 4: Real-Time Tax Split Summary */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between gap-6">
           <div className="space-y-2 max-w-sm">
             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Tax Calculation Type</h4>
@@ -555,8 +641,26 @@ export default function CreateInvoice() {
 
           <div className="w-full sm:w-72 space-y-2 text-xs">
             <div className="flex justify-between text-slate-600">
-              <span>Subtotal (Taxable):</span>
-              <span className="font-semibold text-slate-900">₹{subtotal.toFixed(2)}</span>
+              <span>Gross Taxable Subtotal:</span>
+              <span className="font-semibold text-slate-900">₹{rawSubtotal.toFixed(2)}</span>
+            </div>
+
+            <div className="flex items-center justify-between text-slate-700 py-1">
+              <span>Flat Invoice Discount (₹):</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={flatDiscount}
+                onChange={(e) => setFlatDiscount(e.target.value)}
+                placeholder="0"
+                className="w-24 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-right font-bold text-slate-900 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="flex justify-between text-slate-600 font-bold border-t border-slate-100 pt-1">
+              <span>Net Taxable Subtotal:</span>
+              <span className="text-indigo-600">₹{subtotal.toFixed(2)}</span>
             </div>
 
             {isIntraState ? (

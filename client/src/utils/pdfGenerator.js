@@ -1,13 +1,15 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import QRCode from 'qrcode';
 import { numberToWordsINR } from './numberToWordsINR';
 
-export function generateInvoicePDF(invoice) {
+export async function generateInvoicePDF(invoice) {
   const doc = new jsPDF();
 
   const business = invoice.business || {};
   const customer = invoice.customer || {};
   const items = invoice.items || [];
+  const transport = invoice.transport || {};
   const isIntraState = invoice.isIntraState;
 
   const primaryColor = [30, 41, 59]; // Dark Slate #1e293b
@@ -105,9 +107,23 @@ export function generateInvoicePDF(invoice) {
   }
   doc.text(`Address: ${customer.addressLine1 || ''} ${customer.city || ''} | State Code: ${customer.stateCode || '27'}`, 18, cY);
 
-  // Line Items Table
-  const tableStartY = custY + 34;
+  // Optional Transport / E-Way Details Box
+  let tableStartY = custY + 34;
+  if (transport.vehicleNumber || transport.transporterName || transport.lrNumber) {
+    doc.setFillColor(241, 245, 249);
+    doc.roundedRect(14, custY + 30, 182, 12, 1, 1, 'F');
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...accentColor);
+    doc.text('TRANSPORT & E-WAY DETAILS:', 18, custY + 37);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(71, 85, 105);
+    const transText = `Vehicle: ${transport.vehicleNumber || '-'} | Transporter: ${transport.transporterName || '-'} | L.R. / E-Way: ${transport.lrNumber || '-'}`;
+    doc.text(transText, 70, custY + 37);
+    tableStartY = custY + 46;
+  }
 
+  // Line Items Table
   const tableHeaders = isIntraState 
     ? [['#', 'Item Description', 'HSN/SAC', 'Qty', 'Rate (₹)', 'Taxable (₹)', 'CGST', 'SGST', 'Total (₹)']]
     : [['#', 'Item Description', 'HSN/SAC', 'Qty', 'Rate (₹)', 'Taxable (₹)', 'IGST', 'Total (₹)']];
@@ -123,7 +139,7 @@ export function generateInvoicePDF(invoice) {
       const halfRate = (gstRate / 2).toFixed(1) + '%';
       return [
         index + 1,
-        item.name,
+        item.name + (item.discountPercent ? ` (${item.discountPercent}% OFF)` : ''),
         item.hsnCode || '-',
         `${qty} ${item.uom || ''}`,
         rate,
@@ -135,7 +151,7 @@ export function generateInvoicePDF(invoice) {
     } else {
       return [
         index + 1,
-        item.name,
+        item.name + (item.discountPercent ? ` (${item.discountPercent}% OFF)` : ''),
         item.hsnCode || '-',
         `${qty} ${item.uom || ''}`,
         rate,
@@ -190,9 +206,15 @@ export function generateInvoicePDF(invoice) {
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(71, 85, 105);
 
-  doc.text('Subtotal:', sumX, sY);
-  doc.text(`₹${(invoice.subtotal || 0).toFixed(2)}`, 196, sY, { align: 'right' });
+  doc.text('Gross Subtotal:', sumX, sY);
+  doc.text(`₹${(invoice.subtotal + (invoice.flatDiscount || 0)).toFixed(2)}`, 196, sY, { align: 'right' });
   sY += 5;
+
+  if (invoice.flatDiscount > 0) {
+    doc.text('Discount (Flat):', sumX, sY);
+    doc.text(`-₹${invoice.flatDiscount.toFixed(2)}`, 196, sY, { align: 'right' });
+    sY += 5;
+  }
 
   if (isIntraState) {
     doc.text('CGST:', sumX, sY);
@@ -252,6 +274,20 @@ export function generateInvoicePDF(invoice) {
     doc.setTextColor(71, 85, 105);
     doc.text(`Bank Name: ${business.bankName || '-'} | A/c No: ${business.accountNumber || '-'}`, 14, footerY + 4.5);
     doc.text(`IFSC Code: ${business.ifscCode || '-'} | Branch: ${business.branchName || '-'}`, 14, footerY + 9);
+  }
+
+  // Dynamic UPI Scan & Pay QR Code
+  const upiVpa = business.upiId || 'shop@okicici';
+  try {
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(upiVpa)}&pn=${encodeURIComponent(business.businessName || 'Merchant')}&am=${invoice.grandTotal || 0}&tn=${encodeURIComponent(invoice.invoiceNumber || 'Invoice')}`;
+    const qrDataUrl = await QRCode.toDataURL(upiUrl, { margin: 1, width: 120 });
+    doc.addImage(qrDataUrl, 'PNG', 115, footerY - 5, 26, 26);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...accentColor);
+    doc.text('Scan to Pay via UPI', 128, footerY + 24, { align: 'center' });
+  } catch (err) {
+    console.warn('Could not generate UPI QR Code:', err);
   }
 
   // Authorized Signatory

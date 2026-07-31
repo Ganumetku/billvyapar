@@ -41,6 +41,7 @@ export default function BusinessProfile() {
   const [accountNumber, setAccountNumber] = useState('');
   const [ifscCode, setIfscCode] = useState('');
   const [branchName, setBranchName] = useState('');
+  const [upiId, setUpiId] = useState('');
 
   // Logo & Terms
   const [logoUrl, setLogoUrl] = useState('');
@@ -72,6 +73,7 @@ export default function BusinessProfile() {
           setAccountNumber(p.accountNumber || '');
           setIfscCode(p.ifscCode || '');
           setBranchName(p.branchName || '');
+          setUpiId(p.upiId || '');
           setLogoUrl(p.logoUrl || '');
           if (p.defaultTerms) setDefaultTerms(p.defaultTerms);
         }
@@ -144,6 +146,7 @@ export default function BusinessProfile() {
         accountNumber: accountNumber ? accountNumber.trim() : '',
         ifscCode: ifscCode ? ifscCode.trim().toUpperCase() : '',
         branchName: branchName ? branchName.trim() : '',
+        upiId: upiId ? upiId.trim() : '',
         logoUrl,
         defaultTerms
       };
@@ -377,6 +380,20 @@ export default function BusinessProfile() {
                 onChange={(e) => setBranchName(e.target.value)}
                 placeholder="e.g. Andheri West"
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-700 font-bold mb-1 flex items-center justify-between">
+                <span>UPI VPA / ID (For QR Code)</span>
+                <span className="text-[10px] text-indigo-600 font-bold uppercase">GPay / PhonePe / Paytm</span>
+              </label>
+              <input
+                type="text"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                placeholder="e.g. 9876543210@paytm or merchant@okicici"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-indigo-500"
               />
             </div>
           </div>
