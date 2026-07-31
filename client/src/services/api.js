@@ -294,13 +294,15 @@ api.interceptors.response.use((response) => {
       const invId = url.split('/').pop();
       const body = JSON.parse(response.config.data || '{}');
       if (body.status) {
-        const index = localStore.invoices[tenantId].findIndex(i => i.id === invId);
-        if (index !== -1) localStore.invoices[tenantId][index].status = body.status;
-        saveLocalStore(localStore);
+        const index = localStore.invoices[tenantId].findIndex(i => i.id === invId || i.invoiceNumber === invId);
+        if (index !== -1) {
+          localStore.invoices[tenantId][index].status = body.status;
+          saveLocalStore(localStore);
+        }
       }
     } else if (method === 'delete' && response.data?.success) {
       const idToDelete = url.split('/').pop();
-      localStore.invoices[tenantId] = localStore.invoices[tenantId].filter(i => i.id !== idToDelete);
+      localStore.invoices[tenantId] = localStore.invoices[tenantId].filter(i => i.id !== idToDelete && i.invoiceNumber !== idToDelete);
       saveLocalStore(localStore);
     } else if (method === 'get') {
       if ((!response.data?.data || response.data.data.length === 0) && localStore.invoices[tenantId].length > 0) {
@@ -367,19 +369,37 @@ api.interceptors.response.use((response) => {
   }
 
   // Handling Fallback Writes (POST/PUT/DELETE)
-  if (method === 'post' || method === 'put') {
+  if (method === 'post' || method === 'put' || method === 'delete') {
     try {
       const payload = JSON.parse(config.data || '{}');
-      if (url.includes('/invoices') && method === 'post') {
-        const newInv = {
-          id: 'inv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-          ...payload,
-          createdAt: new Date().toISOString()
-        };
-        userInvoices.unshift(newInv);
-        localStore.invoices[tenantId] = userInvoices;
-        saveLocalStore(localStore);
-        return Promise.resolve({ data: { success: true, data: newInv, message: 'Invoice created successfully!' } });
+
+      if (url.includes('/invoices')) {
+        const invId = url.split('/').pop();
+        if (method === 'post') {
+          const newInv = {
+            id: 'inv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+            ...payload,
+            createdAt: new Date().toISOString()
+          };
+          userInvoices.unshift(newInv);
+          localStore.invoices[tenantId] = userInvoices;
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, data: newInv, message: 'Invoice created successfully!' } });
+        }
+        if (method === 'put') {
+          const index = userInvoices.findIndex(i => i.id === invId || i.invoiceNumber === invId);
+          if (index !== -1) {
+            if (payload.status) userInvoices[index].status = payload.status;
+            localStore.invoices[tenantId] = userInvoices;
+            saveLocalStore(localStore);
+            return Promise.resolve({ data: { success: true, data: userInvoices[index], message: 'Invoice updated!' } });
+          }
+        }
+        if (method === 'delete') {
+          localStore.invoices[tenantId] = userInvoices.filter(i => i.id !== invId && i.invoiceNumber !== invId);
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, message: 'Invoice deleted!' } });
+        }
       }
 
       if (url.includes('/profile') && method === 'put') {
@@ -388,20 +408,36 @@ api.interceptors.response.use((response) => {
         return Promise.resolve({ data: { success: true, data: payload, message: 'Profile updated successfully!' } });
       }
 
-      if (url.includes('/items') && method === 'post') {
-        const newItem = { id: 'item_' + Date.now(), ...payload };
-        userItems.unshift(newItem);
-        localStore.items[tenantId] = userItems;
-        saveLocalStore(localStore);
-        return Promise.resolve({ data: { success: true, data: newItem, message: 'Item created successfully!' } });
+      if (url.includes('/items')) {
+        const itemId = url.split('/').pop();
+        if (method === 'post') {
+          const newItem = { id: 'item_' + Date.now(), ...payload };
+          userItems.unshift(newItem);
+          localStore.items[tenantId] = userItems;
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, data: newItem, message: 'Item created successfully!' } });
+        }
+        if (method === 'delete') {
+          localStore.items[tenantId] = userItems.filter(i => i.id !== itemId);
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, message: 'Item deleted!' } });
+        }
       }
 
-      if (url.includes('/customers') && method === 'post') {
-        const newCust = { id: 'cust_' + Date.now(), ...payload };
-        userCustomers.unshift(newCust);
-        localStore.customers[tenantId] = userCustomers;
-        saveLocalStore(localStore);
-        return Promise.resolve({ data: { success: true, data: newCust, message: 'Customer created successfully!' } });
+      if (url.includes('/customers')) {
+        const custId = url.split('/').pop();
+        if (method === 'post') {
+          const newCust = { id: 'cust_' + Date.now(), ...payload };
+          userCustomers.unshift(newCust);
+          localStore.customers[tenantId] = userCustomers;
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, data: newCust, message: 'Customer created successfully!' } });
+        }
+        if (method === 'delete') {
+          localStore.customers[tenantId] = userCustomers.filter(c => c.id !== custId);
+          saveLocalStore(localStore);
+          return Promise.resolve({ data: { success: true, message: 'Customer deleted!' } });
+        }
       }
     } catch (e) {
       console.error('Fallback parse error:', e);

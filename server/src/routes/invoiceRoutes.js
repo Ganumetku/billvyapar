@@ -271,7 +271,7 @@ router.put('/:id', verifyToken, async (req, res) => {
     } else {
       const db = readDb();
       const invoices = db.invoices[tenantId] || [];
-      const index = invoices.findIndex(i => i.id === invoiceId);
+      const index = invoices.findIndex(i => i.id === invoiceId || i.invoiceNumber === invoiceId);
       if (index !== -1) {
         db.invoices[tenantId][index].status = status;
         db.invoices[tenantId][index].updatedAt = new Date().toISOString();
@@ -299,7 +299,7 @@ router.delete('/:id', verifyToken, async (req, res) => {
     } else {
       const db = readDb();
       const invoices = db.invoices[tenantId] || [];
-      db.invoices[tenantId] = invoices.filter(i => i.id !== invoiceId);
+      db.invoices[tenantId] = invoices.filter(i => i.id !== invoiceId && i.invoiceNumber !== invoiceId);
       writeDb(db);
     }
 
