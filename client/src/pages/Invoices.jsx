@@ -76,7 +76,8 @@ export default function Invoices() {
   };
 
   const handleWhatsAppShare = (invoice) => {
-    const message = `Hello ${invoice.customer?.name || 'Customer'},\n\nHere is your Tax Invoice *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n*Total Amount:* ₹${invoice.grandTotal.toLocaleString('en-IN')}.00\n*Date:* ${invoice.invoiceDate}\n\nThank you for doing business with us!`;
+    const totalVal = (invoice?.grandTotal || 0).toLocaleString('en-IN');
+    const message = `Hello ${invoice.customer?.name || 'Customer'},\n\nHere is your Tax Invoice *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n*Total Amount:* ₹${totalVal}.00\n*Date:* ${invoice.invoiceDate || ''}\n\nThank you for doing business with us!`;
     const encoded = encodeURIComponent(message);
     const phone = invoice.customer?.phone ? invoice.customer.phone.replace(/\D/g, '') : '';
     const url = phone ? `https://wa.me/91${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
@@ -84,7 +85,8 @@ export default function Invoices() {
   };
 
   const filteredInvoices = invoices.filter(inv => {
-    const matchesSearch = inv.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const invNum = inv?.invoiceNumber || '';
+    const matchesSearch = invNum.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (inv.customer?.name || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'ALL' || inv.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -172,7 +174,7 @@ export default function Invoices() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredInvoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={inv.id || inv.invoiceNumber} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-indigo-600">
                       {inv.invoiceNumber}
                     </td>
@@ -180,14 +182,14 @@ export default function Invoices() {
                       {inv.customer?.name || 'Unknown'}
                     </td>
                     <td className="py-3.5 px-4 text-xs text-slate-500">
-                      {inv.invoiceDate}
+                      {inv.invoiceDate || ''}
                     </td>
                     <td className="py-3.5 px-4 text-right font-bold text-slate-900">
-                      ₹{inv.grandTotal.toLocaleString('en-IN')}.00
+                      ₹{(inv.grandTotal || 0).toLocaleString('en-IN')}.00
                     </td>
                     <td className="py-3.5 px-4">
                       <select
-                        value={inv.status}
+                        value={inv.status || 'UNPAID'}
                         onChange={(e) => handleStatusChange(inv.id, e.target.value)}
                         className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none ${
                           inv.status === 'PAID'
@@ -273,16 +275,16 @@ export default function Invoices() {
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-slate-400 font-medium block">Billed To:</span>
-                <span className="font-bold text-slate-900 text-sm block mt-0.5">{selectedInvoice.customer?.name}</span>
-                <span className="text-slate-600 block">{selectedInvoice.customer?.addressLine1}</span>
+                <span className="font-bold text-slate-900 text-sm block mt-0.5">{selectedInvoice.customer?.name || 'N/A'}</span>
+                <span className="text-slate-600 block">{selectedInvoice.customer?.addressLine1 || ''}</span>
                 <span className="text-slate-600 block">GSTIN: {selectedInvoice.customer?.gstin || 'N/A'}</span>
               </div>
               <div className="text-right">
                 <span className="text-slate-400 font-medium block">Grand Total:</span>
-                <span className="font-extrabold text-slate-900 text-lg block mt-0.5">₹{selectedInvoice.grandTotal.toLocaleString('en-IN')}.00</span>
+                <span className="font-extrabold text-slate-900 text-lg block mt-0.5">₹{(selectedInvoice.grandTotal || 0).toLocaleString('en-IN')}.00</span>
                 <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold mt-1 ${
                   selectedInvoice.status === 'PAID' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                }`}>{selectedInvoice.status}</span>
+                }`}>{selectedInvoice.status || 'UNPAID'}</span>
               </div>
             </div>
 
