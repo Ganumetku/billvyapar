@@ -18,9 +18,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const ALLOWED_ADMIN_EMAILS = [
-    'ganeshmetku7832@gmail.com', 
-    'ganeshmetku@gmail.com', 
-    'owner@billvyapar.com'
+    'ganeshmetku7832@gmail.com'
   ];
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();

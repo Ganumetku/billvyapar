@@ -25,9 +25,7 @@ import {
 } from 'lucide-react';
 
 const ALLOWED_ADMIN_EMAILS = [
-  'ganeshmetku7832@gmail.com', 
-  'ganeshmetku@gmail.com', 
-  'owner@billvyapar.com'
+  'ganeshmetku7832@gmail.com'
 ];
 
 export default function Admin() {

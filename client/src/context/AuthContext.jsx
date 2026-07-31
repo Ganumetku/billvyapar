@@ -43,6 +43,24 @@ export function AuthProvider({ children }) {
       });
       return unsubscribe;
     } else {
+      // Ensure Owner Account is pre-registered in users database
+      const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
+      const ownerEmail = 'ganeshmetku7832@gmail.com';
+      const ownerPass = 'BillVyapar@2026!OwnerPass';
+      const ownerUid = getUidFromEmail(ownerEmail);
+
+      if (!usersDb[ownerEmail]) {
+        usersDb[ownerEmail] = {
+          uid: ownerUid,
+          email: ownerEmail,
+          password: ownerPass,
+          businessName: 'Ganesh Metku Store (Owner)',
+          emailVerified: true,
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
+      }
+
       // Local Persistent Auth State
       const activeSession = localStorage.getItem('gst_app_active_session');
       if (activeSession) {
@@ -53,15 +71,15 @@ export function AuthProvider({ children }) {
           setCurrentUser(null);
         }
       } else {
-        const defaultUser = {
-          uid: 'user_default_owner',
-          email: 'owner@billvyapar.com',
-          displayName: 'BillVyapar Owner',
+        const ownerSessionUser = {
+          uid: ownerUid,
+          email: ownerEmail,
+          displayName: 'Ganesh Metku (Owner)',
           emailVerified: true
         };
-        localStorage.setItem('gst_app_active_session', JSON.stringify(defaultUser));
-        localStorage.setItem('demo_token', 'token_user_default_owner');
-        setCurrentUser(defaultUser);
+        localStorage.setItem('gst_app_active_session', JSON.stringify(ownerSessionUser));
+        localStorage.setItem('demo_token', 'token_' + ownerUid);
+        setCurrentUser(ownerSessionUser);
       }
       setLoading(false);
     }
