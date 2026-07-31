@@ -11,8 +11,8 @@ import {
   ArrowRight, 
   Clock, 
   TrendingUp, 
-  IndianRupee,
-  Building2
+  Building2,
+  Receipt
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -30,8 +30,8 @@ export default function Dashboard() {
           api.get('/reports/dashboard-stats'),
           api.get('/subscription/status')
         ]);
-        if (statsRes.data.success) setStats(statsRes.data.data);
-        if (subRes.data.success) setSubStatus(subRes.data.data);
+        if (statsRes.data?.success) setStats(statsRes.data.data);
+        if (subRes.data?.success) setSubStatus(subRes.data.data);
       } catch (err) {
         console.error('Dashboard data error:', err);
       } finally {
@@ -42,28 +42,30 @@ export default function Dashboard() {
     loadDashboardData();
   }, []);
 
+  const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Business Owner';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900 font-sans">
       <SEO 
         title="Dashboard - BillVyapar GST Billing" 
         noindex={true} 
       />
       
-      {/* Welcome Banner */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Page Header & Primary Action */}
+      <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Welcome back, <span className="text-indigo-600">{currentUser?.displayName || currentUser?.email}</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Welcome back, {displayName} 👋
           </h1>
-          <p className="text-slate-500 text-sm">
-            Here is a summary of your GST billing and business performance.
+          <p className="text-slate-600 text-sm">
+            Here is your GST business summary and sales overview for this month.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
             to="/invoices/new"
-            className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all"
+            className="w-full sm:w-auto px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 transition-colors"
           >
             <Plus className="w-5 h-5" />
             <span>Create New Invoice</span>
@@ -71,19 +73,19 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Trial Countdown Notice (If on trial) */}
+      {/* Trial Banner */}
       {subStatus && !subStatus.isPro && (
-        <div className="bg-amber-50 rounded-xl p-4 border border-amber-200/80 flex items-center justify-between">
+        <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Clock className="w-5 h-5 text-amber-600 shrink-0" />
-            <div className="text-xs">
-              <span className="font-bold text-amber-900">15-Day Free Trial Active</span>
-              <span className="text-amber-700 ml-2">({subStatus.daysRemaining} days remaining)</span>
+            <Clock className="w-5 h-5 text-amber-700 shrink-0" />
+            <div className="text-sm">
+              <span className="font-semibold text-amber-950">15-Day Free Trial Active</span>
+              <span className="text-amber-800 ml-2">({subStatus.daysRemaining || 14} days remaining)</span>
             </div>
           </div>
           <Link
             to="/subscription"
-            className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition-colors"
+            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors shrink-0"
           >
             Upgrade Pro
           </Link>
@@ -91,104 +93,108 @@ export default function Dashboard() {
       )}
 
       {/* 4 Clean Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Revenue</div>
-          <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            ₹{(stats?.totalRevenue || 0).toLocaleString('en-IN')}.00
+        {/* Total Sales Revenue */}
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Sales Revenue</div>
+          <div className="text-3xl font-bold text-slate-900 tracking-tight">
+            ₹{(stats?.totalRevenue || 0).toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-emerald-600 font-medium flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> Gross Invoiced Value
+            <TrendingUp className="w-3.5 h-3.5" /> Gross Billed Amount
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Invoices Generated</div>
-          <div className="text-3xl font-extrabold text-indigo-600 tracking-tight">
+        {/* Invoices Count */}
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Invoices Generated</div>
+          <div className="text-3xl font-bold text-indigo-600 tracking-tight">
             {stats?.totalInvoices || 0}
           </div>
-          <p className="text-xs text-slate-500">Saved Sequential Invoices</p>
+          <p className="text-xs text-slate-500">Tax Invoices Issued</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total GST Tax</div>
-          <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            ₹{(stats?.totalGstCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+        {/* Total GST Tax Collected */}
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total GST Tax Collected</div>
+          <div className="text-3xl font-bold text-slate-900 tracking-tight">
+            ₹{(stats?.totalGstCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           <p className="text-xs text-slate-500">CGST, SGST & IGST Combined</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Receivables</div>
-          <div className="text-3xl font-extrabold text-amber-600 tracking-tight">
-            ₹{(stats?.unpaidAmount || 0).toLocaleString('en-IN')}.00
+        {/* Pending Receivables */}
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Receivables</div>
+          <div className="text-3xl font-bold text-amber-600 tracking-tight">
+            ₹{(stats?.unpaidAmount || 0).toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-amber-700 font-medium">{stats?.unpaidCount || 0} Unpaid Invoice(s)</p>
         </div>
 
       </div>
 
-      {/* Quick Actions Grid */}
+      {/* Quick Action Navigation */}
       <div className="space-y-4">
-        <h2 className="text-base font-bold text-slate-900">Quick Actions</h2>
+        <h2 className="text-lg font-bold text-slate-900">Quick Actions</h2>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           
           <Link
             to="/invoices/new"
-            className="bg-white hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 hover:border-indigo-300 shadow-sm transition-all group block"
+            className="bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-600 shadow-xs transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <div className="h-10 w-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
               <FileText className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-700 flex items-center justify-between">
+            <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-600 flex items-center justify-between">
               Create Invoice
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Issue GST compliant invoices with auto tax calculation.</p>
+            <p className="text-xs text-slate-500 mt-1">Generate GST invoices with auto tax calculation.</p>
           </Link>
 
           <Link
             to="/customers"
-            className="bg-white hover:bg-slate-50 p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all group block"
+            className="bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-600 shadow-xs transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <div className="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base flex items-center justify-between">
+            <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-600 flex items-center justify-between">
               Add Customer
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Manage client profiles, GSTINs, and state details.</p>
+            <p className="text-xs text-slate-500 mt-1">Manage customer GSTIN directory & party ledger.</p>
           </Link>
 
           <Link
             to="/items"
-            className="bg-white hover:bg-slate-50 p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all group block"
+            className="bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-600 shadow-xs transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <div className="h-10 w-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
               <Package className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base flex items-center justify-between">
-              Product Master
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-all" />
+            <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-600 flex items-center justify-between">
+              Products Master
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Catalog items with default HSN codes & GST rates.</p>
+            <p className="text-xs text-slate-500 mt-1">Save HSN codes, tax rates & item prices.</p>
           </Link>
 
           <Link
             to="/reports"
-            className="bg-white hover:bg-slate-50 p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all group block"
+            className="bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-600 shadow-xs transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <div className="h-10 w-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
               <BarChart3 className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base flex items-center justify-between">
-              GST Reports
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-all" />
+            <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-600 flex items-center justify-between">
+              GSTR-1 Reports
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Monthly GSTR-1 summaries & one-click CSV exports.</p>
+            <p className="text-xs text-slate-500 mt-1">View monthly tax breakdowns for CA filing.</p>
           </Link>
 
         </div>
