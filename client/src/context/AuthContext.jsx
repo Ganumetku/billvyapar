@@ -44,22 +44,19 @@ export function AuthProvider({ children }) {
       return unsubscribe;
     } else {
       // Ensure Owner Account is pre-registered in users database
-      const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
       const ownerEmail = 'ganeshmetku7832@gmail.com';
-      const ownerPass = 'BillVyapar@2026!OwnerPass';
+      const ownerPass = 'Ganesh@7832';
       const ownerUid = getUidFromEmail(ownerEmail);
 
-      if (!usersDb[ownerEmail]) {
-        usersDb[ownerEmail] = {
-          uid: ownerUid,
-          email: ownerEmail,
-          password: ownerPass,
-          businessName: 'Ganesh Metku Store (Owner)',
-          emailVerified: true,
-          createdAt: new Date().toISOString()
-        };
-        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
-      }
+      usersDb[ownerEmail] = {
+        uid: ownerUid,
+        email: ownerEmail,
+        password: ownerPass,
+        businessName: 'Ganesh Metku Store (Owner)',
+        emailVerified: true,
+        createdAt: usersDb[ownerEmail]?.createdAt || new Date().toISOString()
+      };
+      localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
 
       // Local Persistent Auth State
       const activeSession = localStorage.getItem('gst_app_active_session');
@@ -145,11 +142,7 @@ export function AuthProvider({ children }) {
         throw new Error('Account not found. Please click "Register Business Free" to create an account first.');
       }
 
-      if (normalizedEmail === 'ganeshmetku7832@gmail.com') {
-        existingUser.password = password;
-        usersDb[normalizedEmail] = existingUser;
-        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
-      } else if (existingUser.password && existingUser.password !== password) {
+      if (existingUser.password && existingUser.password !== password) {
         throw new Error('Invalid password. Please enter your correct password or click "Forgot Password".');
       }
 
