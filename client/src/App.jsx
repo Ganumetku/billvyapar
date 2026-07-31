@@ -22,7 +22,7 @@ export default function App() {
   return (
     <Router>
       <AuthProvider>
-        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
           <Navbar />
           <main className="flex-1">
             <Routes>
