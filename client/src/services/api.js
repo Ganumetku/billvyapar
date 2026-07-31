@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { auth } from '../config/firebase';
+import { supabase, isSupabaseConfigured } from './supabase';
 
 const api = axios.create({
   baseURL: '/api',
