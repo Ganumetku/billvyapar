@@ -11,7 +11,11 @@ import {
   Search, 
   Plus, 
   RefreshCw,
-  Zap
+  TrendingUp,
+  UserPlus,
+  Building2,
+  Mail,
+  KeyRound
 } from 'lucide-react';
 
 export default function Admin() {
@@ -64,8 +68,17 @@ export default function Admin() {
 
   const filteredUsers = usersList.filter(u => 
     (u.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (u.businessName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (u.userId || u.id || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Daily Signup Calculations
+  const todayStr = new Date().toISOString().split('T')[0];
+  const todaySignups = usersList.filter(u => u.createdAt && u.createdAt.split('T')[0] === todayStr).length;
+
+  const nowMs = Date.now();
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  const weekSignups = usersList.filter(u => u.createdAt && (nowMs - new Date(u.createdAt).getTime()) <= weekMs).length;
 
   const totalUsers = usersList.length;
   const activeTrials = usersList.filter(u => !u.isPro && !u.isTrialExpired).length;
@@ -74,7 +87,7 @@ export default function Admin() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900 font-sans">
-      <SEO title="Owner Admin Panel - User Trial Records | BillVyapar" noindex={true} />
+      <SEO title="Owner Admin Panel - Daily Signups & User Records | BillVyapar" noindex={true} />
 
       {/* Header */}
       <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -83,12 +96,15 @@ export default function Admin() {
             <span className="bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-md border border-indigo-100 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> Owner Control Panel
             </span>
+            <span className="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-md border border-emerald-100 flex items-center gap-1">
+              <TrendingUp className="w-3.5 h-3.5" /> Live Signups Analytics
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            User Trial Records & Pro Subscriptions
+            Daily Registrations & Owner User Controls
           </h1>
           <p className="text-slate-600 text-sm">
-            Track all registered users, trial days remaining, and manually manage Pro access.
+            Track daily new signups, user details, 15-day trial countdowns, and Pro memberships.
           </p>
         </div>
 
@@ -107,30 +123,38 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 4 Metric Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Analytics Metric Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
         <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Registered Accounts</div>
-          <div className="text-3xl font-bold text-slate-900">{totalUsers}</div>
-          <p className="text-xs text-slate-500">Live Accounts in Database</p>
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <UserPlus className="w-4 h-4 text-emerald-600" /> Today's New Users
+          </div>
+          <div className="text-3xl font-bold text-emerald-600">+{todaySignups}</div>
+          <p className="text-xs text-slate-500">Signups Today</p>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">This Week Signups</div>
+          <div className="text-3xl font-bold text-indigo-600">+{weekSignups}</div>
+          <p className="text-xs text-slate-500">Last 7 Days Growth</p>
         </div>
 
         <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active 15-Day Trials</div>
           <div className="text-3xl font-bold text-amber-600">{activeTrials}</div>
-          <p className="text-xs text-amber-700 font-medium">Using Free Pro Trial</p>
+          <p className="text-xs text-amber-700 font-medium">In Trial Countdown</p>
         </div>
 
         <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Trial Expired (Unpaid)</div>
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Trial Expired</div>
           <div className="text-3xl font-bold text-rose-600">{expiredTrials}</div>
-          <p className="text-xs text-rose-700 font-medium">Ready for Pro Upgrade Call</p>
+          <p className="text-xs text-rose-700 font-medium">Unpaid / Upgrade Ready</p>
         </div>
 
         <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-2">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pro Members (Paid)</div>
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pro Members</div>
           <div className="text-3xl font-bold text-indigo-600">{proUsers}</div>
-          <p className="text-xs text-emerald-600 font-medium">Active Revenue Subscriptions</p>
+          <p className="text-xs text-emerald-600 font-medium">Paid Customers</p>
         </div>
       </div>
 
@@ -142,13 +166,13 @@ export default function Admin() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search user by email or account ID..."
+            placeholder="Search by business name, user email, or account ID..."
             className="w-full pl-9 pr-4 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-600"
           />
         </div>
       </div>
 
-      {/* Users Table */}
+      {/* Users Master Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-4 animate-pulse">
@@ -157,16 +181,16 @@ export default function Admin() {
             <div className="h-12 bg-slate-100 rounded w-full"></div>
           </div>
         ) : filteredUsers.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">No user records found.</div>
+          <div className="p-12 text-center text-slate-500">No user registration records found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3.5 px-4">User Account / Email</th>
-                  <th className="py-3.5 px-4">Signup Date</th>
-                  <th className="py-3.5 px-4">Trial Days Left</th>
-                  <th className="py-3.5 px-4">Plan Status</th>
+                  <th className="py-3.5 px-4">Business &amp; User Details</th>
+                  <th className="py-3.5 px-4">Registration Timestamp</th>
+                  <th className="py-3.5 px-4">15-Day Trial Countdown</th>
+                  <th className="py-3.5 px-4">Current Plan</th>
                   <th className="py-3.5 px-4 text-right">Owner Control Actions</th>
                 </tr>
               </thead>
@@ -178,11 +202,22 @@ export default function Admin() {
                   return (
                     <tr key={user.userId || user.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-4 px-4">
-                        <div className="font-semibold text-slate-900">{user.email || user.userId}</div>
-                        <div className="text-xs text-slate-500">ID: {user.userId}</div>
+                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                          <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <span>{user.businessName || 'Business Owner'}</span>
+                        </div>
+                        <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                          <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>{user.email || user.userId}</span>
+                        </div>
                       </td>
                       <td className="py-4 px-4 text-slate-600 text-xs">
-                        {user.trialStartDate ? new Date(user.trialStartDate).toLocaleDateString('en-IN') : 'Recent'}
+                        <div className="font-medium text-slate-900">
+                          {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : 'Recent'}
+                        </div>
+                        <div className="text-slate-400 text-[11px]">
+                          {user.createdAt ? new Date(user.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                        </div>
                       </td>
                       <td className="py-4 px-4">
                         {user.isPro ? (
@@ -191,18 +226,18 @@ export default function Admin() {
                           </span>
                         ) : isExpired ? (
                           <span className="text-rose-700 font-bold text-xs bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
-                            Expired (0 Days)
+                            Trial Expired (0 Days Left)
                           </span>
                         ) : (
                           <span className="text-amber-800 font-bold text-xs bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
-                            {daysLeft} Days Remaining
+                            ⚡ {daysLeft} Days Remaining
                           </span>
                         )}
                       </td>
                       <td className="py-4 px-4">
                         {user.isPro ? (
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
-                            <Crown className="w-3.5 h-3.5 fill-indigo-600" /> PRO PLAN
+                            <Crown className="w-3.5 h-3.5 fill-indigo-600" /> PRO MEMBER
                           </span>
                         ) : (
                           <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">

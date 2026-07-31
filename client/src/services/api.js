@@ -500,36 +500,62 @@ api.interceptors.response.use((response) => {
   }
 
   if (url.includes('/admin/users')) {
+    const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
+    const localStore = getLocalStore();
     if (!localStore.subscriptions) localStore.subscriptions = {};
-    const keys = Object.keys(localStore.subscriptions);
-    const usersData = keys.map(k => {
-      const sub = localStore.subscriptions[k];
+
+    const userEmails = Object.keys(usersDb);
+    const usersData = [];
+
+    userEmails.forEach(email => {
+      const user = usersDb[email];
+      const uid = user.uid || ('user_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16));
+      let sub = localStore.subscriptions[uid];
+      if (!sub) {
+        const now = new Date(user.createdAt || Date.now());
+        sub = {
+          plan: 'FREE_TRIAL',
+          status: 'ACTIVE',
+          trialStartDate: now.toISOString(),
+          trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
+          isPro: false
+        };
+        localStore.subscriptions[uid] = sub;
+      }
       const nowMs = Date.now();
       const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
       const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
       const isTrialExpired = !sub.isPro && daysRemaining <= 0;
-      return {
-        userId: k,
-        email: k.replace('user_', ''),
+
+      usersData.push({
+        userId: uid,
+        email: email,
+        businessName: user.businessName || 'Business Owner',
+        createdAt: user.createdAt || sub.trialStartDate || new Date().toISOString(),
         ...sub,
         daysRemaining,
         isTrialExpired
-      };
+      });
     });
+
     if (usersData.length === 0) {
       const now = new Date();
       usersData.push({
         userId: tenantId,
-        email: tenantId.replace('user_', ''),
+        email: 'owner@billvyapar.com',
+        businessName: 'BillVyapar Store',
+        createdAt: now.toISOString(),
         plan: 'FREE_TRIAL',
         status: 'ACTIVE',
         trialStartDate: now.toISOString(),
         trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
-        isPro: false,
+        isPro: true,
         daysRemaining: 15,
         isTrialExpired: false
       });
     }
+
+    saveLocalStore(localStore);
     return Promise.resolve({ data: { success: true, data: usersData } });
   }
 
