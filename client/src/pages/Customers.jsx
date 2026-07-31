@@ -104,6 +104,25 @@ export default function Customers() {
     setEditingCustomer(null);
   };
 
+  const handleAddSampleCustomers = async () => {
+    try {
+      setSubmitting(true);
+      const samples = [
+        { name: 'Ramesh Electronics & Hardware', gstin: '27AAAAA1234A1Z5', phone: '9876543210', city: 'Mumbai', stateCode: '27', stateName: 'Maharashtra', addressLine1: 'Shop No. 12, MG Road' },
+        { name: 'Mahavir Super Traders', gstin: '27BBBBB5678B1Z2', phone: '9822012345', city: 'Pune', stateCode: '27', stateName: 'Maharashtra', addressLine1: 'Plot 45, Market Yard' },
+        { name: 'Sharma Kirana & General Stores', gstin: '', phone: '9711009988', city: 'Thane', stateCode: '27', stateName: 'Maharashtra', addressLine1: 'Station Road' }
+      ];
+      for (const s of samples) {
+        await api.post('/customers', s);
+      }
+      await fetchCustomers();
+    } catch (e) {
+      console.error('Sample customer add error:', e);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleGstinChange = (e) => {
     const val = e.target.value.toUpperCase();
     setGstin(val);
@@ -234,13 +253,22 @@ export default function Customers() {
         ) : filteredCustomers.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Users className="w-12 h-12 text-slate-300 mx-auto" />
-            <p className="text-slate-600 font-semibold text-sm">No customers found</p>
-            <button
-              onClick={() => openModal()}
-              className="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-600 text-xs font-bold hover:bg-indigo-100 transition-colors"
-            >
-              + Add First Customer
-            </button>
+            <p className="text-slate-600 font-semibold text-sm">No customers in your directory yet</p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => openModal()}
+                className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors shadow-xs"
+              >
+                + Add Customer Manually
+              </button>
+              <button
+                onClick={handleAddSampleCustomers}
+                disabled={submitting}
+                className="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition-colors border border-indigo-100"
+              >
+                ⚡ Load Sample Demo Customers
+              </button>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
