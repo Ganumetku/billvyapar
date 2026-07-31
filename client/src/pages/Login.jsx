@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { LogIn, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function Login() {
@@ -34,18 +35,25 @@ export default function Login() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-md">
+      <SEO 
+        title="Sign In - BillVyapar GST Billing Software"
+        description="Sign in to your BillVyapar GST billing account to manage invoices, products, customers, and tax returns."
+        keywords="BillVyapar login, GST billing sign in, GST invoice login"
+        canonicalUrl="https://billvyapar.vercel.app/login"
+      />
+
+      <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">
         
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm mx-auto">
             BV
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             Welcome Back to BillVyapar
-          </h2>
+          </h1>
           <p className="text-slate-500 text-xs">
-            Sign in to manage your GST invoices & customer ledger
+            Sign in to manage your GST invoices &amp; customer ledger
           </p>
         </div>
 
@@ -58,10 +66,11 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-5 text-xs">
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Email Address</label>
+            <label htmlFor="login-email" className="block text-slate-700 font-bold mb-1">Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <input
+                id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -74,7 +83,7 @@ export default function Login() {
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-slate-700 font-bold">Password</label>
+              <label htmlFor="login-password" className="block text-slate-700 font-bold">Password</label>
               <Link to="/forgot-password" className="text-indigo-600 font-semibold hover:underline">
                 Forgot?
               </Link>
@@ -82,6 +91,7 @@ export default function Login() {
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <input
+                id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { 
   FilePlus, 
@@ -324,7 +325,11 @@ export default function CreateInvoice() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+      <SEO 
+        title="Create GST Invoice - BillVyapar" 
+        noindex={true} 
+      />
       
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-slate-200 pb-4">

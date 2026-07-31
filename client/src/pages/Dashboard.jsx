@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { 
   Plus, 
   FileText, 
@@ -29,7 +30,6 @@ export default function Dashboard() {
           api.get('/reports/dashboard-stats'),
           api.get('/subscription/status')
         ]);
-
         if (statsRes.data.success) setStats(statsRes.data.data);
         if (subRes.data.success) setSubStatus(subRes.data.data);
       } catch (err) {
@@ -43,7 +43,11 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+      <SEO 
+        title="Dashboard - BillVyapar GST Billing" 
+        noindex={true} 
+      />
       
       {/* Welcome Banner */}
       <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">

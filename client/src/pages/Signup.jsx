@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { UserPlus, Mail, Lock, Building2, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function Signup() {
@@ -35,16 +36,23 @@ export default function Signup() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-md">
+      <SEO 
+        title="Create Free Business Account - BillVyapar GST Billing"
+        description="Register for BillVyapar's free online GST invoice generator and billing software. Start creating professional tax invoices in under 60 seconds."
+        keywords="GST registration free billing software, online invoice account, register GST billing app"
+        canonicalUrl="https://billvyapar.vercel.app/signup"
+      />
+
+      <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">
         
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm mx-auto">
             BV
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             Create Free BillVyapar Account
-          </h2>
+          </h1>
           <p className="text-slate-500 text-xs">
             Start issuing GST compliant tax invoices in minutes
           </p>
@@ -59,10 +67,11 @@ export default function Signup() {
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Business Trade Name *</label>
+            <label htmlFor="signup-business-name" className="block text-slate-700 font-bold mb-1">Business Trade Name *</label>
             <div className="relative">
               <Building2 className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <input
+                id="signup-business-name"
                 type="text"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
@@ -74,10 +83,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Email Address *</label>
+            <label htmlFor="signup-email" className="block text-slate-700 font-bold mb-1">Email Address *</label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <input
+                id="signup-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -89,10 +99,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Create Password *</label>
+            <label htmlFor="signup-password" className="block text-slate-700 font-bold mb-1">Create Password *</label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <input
+                id="signup-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

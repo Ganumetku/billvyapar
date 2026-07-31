@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { INDIAN_GST_STATES, getStateFromGSTIN } from '../utils/gstStateCodes';
 import { 
   Building2, 
@@ -172,7 +173,11 @@ export default function BusinessProfile() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+      <SEO 
+        title="Business Profile & GSTIN Settings - BillVyapar" 
+        noindex={true} 
+      />
       
       {/* Header */}
       <div className="space-y-1">

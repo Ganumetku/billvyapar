@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#311b92"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle decorative grid overlay -->
+  <g opacity="0.05" stroke="#ffffff" stroke-width="1">
+    <path d="M0 100 H1200 M0 200 H1200 M0 300 H1200 M0 400 H1200 M0 500 H1200"/>
+    <path d="M200 0 V630 M400 0 V630 M600 0 V630 M800 0 V630 M1000 0 V630"/>
+  </g>
+
+  <!-- Brand Badge Icon -->
+  <rect x="100" y="100" width="80" height="80" rx="24" fill="url(#accentGrad)"/>
+  <text x="140" y="156" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="38" fill="#ffffff" text-anchor="middle">BV</text>
+
+  <!-- Brand Name -->
+  <text x="200" y="155" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="44" fill="#ffffff">BillVyapar</text>
+  <rect x="420" y="120" width="70" height="36" rx="18" fill="#6366f1" opacity="0.2"/>
+  <text x="455" y="144" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="18" fill="#a5b4fc" text-anchor="middle">GST</text>
+
+  <!-- Main Headline -->
+  <text x="100" y="270" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="52" fill="#ffffff">Free Online GST Invoice Generator</text>
+  <text x="100" y="340" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="52" fill="url(#accentGrad)">&amp; Smart Billing Software India</text>
+
+  <!-- Subtitle -->
+  <text x="100" y="420" font-family="system-ui, -apple-system, sans-serif" font-weight="400" font-size="24" fill="#94a3b8">Generate Instant PDF Invoices • HSN/SAC Code Calculation • GSTR-1 &amp; 3B Tax Reports</text>
+
+  <!-- Highlights Pills -->
+  <g transform="translate(100, 480)">
+    <rect width="240" height="50" rx="25" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="120" y="32" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="18" fill="#38bdf8" text-anchor="middle">✓ 100% Compliant</text>
+  </g>
+
+  <g transform="translate(360, 480)">
+    <rect width="220" height="50" rx="25" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="110" y="32" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="18" fill="#34d399" text-anchor="middle">✓ Instant Download</text>
+  </g>
+
+  <g transform="translate(600, 480)">
+    <rect width="220" height="50" rx="25" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="110" y="32" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="18" fill="#fbbf24" text-anchor="middle">✓ Free &amp; Secure</text>
+  </g>
+
+  <!-- Domain URL -->
+  <text x="1100" y="580" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="20" fill="#64748b" text-anchor="end">billvyapar.vercel.app</text>
+</svg>

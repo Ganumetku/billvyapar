@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { 
   ShieldCheck, 
   Zap, 
@@ -95,6 +96,11 @@ export default function Subscription() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-slate-500 text-sm">
+        <SEO 
+          title="Pricing &amp; Pro Plans - BillVyapar GST Billing"
+          description="Affordable GST billing subscription plans for Indian businesses. Unlimited invoices, custom logos, PDF downloads, and GSTR reports."
+          canonicalUrl="https://billvyapar.vercel.app/subscription"
+        />
         Loading subscription plan...
       </div>
     );
@@ -102,6 +108,12 @@ export default function Subscription() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <SEO 
+        title="Pricing &amp; Pro Plans - BillVyapar GST Billing"
+        description="Affordable GST billing subscription plans for Indian businesses. Unlimited invoices, custom logos, PDF downloads, and GSTR reports."
+        keywords="GST billing subscription, Razorpay GST software plan, BillVyapar Pro"
+        canonicalUrl="https://billvyapar.vercel.app/subscription"
+      />
       
       {/* Header */}
       <div className="text-center space-y-2 max-w-2xl mx-auto">
@@ -133,9 +145,9 @@ export default function Subscription() {
             <Clock className="w-8 h-8 text-amber-600 shrink-0" />
           )}
           <div>
-            <h3 className="font-bold text-slate-900 text-base">
+            <h2 className="font-bold text-slate-900 text-base">
               Current Plan: {subStatus?.planName}
-            </h3>
+            </h2>
             <p className="text-xs text-slate-600">
               {subStatus?.isPro 
                 ? 'Your Pro Plan is active. Unlimited invoices & exports enabled.' 
@@ -155,7 +167,7 @@ export default function Subscription() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
         
         {/* Free Trial Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between text-slate-900">
           <div className="space-y-4">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Basic Trial</span>
             <h3 className="text-2xl font-bold text-slate-900">15-Day Free Trial</h3>
@@ -170,11 +182,11 @@ export default function Subscription() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Product & Customer Masters</span>
+                <span>Product &amp; Customer Masters</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>PDF Download & WhatsApp Share</span>
+                <span>PDF Download &amp; WhatsApp Share</span>
               </li>
             </ul>
           </div>
@@ -190,7 +202,7 @@ export default function Subscription() {
         </div>
 
         {/* Pro Plan Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-600 shadow-md space-y-6 flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-600 shadow-md space-y-6 flex flex-col justify-between relative overflow-hidden text-slate-900">
           <div className="absolute top-0 right-0 px-4 py-1 bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider rounded-bl-xl">
             MOST POPULAR
           </div>
@@ -207,15 +219,15 @@ export default function Subscription() {
             <ul className="space-y-3 text-xs text-slate-700 font-medium">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>Unlimited GST Invoices & Customers</span>
+                <span>Unlimited GST Invoices &amp; Customers</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>PDF Downloads & Direct WhatsApp Share</span>
+                <span>PDF Downloads &amp; Direct WhatsApp Share</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>GSTR-1 Monthly Reports & CSV Export</span>
+                <span>GSTR-1 Monthly Reports &amp; CSV Export</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600" />

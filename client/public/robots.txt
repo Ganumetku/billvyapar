@@ -1,0 +1,19 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Allow: /signup
+Allow: /login
+Allow: /privacy-policy
+Allow: /terms-of-use
+Allow: /subscription
+
+# Disallow private user workspace & backend APIs
+Disallow: /api/
+Disallow: /invoices/
+Disallow: /customers/
+Disallow: /items/
+Disallow: /reports/
+Disallow: /profile
+
+# Sitemap directive
+Sitemap: https://billvyapar.vercel.app/sitemap.xml

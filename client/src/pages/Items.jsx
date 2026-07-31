@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { 
   Package, 
   Plus, 
@@ -147,7 +148,11 @@ export default function Items() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+      <SEO 
+        title="Products & Services Catalog - BillVyapar" 
+        noindex={true} 
+      />
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
