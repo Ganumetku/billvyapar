@@ -7,7 +7,8 @@ import {
   Menu, 
   X, 
   Crown,
-  Plus
+  Plus,
+  ShieldCheck
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -122,6 +123,14 @@ export default function Navbar() {
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
                   <span className="hidden sm:inline">Upgrade Pro</span>
+                </Link>
+
+                <Link
+                  to="/admin"
+                  className="p-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200"
+                  title="Owner Admin Panel"
+                >
+                  <ShieldCheck className="w-4 h-4" />
                 </Link>
 
                 <Link

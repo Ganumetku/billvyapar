@@ -478,6 +478,61 @@ api.interceptors.response.use((response) => {
     });
   }
 
+  if (url.includes('/admin/users/update-pro')) {
+    const payload = JSON.parse(config.data || '{}');
+    const targetUid = payload.userId || tenantId;
+    if (!localStore.subscriptions[targetUid]) localStore.subscriptions[targetUid] = {};
+    localStore.subscriptions[targetUid].isPro = payload.isPro;
+    saveLocalStore(localStore);
+    return Promise.resolve({ data: { success: true, message: 'Pro status updated' } });
+  }
+
+  if (url.includes('/admin/users/extend-trial')) {
+    const payload = JSON.parse(config.data || '{}');
+    const targetUid = payload.userId || tenantId;
+    if (!localStore.subscriptions[targetUid]) localStore.subscriptions[targetUid] = {};
+    const curEnd = new Date(localStore.subscriptions[targetUid].trialEndDate || Date.now());
+    curEnd.setDate(curEnd.getDate() + (payload.days || 15));
+    localStore.subscriptions[targetUid].trialEndDate = curEnd.toISOString();
+    localStore.subscriptions[targetUid].isPro = false;
+    saveLocalStore(localStore);
+    return Promise.resolve({ data: { success: true, message: 'Trial extended' } });
+  }
+
+  if (url.includes('/admin/users')) {
+    if (!localStore.subscriptions) localStore.subscriptions = {};
+    const keys = Object.keys(localStore.subscriptions);
+    const usersData = keys.map(k => {
+      const sub = localStore.subscriptions[k];
+      const nowMs = Date.now();
+      const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
+      const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
+      const isTrialExpired = !sub.isPro && daysRemaining <= 0;
+      return {
+        userId: k,
+        email: k.replace('user_', ''),
+        ...sub,
+        daysRemaining,
+        isTrialExpired
+      };
+    });
+    if (usersData.length === 0) {
+      const now = new Date();
+      usersData.push({
+        userId: tenantId,
+        email: tenantId.replace('user_', ''),
+        plan: 'FREE_TRIAL',
+        status: 'ACTIVE',
+        trialStartDate: now.toISOString(),
+        trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
+        isPro: false,
+        daysRemaining: 15,
+        isTrialExpired: false
+      });
+    }
+    return Promise.resolve({ data: { success: true, data: usersData } });
+  }
+
   // Handling Fallback Reads
   if (url.includes('/reports/dashboard-stats')) {
     const stats = calculateStatsFromInvoices(userInvoices);
