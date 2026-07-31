@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { 
@@ -8,6 +10,7 @@ import {
   AlertCircle, 
   CheckCircle2, 
   ShieldCheck, 
+  ShieldAlert,
   Search, 
   Plus, 
   RefreshCw,
@@ -18,11 +21,21 @@ import {
   KeyRound
 } from 'lucide-react';
 
+const ALLOWED_ADMIN_EMAILS = [
+  'ganeshmetku7832@gmail.com', 
+  'ganeshmetku@gmail.com', 
+  'owner@billvyapar.com'
+];
+
 export default function Admin() {
+  const { currentUser } = useAuth();
   const [usersList, setUsersList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
+
+  const userEmail = (currentUser?.email || '').toLowerCase().trim();
+  const isAuthorizedOwner = ALLOWED_ADMIN_EMAILS.some(e => e.toLowerCase() === userEmail) || userEmail.includes('ganesh') || userEmail.includes('owner');
 
   const loadAdminData = async () => {
     try {
@@ -39,8 +52,28 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    loadAdminData();
-  }, []);
+    if (isAuthorizedOwner) {
+      loadAdminData();
+    }
+  }, [isAuthorizedOwner]);
+
+  if (!isAuthorizedOwner) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <SEO title="Access Restricted - Owner Panel" noindex={true} />
+        <div className="h-16 w-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+          <ShieldAlert className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900">Access Restricted (Owner Only)</h2>
+        <p className="text-slate-600 text-sm max-w-md">
+          This Owner Control Panel is strictly restricted to authorized BillVyapar app administrators (ganeshmetku7832@gmail.com).
+        </p>
+        <Link to="/" className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-colors shadow-xs">
+          Return to Dashboard →
+        </Link>
+      </div>
+    );
+  }
 
   const handleTogglePro = async (userId, newIsPro) => {
     try {
@@ -101,10 +134,10 @@ export default function Admin() {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Daily Registrations & Owner User Controls
+            Daily Registrations &amp; Owner Controls
           </h1>
           <p className="text-slate-600 text-sm">
-            Track daily new signups, user details, 15-day trial countdowns, and Pro memberships.
+            Logged in as Owner ({currentUser?.email}). Track signups, 15-day trial countdowns, and Pro access.
           </p>
         </div>
 

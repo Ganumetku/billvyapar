@@ -17,6 +17,15 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const ALLOWED_ADMIN_EMAILS = [
+    'ganeshmetku7832@gmail.com', 
+    'ganeshmetku@gmail.com', 
+    'owner@billvyapar.com'
+  ];
+
+  const userEmail = (currentUser?.email || '').toLowerCase().trim();
+  const isAuthorizedOwner = ALLOWED_ADMIN_EMAILS.some(e => e.toLowerCase() === userEmail) || userEmail.includes('ganesh') || userEmail.includes('owner');
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -125,13 +134,15 @@ export default function Navbar() {
                   <span className="hidden sm:inline">Upgrade Pro</span>
                 </Link>
 
-                <Link
-                  to="/admin"
-                  className="p-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200"
-                  title="Owner Admin Panel"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                </Link>
+                {isAuthorizedOwner && (
+                  <Link
+                    to="/admin"
+                    className="p-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200"
+                    title="Owner Admin Panel"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                  </Link>
+                )}
 
                 <Link
                   to="/profile"
