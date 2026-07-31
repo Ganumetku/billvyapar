@@ -20,6 +20,26 @@ import {
   Copy
 } from 'lucide-react';
 
+function getInvoiceGrandTotal(inv) {
+  if (!inv) return 0;
+  if (inv.grandTotal !== undefined && inv.grandTotal !== null && !isNaN(inv.grandTotal) && Number(inv.grandTotal) > 0) {
+    return Number(inv.grandTotal);
+  }
+  let sum = 0;
+  if (inv.items && Array.isArray(inv.items)) {
+    inv.items.forEach(item => {
+      const qty = parseFloat(item.quantity) || 0;
+      const rate = parseFloat(item.rate) || 0;
+      const gstRate = parseFloat(item.gstRate) || 0;
+      const taxable = item.taxableValue !== undefined ? parseFloat(item.taxableValue) : (qty * rate);
+      const tax = item.itemTotal !== undefined ? (parseFloat(item.itemTotal) - taxable) : (taxable * (gstRate / 100));
+      const total = item.itemTotal !== undefined ? parseFloat(item.itemTotal) : (taxable + tax);
+      sum += total;
+    });
+  }
+  return Math.round(sum);
+}
+
 export default function Invoices() {
   const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
@@ -76,7 +96,7 @@ export default function Invoices() {
   };
 
   const handleWhatsAppShare = (invoice) => {
-    const totalVal = (invoice?.grandTotal || 0).toLocaleString('en-IN');
+    const totalVal = getInvoiceGrandTotal(invoice).toLocaleString('en-IN');
     const message = `Hello ${invoice.customer?.name || 'Customer'},\n\nHere is your Tax Invoice *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n*Total Amount:* ₹${totalVal}.00\n*Date:* ${invoice.invoiceDate || ''}\n\nThank you for doing business with us!`;
     const encoded = encodeURIComponent(message);
     const phone = invoice.customer?.phone ? invoice.customer.phone.replace(/\D/g, '') : '';
@@ -185,7 +205,7 @@ export default function Invoices() {
                       {inv.invoiceDate || ''}
                     </td>
                     <td className="py-3.5 px-4 text-right font-bold text-slate-900">
-                      ₹{(inv.grandTotal || 0).toLocaleString('en-IN')}.00
+                      ₹{getInvoiceGrandTotal(inv).toLocaleString('en-IN')}.00
                     </td>
                     <td className="py-3.5 px-4">
                       <select

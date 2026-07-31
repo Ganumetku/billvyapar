@@ -41,6 +41,26 @@ function getTenantIdFromToken() {
   return 'default_tenant';
 }
 
+function getInvoiceGrandTotal(inv) {
+  if (!inv) return 0;
+  if (inv.grandTotal !== undefined && inv.grandTotal !== null && !isNaN(inv.grandTotal) && Number(inv.grandTotal) > 0) {
+    return Number(inv.grandTotal);
+  }
+  let sum = 0;
+  if (inv.items && Array.isArray(inv.items)) {
+    inv.items.forEach(item => {
+      const qty = parseFloat(item.quantity) || 0;
+      const rate = parseFloat(item.rate) || 0;
+      const gstRate = parseFloat(item.gstRate) || 0;
+      const taxable = item.taxableValue !== undefined ? parseFloat(item.taxableValue) : (qty * rate);
+      const tax = item.itemTotal !== undefined ? (parseFloat(item.itemTotal) - taxable) : (taxable * (gstRate / 100));
+      const total = item.itemTotal !== undefined ? parseFloat(item.itemTotal) : (taxable + tax);
+      sum += total;
+    });
+  }
+  return Math.round(sum);
+}
+
 function calculateStatsFromInvoices(invoices = []) {
   let totalRevenue = 0;
   let totalGstCollected = 0;
@@ -51,7 +71,7 @@ function calculateStatsFromInvoices(invoices = []) {
   let unpaidCount = 0;
 
   invoices.forEach(inv => {
-    const grandTotal = parseFloat(inv.grandTotal) || 0;
+    const grandTotal = getInvoiceGrandTotal(inv);
     const status = inv.status || 'UNPAID';
     totalRevenue += grandTotal;
 
@@ -101,7 +121,7 @@ function calculateGstr1FromInvoices(invoices = [], selectedMonth = '') {
   });
 
   filtered.forEach(inv => {
-    const grandTotal = parseFloat(inv.grandTotal) || 0;
+    const grandTotal = getInvoiceGrandTotal(inv);
     totalRevenue += grandTotal;
     if (inv.status !== 'PAID') unpaidAmount += grandTotal;
 

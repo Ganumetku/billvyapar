@@ -268,6 +268,13 @@ export default function CreateInvoice() {
           pincode: customerPincode.trim()
         },
         items: calculatedItems,
+        subtotal,
+        totalTax,
+        totalCgst,
+        totalSgst,
+        totalIgst,
+        roundOff,
+        grandTotal,
         notes,
         terms,
         status: 'UNPAID'
