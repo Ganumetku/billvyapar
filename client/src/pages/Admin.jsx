@@ -42,7 +42,7 @@ export default function Admin() {
   const [activePreset, setActivePreset] = useState('all');
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
-  const isAuthorizedOwner = ALLOWED_ADMIN_EMAILS.some(e => e.toLowerCase() === userEmail) || userEmail.includes('ganesh') || userEmail.includes('owner');
+  const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
 
   const loadAdminData = async () => {
     try {

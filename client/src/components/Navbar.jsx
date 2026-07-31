@@ -22,7 +22,7 @@ export default function Navbar() {
   ];
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
-  const isAuthorizedOwner = ALLOWED_ADMIN_EMAILS.some(e => e.toLowerCase() === userEmail) || userEmail.includes('ganesh') || userEmail.includes('owner');
+  const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
 
   const handleLogout = async () => {
     try {
