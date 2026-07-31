@@ -129,35 +129,40 @@ export async function generateInvoicePDF(invoice) {
     : [['#', 'Item Description', 'HSN/SAC', 'Qty', 'Rate (₹)', 'Taxable (₹)', 'IGST', 'Total (₹)']];
 
   const tableRows = items.map((item, index) => {
-    const qty = item.quantity || 1;
-    const rate = (item.rate || 0).toFixed(2);
-    const taxable = (item.taxableValue || 0).toFixed(2);
-    const gstRate = item.gstRate || 0;
-    const total = (item.itemTotal || 0).toFixed(2);
+    const qty = parseFloat(item.quantity) || 1;
+    const itemRate = parseFloat(item.rate) || 0;
+    const discPct = parseFloat(item.discountPercent) || 0;
+    const gstRate = parseFloat(item.gstRate) || 0;
+    const taxableVal = item.taxableValue !== undefined && item.taxableValue !== null ? parseFloat(item.taxableValue) : ((qty * itemRate) * (1 - discPct / 100));
+    const itemTotalVal = item.itemTotal !== undefined && item.itemTotal !== null ? parseFloat(item.itemTotal) : (taxableVal * (1 + gstRate / 100));
+
+    const rateStr = itemRate.toFixed(2);
+    const taxableStr = taxableVal.toFixed(2);
+    const totalStr = itemTotalVal.toFixed(2);
 
     if (isIntraState) {
       const halfRate = (gstRate / 2).toFixed(1) + '%';
       return [
         index + 1,
-        item.name + (item.discountPercent ? ` (${item.discountPercent}% OFF)` : ''),
+        (item.name || 'Item') + (discPct > 0 ? ` (${discPct}% OFF)` : ''),
         item.hsnCode || '-',
         `${qty} ${item.uom || ''}`,
-        rate,
-        taxable,
+        rateStr,
+        taxableStr,
         `${halfRate}`,
         `${halfRate}`,
-        total
+        totalStr
       ];
     } else {
       return [
         index + 1,
-        item.name + (item.discountPercent ? ` (${item.discountPercent}% OFF)` : ''),
+        (item.name || 'Item') + (discPct > 0 ? ` (${discPct}% OFF)` : ''),
         item.hsnCode || '-',
         `${qty} ${item.uom || ''}`,
-        rate,
-        taxable,
+        rateStr,
+        taxableStr,
         `${gstRate}%`,
-        total
+        totalStr
       ];
     }
   });
