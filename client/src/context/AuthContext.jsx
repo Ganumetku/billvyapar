@@ -124,34 +124,11 @@ export function AuthProvider({ children }) {
       const existingUser = usersDb[normalizedEmail];
 
       if (!existingUser) {
-        // Auto register on first login for smooth testing if not present
-        const persistentUid = getUidFromEmail(normalizedEmail);
-        const newUser = {
-          uid: persistentUid,
-          email: normalizedEmail,
-          password: password,
-          emailVerified: true
-        };
-        usersDb[normalizedEmail] = newUser;
-        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
-        
-        const sessionUser = {
-          uid: persistentUid,
-          email: normalizedEmail,
-          displayName: normalizedEmail.split('@')[0],
-          emailVerified: true
-        };
-        localStorage.setItem('gst_app_active_session', JSON.stringify(sessionUser));
-        localStorage.setItem('demo_token', 'token_' + persistentUid);
-        setCurrentUser(sessionUser);
-        return sessionUser;
+        throw new Error('Account not found. Please click "Register Business Free" to create an account first.');
       }
 
       if (existingUser.password && existingUser.password !== password) {
-        // Automatically update local password so testing is seamless
-        existingUser.password = password;
-        usersDb[normalizedEmail] = existingUser;
-        localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
+        throw new Error('Invalid password. Please enter your correct password or click "Forgot Password".');
       }
 
       const sessionUser = {
