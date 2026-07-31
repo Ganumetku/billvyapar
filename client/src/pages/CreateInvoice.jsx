@@ -13,7 +13,8 @@ import {
   AlertCircle, 
   CheckCircle2, 
   Info,
-  ArrowLeft
+  ArrowLeft,
+  Truck
 } from 'lucide-react';
 
 const GST_RATES = [0, 5, 12, 18, 28];
