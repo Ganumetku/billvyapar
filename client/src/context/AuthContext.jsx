@@ -9,6 +9,7 @@ import {
   sendEmailVerification 
 } from '../config/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { supabase, isSupabaseConfigured } from '../services/supabase';
 
 const AuthContext = createContext();
 
@@ -91,6 +92,16 @@ export function AuthProvider({ children }) {
       } catch (err) {
         console.warn("Email verification could not be sent:", err.message);
       }
+
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('business_profiles').upsert({
+          user_id: userCredential.user.uid,
+          trade_name: businessName || email.split('@')[0],
+          email: email.toLowerCase().trim(),
+          created_at: new Date().toISOString()
+        }).catch(err => console.warn('Supabase signup sync warning:', err));
+      }
+
       return userCredential.user;
     } else {
       // Persistent Local Account Creation
@@ -113,6 +124,16 @@ export function AuthProvider({ children }) {
 
       usersDb[normalizedEmail] = newUser;
       localStorage.setItem('gst_app_users_db', JSON.stringify(usersDb));
+
+      // Sync user registration to cloud (Supabase) so Admin can see all registrations on all devices
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('business_profiles').upsert({
+          user_id: persistentUid,
+          trade_name: businessName || 'My Business',
+          email: normalizedEmail,
+          created_at: newUser.createdAt
+        }).catch(err => console.warn('Supabase signup sync warning:', err));
+      }
 
       // Create active session
       const sessionUser = {
@@ -153,6 +174,16 @@ export function AuthProvider({ children }) {
         displayName: existingUser.businessName || existingUser.email.split('@')[0],
         emailVerified: true
       };
+
+      // Sync existing user to cloud in case registered on another session
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('business_profiles').upsert({
+          user_id: existingUser.uid,
+          trade_name: existingUser.businessName || existingUser.email.split('@')[0],
+          email: normalizedEmail,
+          created_at: existingUser.createdAt || new Date().toISOString()
+        }).catch(err => console.warn('Supabase login sync warning:', err));
+      }
 
       localStorage.setItem('gst_app_active_session', JSON.stringify(sessionUser));
       localStorage.setItem('demo_token', 'token_' + sessionUser.uid);

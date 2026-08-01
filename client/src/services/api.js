@@ -406,7 +406,7 @@ api.interceptors.response.use((response) => {
   }
 
   return response;
-}, (error) => {
+}, async (error) => {
   // Fail-Safe Offline/Serverless Fallback for Vercel
   const config = error.config || {};
   const url = config.url || '';
@@ -504,11 +504,42 @@ api.interceptors.response.use((response) => {
     const localStore = getLocalStore();
     if (!localStore.subscriptions) localStore.subscriptions = {};
 
-    const userEmails = Object.keys(usersDb);
+    let cloudUsersMap = {};
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data: cloudProfiles } = await supabase.from('business_profiles').select('*');
+        if (cloudProfiles && Array.isArray(cloudProfiles)) {
+          cloudProfiles.forEach(p => {
+            if (p.email) {
+              const norm = p.email.toLowerCase().trim();
+              cloudUsersMap[norm] = {
+                uid: p.user_id || ('user_' + btoa(norm).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)),
+                email: norm,
+                businessName: p.trade_name || p.legal_name || 'Business Owner',
+                createdAt: p.created_at || new Date().toISOString()
+              };
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase admin users fetch warning:', err);
+      }
+    }
+
+    const mergedUsersMap = { ...cloudUsersMap };
+    Object.keys(usersDb).forEach(email => {
+      const norm = email.toLowerCase().trim();
+      mergedUsersMap[norm] = {
+        ...mergedUsersMap[norm],
+        ...usersDb[email]
+      };
+    });
+
+    const userEmails = Object.keys(mergedUsersMap);
     const usersData = [];
 
     userEmails.forEach(email => {
-      const user = usersDb[email];
+      const user = mergedUsersMap[email];
       const uid = user.uid || ('user_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16));
       let sub = localStore.subscriptions[uid];
       if (!sub) {
