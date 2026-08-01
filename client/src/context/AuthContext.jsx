@@ -48,6 +48,7 @@ export function AuthProvider({ children }) {
       const ownerPass = 'Ganesh@7832';
       const ownerUid = getUidFromEmail(ownerEmail);
 
+      const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
       usersDb[ownerEmail] = {
         uid: ownerUid,
         email: ownerEmail,
