@@ -44,14 +44,29 @@ function getInvoiceGrandTotal(inv) {
   return Math.round(sum);
 }
 
+function getTenantId() {
+  try {
+    const demoToken = localStorage.getItem('demo_token');
+    if (demoToken && demoToken.startsWith('token_')) {
+      return 'user_' + demoToken.replace('token_', '');
+    }
+    const sessionUser = localStorage.getItem('gst_app_active_session');
+    if (sessionUser) {
+      const parsed = JSON.parse(sessionUser);
+      if (parsed.uid) return 'user_' + parsed.uid;
+    }
+  } catch (e) {}
+  return 'default_tenant';
+}
+
 function getCachedInvoices() {
   try {
+    const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      const keys = Object.keys(parsed.invoices || {});
-      if (keys.length > 0 && parsed.invoices[keys[0]]?.length > 0) {
-        return parsed.invoices[keys[0]];
+      if (parsed.invoices && parsed.invoices[tenantId]) {
+        return parsed.invoices[tenantId];
       }
     }
   } catch (e) {}
