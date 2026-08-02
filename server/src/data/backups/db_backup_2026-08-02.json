@@ -1,0 +1,257 @@
+{
+  "profiles": {
+    "user_Z2FuZXNobWV0a3U3": {
+      "tenantId": "user_Z2FuZXNobWV0a3U3",
+      "businessName": "GANESH METKU",
+      "legalName": "GANESH",
+      "gstin": "29ABCDE1234F1Z8",
+      "stateCode": "29",
+      "stateName": "Karnataka",
+      "phone": "8433877355",
+      "email": "ganeshmetku7832@gmail.com",
+      "addressLine1": "Murdha Village Uttan Road Bhayandar West",
+      "addressLine2": "",
+      "city": "Mumbai",
+      "pincode": "401101",
+      "bankName": "CANERA BANK",
+      "accountName": "GANESH KRISHNA METKU",
+      "accountNumber": "110004983114",
+      "ifscCode": "CNRB0001483",
+      "branchName": "",
+      "logoUrl": "",
+      "defaultTerms": "1. Goods once sold will not be taken back.\n2. Payment due within 15 days of invoice date.",
+      "isProfileComplete": true,
+      "updatedAt": "2026-07-30T03:13:00.787Z"
+    }
+  },
+  "items": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "name": "CEMEENT",
+        "hsnCode": "3454",
+        "price": 1300,
+        "uom": "Pcs",
+        "gstRate": 5,
+        "description": "OK",
+        "createdAt": "2026-07-30T03:03:00.858Z",
+        "updatedAt": "2026-07-30T03:03:00.858Z",
+        "id": "item_1785380580858_7ivzcq"
+      }
+    ],
+    "user_Z2FuZXNobWV0a3VA": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3VA",
+        "name": "Mouse",
+        "hsnCode": "345",
+        "price": 2444,
+        "uom": "Pcs",
+        "gstRate": 18,
+        "description": "",
+        "createdAt": "2026-08-02T09:20:13.704Z",
+        "updatedAt": "2026-08-02T09:20:13.704Z",
+        "id": "item_1785662413704_q2geoq"
+      }
+    ]
+  },
+  "customers": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "name": "SHARMA",
+        "gstin": "",
+        "stateCode": "27",
+        "stateName": "Maharashtra",
+        "phone": "8433877355",
+        "email": "ganeshmetku7832@gmail.com",
+        "addressLine1": "SADANAND NAGAR , MURDHGA GOAN , UTTAN ROAD , BHAYANDER WEST",
+        "addressLine2": "",
+        "city": "Mumbai",
+        "pincode": "401101",
+        "shippingAddressLine1": "SADANAND NAGAR , MURDHGA GOAN , UTTAN ROAD , BHAYANDER WEST",
+        "shippingCity": "Mumbai",
+        "shippingStateCode": "27",
+        "shippingPincode": "401101",
+        "createdAt": "2026-07-30T03:04:58.099Z",
+        "updatedAt": "2026-07-30T03:04:58.099Z",
+        "id": "cust_1785380698099_4wxyqg"
+      }
+    ],
+    "user_Z2FuZXNobWV0a3VA": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3VA",
+        "name": "Jayesh Patil",
+        "gstin": "24AABCT3518Q1Z8",
+        "stateCode": "24",
+        "stateName": "Gujarat",
+        "phone": "8433877355",
+        "email": "",
+        "addressLine1": "Sadanand nagar ,Murdha goan ,",
+        "addressLine2": "",
+        "city": "Mumbai",
+        "pincode": "",
+        "shippingAddressLine1": "",
+        "shippingCity": "",
+        "shippingStateCode": "24",
+        "shippingPincode": "",
+        "createdAt": "2026-08-02T09:19:55.988Z",
+        "updatedAt": "2026-08-02T09:19:55.988Z",
+        "id": "cust_1785662395988_iw8o0e"
+      }
+    ]
+  },
+  "invoices": {
+    "user_Z2FuZXNobWV0a3U3": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3U3",
+        "invoiceNumber": "INV-2026-0001",
+        "invoiceDate": "2026-07-30",
+        "dueDate": "2026-08-14",
+        "customer": {
+          "id": "",
+          "name": "First",
+          "gstin": "2700F485CFFFF8F",
+          "stateCode": "27",
+          "stateName": "Maharashtra",
+          "phone": "08433877355",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": ""
+        },
+        "business": {
+          "businessName": "My Business",
+          "legalName": "",
+          "gstin": "",
+          "stateCode": "27",
+          "stateName": "Maharashtra",
+          "phone": "",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": "",
+          "bankName": "",
+          "accountNumber": "",
+          "ifscCode": "",
+          "logoUrl": ""
+        },
+        "items": [
+          {
+            "name": "CEMENT",
+            "hsnCode": "3434",
+            "quantity": 10,
+            "rate": 399,
+            "uom": "Pcs",
+            "gstRate": 5,
+            "taxableValue": 3990,
+            "cgstAmount": 99.75,
+            "sgstAmount": 99.75,
+            "igstAmount": 0,
+            "itemTotal": 4189.5
+          }
+        ],
+        "isIntraState": true,
+        "subtotal": 3990,
+        "totalCgst": 99.75,
+        "totalSgst": 99.75,
+        "totalIgst": 0,
+        "totalTax": 199.5,
+        "roundOff": 0.5,
+        "grandTotal": 4190,
+        "notes": "Thank you for doing business with us!",
+        "terms": "Goods once sold will not be taken back.",
+        "status": "UNPAID",
+        "createdAt": "2026-07-30T03:02:33.380Z",
+        "updatedAt": "2026-07-30T03:02:33.380Z",
+        "id": "inv_1785380553380_l6u48j"
+      }
+    ],
+    "user_Z2FuZXNobWV0a3VA": [
+      {
+        "tenantId": "user_Z2FuZXNobWV0a3VA",
+        "invoiceNumber": "INV-2026-0001",
+        "invoiceDate": "2026-08-02",
+        "dueDate": "2026-08-17",
+        "customer": {
+          "id": "",
+          "name": "Ganesh Metku",
+          "gstin": "19AABCT3518Q1Z8",
+          "stateCode": "19",
+          "stateName": "West Bengal",
+          "phone": "",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": ""
+        },
+        "business": {
+          "businessName": "My Business",
+          "legalName": "",
+          "gstin": "",
+          "stateCode": "27",
+          "stateName": "Maharashtra",
+          "phone": "",
+          "email": "",
+          "addressLine1": "",
+          "city": "",
+          "pincode": "",
+          "bankName": "",
+          "accountNumber": "",
+          "ifscCode": "",
+          "logoUrl": ""
+        },
+        "items": [
+          {
+            "name": "Rice",
+            "hsnCode": "564",
+            "quantity": 100,
+            "rate": 45,
+            "uom": "Pcs",
+            "gstRate": 5,
+            "taxableValue": 4500,
+            "cgstAmount": 0,
+            "sgstAmount": 0,
+            "igstAmount": 225,
+            "itemTotal": 4725
+          }
+        ],
+        "isIntraState": false,
+        "subtotal": 4500,
+        "totalCgst": 0,
+        "totalSgst": 0,
+        "totalIgst": 225,
+        "totalTax": 225,
+        "roundOff": 0,
+        "grandTotal": 4725,
+        "notes": "",
+        "terms": "Goods once sold will not be taken back.",
+        "status": "UNPAID",
+        "createdAt": "2026-08-02T09:17:51.230Z",
+        "updatedAt": "2026-08-02T09:17:51.230Z",
+        "id": "inv_1785662271231_k97x9r"
+      }
+    ]
+  },
+  "counters": {
+    "user_Z2FuZXNobWV0a3U3": 1,
+    "user_Z2FuZXNobWV0a3VA": 1
+  },
+  "subscriptions": {
+    "user_Z2FuZXNobWV0a3U3": {
+      "plan": "PRO_MONTHLY",
+      "status": "ACTIVE",
+      "isPro": true,
+      "paymentId": "pay_sim_1785381213860",
+      "orderId": "order_1785381212356_mndap7",
+      "activatedAt": "2026-07-30T03:13:33.867Z",
+      "expiresAt": "2026-08-29T03:13:33.867Z"
+    },
+    "user_Z2FuZXNobWV0a3VA": {
+      "plan": "FREE_TRIAL",
+      "status": "ACTIVE",
+      "trialStartDate": "2026-08-02T09:03:46.691Z",
+      "trialEndDate": "2026-08-17T09:03:46.691Z",
+      "isPro": false
+    }
+  }
+}

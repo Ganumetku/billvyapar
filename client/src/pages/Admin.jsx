@@ -21,7 +21,9 @@ import {
   Calendar,
   IndianRupee,
   Filter,
-  ArrowRight
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 const ALLOWED_ADMIN_EMAILS = [
@@ -126,11 +128,22 @@ export default function Admin() {
     return userDateStr >= startDate && userDateStr <= endDate;
   });
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   const finalFilteredUsers = dateFilteredUsers.filter(u => 
     (u.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (u.businessName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (u.userId || u.id || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, startDate, endDate]);
+
+  const totalPages = Math.max(1, Math.ceil(finalFilteredUsers.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedUsers = finalFilteredUsers.slice(startIndex, startIndex + itemsPerPage);
 
   // Revenue & Metrics Calculations for Selected Period
   const totalPeriodSignups = dateFilteredUsers.length;
@@ -322,92 +335,151 @@ export default function Admin() {
               <button onClick={setAllTimePreset} className="text-indigo-600 text-xs font-bold hover:underline">Click here to view All Time users →</button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <th className="py-3.5 px-4">Business &amp; User Details</th>
-                    <th className="py-3.5 px-4">Registration Date</th>
-                    <th className="py-3.5 px-4">15-Day Trial Countdown</th>
-                    <th className="py-3.5 px-4">Current Plan</th>
-                    <th className="py-3.5 px-4 text-right">Owner Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {finalFilteredUsers.map((user) => {
-                    const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : 15;
-                    const isExpired = user.isTrialExpired;
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <th className="py-3.5 px-4 w-12 text-center">#</th>
+                      <th className="py-3.5 px-4">Business &amp; User Details</th>
+                      <th className="py-3.5 px-4">Registration Date</th>
+                      <th className="py-3.5 px-4">15-Day Trial Countdown</th>
+                      <th className="py-3.5 px-4">Current Plan</th>
+                      <th className="py-3.5 px-4 text-right">Owner Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {paginatedUsers.map((user, index) => {
+                      const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : 15;
+                      const isExpired = user.isTrialExpired;
+                      const serialNo = startIndex + index + 1;
 
-                    return (
-                      <tr key={user.userId || user.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-4 px-4">
-                          <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                            <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
-                            <span>{user.businessName || 'Business Owner'}</span>
-                          </div>
-                          <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
-                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{user.email || user.userId}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 text-slate-600 text-xs">
-                          <div className="font-semibold text-slate-900">
-                            {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : 'Recent'}
-                          </div>
-                          <div className="text-slate-400 text-[11px]">
-                            {user.createdAt ? new Date(user.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          {user.isPro ? (
-                            <span className="text-emerald-700 font-bold text-xs bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                              Unlimited Pro
-                            </span>
-                          ) : isExpired ? (
-                            <span className="text-rose-700 font-bold text-xs bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
-                              Trial Expired (0 Days Left)
-                            </span>
-                          ) : (
-                            <span className="text-amber-800 font-bold text-xs bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
-                              ⚡ {daysLeft} Days Remaining
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-4 px-4">
-                          {user.isPro ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
-                              <Crown className="w-3.5 h-3.5 fill-indigo-600" /> PRO MEMBER
-                            </span>
-                          ) : (
-                            <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
-                              FREE TRIAL
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-4 px-4 text-right space-x-2">
-                          <button
-                            onClick={() => handleExtendTrial(user.userId)}
-                            className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors"
-                          >
-                            + 15 Days Trial
-                          </button>
-                          <button
-                            onClick={() => handleTogglePro(user.userId, !user.isPro)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                              user.isPro
-                                ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                                : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
-                            }`}
-                          >
-                            {user.isPro ? 'Revoke Pro' : 'Activate Pro'}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      return (
+                        <tr key={user.userId || user.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
+                            {serialNo}
+                          </td>
+                          <td className="py-4 px-4">
+                            <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                              <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                              <span>{user.businessName || 'Business Owner'}</span>
+                            </div>
+                            <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                              <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>{user.email || user.userId}</span>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 text-slate-600 text-xs">
+                            <div className="font-semibold text-slate-900">
+                              {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : 'Recent'}
+                            </div>
+                            <div className="text-slate-400 text-[11px]">
+                              {user.createdAt ? new Date(user.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                            </div>
+                          </td>
+                          <td className="py-4 px-4">
+                            {user.isPro ? (
+                              <span className="text-emerald-700 font-bold text-xs bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                                Unlimited Pro
+                              </span>
+                            ) : isExpired ? (
+                              <span className="text-rose-700 font-bold text-xs bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
+                                Trial Expired (0 Days Left)
+                              </span>
+                            ) : (
+                              <span className="text-amber-800 font-bold text-xs bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+                                ⚡ {daysLeft} Days Remaining
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-4 px-4">
+                            {user.isPro ? (
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
+                                <Crown className="w-3.5 h-3.5 fill-indigo-600" /> PRO MEMBER
+                              </span>
+                            ) : (
+                              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
+                                FREE TRIAL
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-right space-x-2">
+                            <button
+                              onClick={() => handleExtendTrial(user.userId)}
+                              className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors"
+                            >
+                              + 15 Days Trial
+                            </button>
+                            <button
+                              onClick={() => handleTogglePro(user.userId, !user.isPro)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                                user.isPro
+                                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
+                                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
+                              }`}
+                            >
+                              {user.isPro ? 'Revoke Pro' : 'Activate Pro'}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination Bottom Bar */}
+              {finalFilteredUsers.length > 0 && (
+                <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+                  <div className="font-medium">
+                    Showing <span className="font-bold text-slate-900">{startIndex + 1}</span> to <span className="font-bold text-slate-900">{Math.min(startIndex + itemsPerPage, finalFilteredUsers.length)}</span> of <span className="font-bold text-slate-900">{finalFilteredUsers.length}</span> users
+                  </div>
+
+                  <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-semibold transition-colors shadow-xs flex items-center gap-1"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Prev</span>
+                    </button>
+
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1)
+                        .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                        .map((page, idx, arr) => {
+                          const showEllipsis = idx > 0 && page - arr[idx - 1] > 1;
+                          return (
+                            <React.Fragment key={page}>
+                              {showEllipsis && <span className="px-1 text-slate-400 font-bold">...</span>}
+                              <button
+                                onClick={() => setCurrentPage(page)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                  currentPage === page
+                                    ? 'bg-indigo-600 text-white shadow-xs'
+                                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                                }`}
+                              >
+                                {page}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
+                    </div>
+
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-semibold transition-colors shadow-xs flex items-center gap-1"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
 

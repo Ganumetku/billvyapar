@@ -21,7 +21,9 @@ import {
   Layers,
   Copy,
   Bell,
-  Printer
+  Printer,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 function getInvoiceGrandTotal(inv) {
@@ -199,6 +201,9 @@ export default function Invoices() {
     window.open(url, '_blank');
   };
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   const filteredInvoices = invoices.filter(inv => {
     const invNum = inv?.invoiceNumber || '';
     const matchesSearch = invNum.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -206,6 +211,14 @@ export default function Invoices() {
     const matchesStatus = statusFilter === 'ALL' || inv.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedInvoices = filteredInvoices.slice(startIndex, startIndex + itemsPerPage);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
@@ -283,114 +296,175 @@ export default function Invoices() {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="py-3.5 px-4">Invoice #</th>
-                  <th className="py-3.5 px-4">Customer Name</th>
-                  <th className="py-3.5 px-4">Date</th>
-                  <th className="py-3.5 px-4 text-right">Grand Total (₹)</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredInvoices.map((inv) => (
-                  <tr key={inv.id || inv.invoiceNumber} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-indigo-600">
-                      {inv.invoiceNumber}
-                    </td>
-                    <td className="py-3.5 px-4 font-medium text-slate-800">
-                      {inv.customer?.name || 'Unknown'}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500">
-                      {inv.invoiceDate || ''}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-bold text-slate-900">
-                      ₹{getInvoiceGrandTotal(inv).toLocaleString('en-IN')}.00
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <select
-                        value={inv.status || 'UNPAID'}
-                        onChange={(e) => handleStatusChange(inv.id, e.target.value)}
-                        className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none ${
-                          inv.status === 'PAID'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : inv.status === 'UNPAID'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'
-                        }`}
-                      >
-                        <option value="UNPAID">UNPAID</option>
-                        <option value="PAID">PAID</option>
-                        <option value="PARTIALLY PAID">PARTIALLY PAID</option>
-                      </select>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => setSelectedInvoice(inv)}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => setPosReceiptInvoice(inv)}
-                          className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1"
-                          title="Print 80mm POS Receipt"
-                        >
-                          <Printer className="w-3.5 h-3.5" />
-                          <span>POS</span>
-                        </button>
-                        <button
-                          onClick={() => navigate('/invoices/new', { state: { duplicateFrom: inv } })}
-                          className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700"
-                          title="Duplicate Invoice"
-                        >
-                          <Copy className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDownloadPDF(inv)}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1"
-                          title="Download PDF Invoice"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>PDF</span>
-                        </button>
-                        {inv.status !== 'PAID' && (
-                          <button
-                            onClick={() => handleWhatsAppReminder(inv)}
-                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1"
-                            title="Send Payment Reminder on WhatsApp"
-                          >
-                            <Bell className="w-3.5 h-3.5 text-amber-600" />
-                            <span>Remind</span>
-                          </button>
-                        )}
-                        <button
-                          onClick={() => handleWhatsAppShare(inv)}
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1"
-                          title="Share Invoice on WhatsApp"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
-                          <span>WhatsApp</span>
-                        </button>
-                        <button
-                          onClick={() => handleDelete(inv.id, inv.invoiceNumber)}
-                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600"
-                          title="Delete Invoice"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3.5 px-4 w-12 text-center">#</th>
+                    <th className="py-3.5 px-4">Invoice #</th>
+                    <th className="py-3.5 px-4">Customer Name</th>
+                    <th className="py-3.5 px-4">Date</th>
+                    <th className="py-3.5 px-4 text-right">Grand Total (₹)</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {paginatedInvoices.map((inv, index) => {
+                    const serialNo = startIndex + index + 1;
+                    return (
+                      <tr key={inv.id || inv.invoiceNumber} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3.5 px-4 text-center font-bold text-slate-400 text-xs">
+                          {serialNo}
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-indigo-600">
+                          {inv.invoiceNumber}
+                        </td>
+                        <td className="py-3.5 px-4 font-medium text-slate-800">
+                          {inv.customer?.name || 'Unknown'}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-500">
+                          {inv.invoiceDate || ''}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-bold text-slate-900">
+                          ₹{getInvoiceGrandTotal(inv).toLocaleString('en-IN')}.00
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <select
+                            value={inv.status || 'UNPAID'}
+                            onChange={(e) => handleStatusChange(inv.id, e.target.value)}
+                            className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none ${
+                              inv.status === 'PAID'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : inv.status === 'UNPAID'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-blue-50 text-blue-700 border-blue-200'
+                            }`}
+                          >
+                            <option value="UNPAID">UNPAID</option>
+                            <option value="PAID">PAID</option>
+                            <option value="PARTIALLY PAID">PARTIALLY PAID</option>
+                          </select>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => setSelectedInvoice(inv)}
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              title="View Details"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => setPosReceiptInvoice(inv)}
+                              className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1"
+                              title="Print 80mm POS Receipt"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              <span>POS</span>
+                            </button>
+                            <button
+                              onClick={() => navigate('/invoices/new', { state: { duplicateFrom: inv } })}
+                              className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700"
+                              title="Duplicate Invoice"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDownloadPDF(inv)}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1"
+                              title="Download PDF Invoice"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>PDF</span>
+                            </button>
+                            {inv.status !== 'PAID' && (
+                              <button
+                                onClick={() => handleWhatsAppReminder(inv)}
+                                className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1"
+                                title="Send Payment Reminder on WhatsApp"
+                              >
+                                <Bell className="w-3.5 h-3.5 text-amber-600" />
+                                <span>Remind</span>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => handleWhatsAppShare(inv)}
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1"
+                              title="Share Invoice on WhatsApp"
+                            >
+                              <Share2 className="w-3.5 h-3.5" />
+                              <span>WhatsApp</span>
+                            </button>
+                            <button
+                              onClick={() => handleDelete(inv.id, inv.invoiceNumber)}
+                              className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600"
+                              title="Delete Invoice"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Bottom Bar */}
+            {filteredInvoices.length > 0 && (
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+                <div className="font-medium">
+                  Showing <span className="font-bold text-slate-900">{startIndex + 1}</span> to <span className="font-bold text-slate-900">{Math.min(startIndex + itemsPerPage, filteredInvoices.length)}</span> of <span className="font-bold text-slate-900">{filteredInvoices.length}</span> invoices
+                </div>
+
+                <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                  <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-semibold transition-colors shadow-xs flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                      .map((page, idx, arr) => {
+                        const showEllipsis = idx > 0 && page - arr[idx - 1] > 1;
+                        return (
+                          <React.Fragment key={page}>
+                            {showEllipsis && <span className="px-1 text-slate-400 font-bold">...</span>}
+                            <button
+                              onClick={() => setCurrentPage(page)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                currentPage === page
+                                  ? 'bg-indigo-600 text-white shadow-xs'
+                                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              {page}
+                            </button>
+                          </React.Fragment>
+                        );
+                      })}
+                  </div>
+
+                  <button
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-semibold transition-colors shadow-xs flex items-center gap-1"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
