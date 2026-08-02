@@ -34,8 +34,8 @@ export default function Subscription() {
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [utrSubmitted, setUtrSubmitted] = useState(false);
 
-  const ownerUpiVpa = 'ganeshmetku7832@gmail.com';
-  const ownerWhatsApp = '919834000000'; // Replace or use owner WhatsApp
+  const ownerUpiVpa = 'ganeshmetku7832-4@okaxis';
+  const ownerWhatsApp = '918433877355';
 
   const fetchSubscriptionStatus = async () => {
     try {
@@ -57,7 +57,7 @@ export default function Subscription() {
 
   useEffect(() => {
     if (isUpiModalOpen) {
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent('BillVyapar Pro')}&am=49&cu=INR&tn=${encodeURIComponent('BillVyapar Pro Subscription')}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent('Ganesh Metku (BillVyapar)')}&am=49&cu=INR&tn=${encodeURIComponent('BillVyapar Pro Subscription')}`;
       QRCode.toDataURL(upiUrl, { margin: 1, width: 220 })
         .then(url => setQrCodeUrl(url))
         .catch(err => console.warn('QR Code generation error:', err));
@@ -99,7 +99,7 @@ export default function Subscription() {
   const handleWhatsAppConfirm = () => {
     const email = currentUser?.email || 'my-account';
     const msg = `Hello Ganesh! I have paid ₹49 for BillVyapar Pro Subscription.\n\n*Account Email:* ${email}\n*UTR / Ref No:* ${utrNumber || 'Attached Below'}\n\nPlease verify and activate my Pro Plan. Thank you!`;
-    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    const url = `https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
 
