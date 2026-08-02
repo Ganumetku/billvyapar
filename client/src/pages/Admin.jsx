@@ -472,8 +472,13 @@ export default function Admin() {
                           return false;
                         });
 
+                        const isProUser = Boolean(user.isPro);
+                        const rowBgClass = isProUser
+                          ? 'bg-emerald-50/70 hover:bg-emerald-100/80 border-l-4 border-l-emerald-500 transition-colors border-b border-slate-200/80'
+                          : 'bg-rose-50/70 hover:bg-rose-100/80 border-l-4 border-l-rose-500 transition-colors border-b border-slate-200/80';
+
                         return (
-                          <tr key={user.userId || user.id || user.email} className="hover:bg-slate-50/80 transition-colors">
+                          <tr key={user.userId || user.id || user.email} className={rowBgClass}>
                             <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
                               {serialNo}
                             </td>
