@@ -144,7 +144,7 @@ export default function Dashboard() {
             to="/subscription"
             className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition-colors shrink-0 shadow-xs"
           >
-            Upgrade Pro Now (₹1,999/Yr)
+            Upgrade Pro Now (₹49/Mo)
           </Link>
         </div>
       )}

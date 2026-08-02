@@ -39,7 +39,7 @@ export default function Subscription() {
       setProcessing(true);
       setSuccessMsg('');
 
-      const orderRes = await api.post('/subscription/create-order', { planId: 'pro_monthly', amount: 499 });
+      const orderRes = await api.post('/subscription/create-order', { planId: 'pro_monthly', amount: 49 });
       
       if (!orderRes.data.success) {
         alert('Failed to initialize payment');
@@ -202,7 +202,7 @@ export default function Subscription() {
               Pro Monthly <Crown className="w-5 h-5 text-amber-500 fill-amber-500" />
             </h3>
             <div className="text-4xl font-extrabold text-slate-900">
-              ₹499 <span className="text-xs text-slate-500 font-normal">/ month</span>
+              ₹49 <span className="text-xs text-slate-500 font-normal">/ month</span>
             </div>
 
             <ul className="space-y-3 text-xs text-slate-700 font-medium">

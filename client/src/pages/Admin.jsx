@@ -151,8 +151,8 @@ export default function Admin() {
   const periodActiveTrials = dateFilteredUsers.filter(u => !u.isPro && !u.isTrialExpired).length;
   const periodExpiredTrials = dateFilteredUsers.filter(u => u.isTrialExpired).length;
   
-  // Total Period Revenue (Pro Plan @ ₹1,999 / year)
-  const periodRevenue = periodProUsers * 1999;
+  // Total Period Revenue (Pro Plan @ ₹49 / month)
+  const periodRevenue = periodProUsers * 49;
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-slate-900 font-sans">
