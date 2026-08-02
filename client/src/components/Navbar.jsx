@@ -56,60 +56,58 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          {currentUser && (
-            <nav className="hidden md:flex items-center gap-6 h-full">
-              <Link
-                to="/"
-                className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                  isActive('/') 
-                    ? 'border-indigo-600 text-indigo-600 font-semibold' 
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Dashboard
-              </Link>
-              <Link
-                to="/invoices"
-                className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                  isActive('/invoices') 
-                    ? 'border-indigo-600 text-indigo-600 font-semibold' 
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Invoices
-              </Link>
-              <Link
-                to="/customers"
-                className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                  isActive('/customers') 
-                    ? 'border-indigo-600 text-indigo-600 font-semibold' 
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Customers
-              </Link>
-              <Link
-                to="/items"
-                className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                  isActive('/items') 
-                    ? 'border-indigo-600 text-indigo-600 font-semibold' 
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Products
-              </Link>
-              <Link
-                to="/reports"
-                className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                  isActive('/reports') 
-                    ? 'border-indigo-600 text-indigo-600 font-semibold' 
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                GST Reports
-              </Link>
-            </nav>
-          )}
+          <nav className="hidden md:flex items-center gap-6 h-full">
+            <Link
+              to="/"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Dashboard
+            </Link>
+            <Link
+              to="/invoices"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/invoices') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Invoices
+            </Link>
+            <Link
+              to="/customers"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/customers') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Customers
+            </Link>
+            <Link
+              to="/items"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/items') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Products
+            </Link>
+            <Link
+              to="/reports"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/reports') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              GST Reports
+            </Link>
+          </nav>
 
           {/* Actions & User Profile */}
           <div className="flex items-center gap-3">
@@ -180,6 +178,14 @@ export default function Navbar() {
                 >
                   Create Account
                 </Link>
+
+                {/* Mobile Menu Button for Guest */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200"
+                >
+                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
               </div>
             )}
           </div>
@@ -187,7 +193,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Navigation Drawer */}
-        {currentUser && mobileMenuOpen && (
+        {mobileMenuOpen && (
           <div className="md:hidden border-t border-slate-100 py-3 space-y-1 bg-white">
             <Link
               to="/"
@@ -230,13 +236,6 @@ export default function Navbar() {
               className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${isActive('/reports') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
             >
               GST Reports
-            </Link>
-            <Link
-              to="/profile"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${isActive('/profile') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Business Settings
             </Link>
           </div>
         )}

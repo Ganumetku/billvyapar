@@ -20,11 +20,6 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import Footer from './components/Footer';
 
-function HomeRoute() {
-  const { currentUser } = useAuth();
-  return currentUser ? <Dashboard /> : <Landing />;
-}
-
 export default function App() {
   return (
     <Router>
@@ -33,7 +28,8 @@ export default function App() {
           <Navbar />
           <main className="flex-1">
             <Routes>
-              <Route path="/" element={<HomeRoute />} />
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/landing" element={<Landing />} />
               <Route 
                 path="/profile" 
                 element={

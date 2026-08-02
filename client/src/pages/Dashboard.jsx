@@ -53,25 +53,80 @@ export default function Dashboard() {
       
       {/* Page Header & Primary Action */}
       <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Welcome back, {displayName} 👋
-          </h1>
-          <p className="text-slate-600 text-sm">
-            Here is your GST business summary and sales overview for this month.
-          </p>
-        </div>
+        {currentUser ? (
+          <>
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                Welcome back, {displayName} 👋
+              </h1>
+              <p className="text-slate-600 text-sm">
+                Here is your GST business summary and sales overview for this month.
+              </p>
+            </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/invoices/new"
-            className="w-full sm:w-auto px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 transition-colors"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Create New Invoice</span>
-          </Link>
-        </div>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/invoices/new"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 transition-colors"
+              >
+                <Plus className="w-5 h-5" />
+                <span>Create New Invoice</span>
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                Welcome to BillVyapar GST Billing 👋
+              </h1>
+              <p className="text-slate-600 text-sm">
+                Sign in or register a free account to generate GST invoices &amp; manage your business.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <Link
+                to="/login"
+                className="px-5 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/signup"
+                className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-xs"
+              >
+                Register Free
+              </Link>
+            </div>
+          </>
+        )}
       </div>
+
+      {/* Guest Mode Protection Notice */}
+      {!currentUser && (
+        <div className="bg-amber-50/90 rounded-xl p-4 sm:p-5 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-bold text-base">
+              🔒
+            </div>
+            <div>
+              <div className="font-bold text-amber-950 text-sm">Registration &amp; Login Required to Create Invoices</div>
+              <div className="text-amber-800 text-xs mt-0.5">
+                You are currently browsing in Guest Mode. Please sign in or register your business free to create GST invoices and manage party ledgers.
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <Link
+              to="/signup"
+              className="w-full sm:w-auto text-center px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-xs"
+            >
+              Create Account to Start →
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Trial Status Banners */}
       {subStatus && subStatus.isTrialExpired && (

@@ -266,8 +266,12 @@ api.interceptors.request.use(async (config) => {
       const token = await auth.currentUser.getIdToken();
       config.headers.Authorization = `Bearer ${token}`;
     } else {
-      const demoToken = localStorage.getItem('demo_token') || 'dev-demo-token';
-      config.headers.Authorization = `Bearer ${demoToken}`;
+      const demoToken = localStorage.getItem('demo_token');
+      if (demoToken) {
+        config.headers.Authorization = `Bearer ${demoToken}`;
+      } else {
+        delete config.headers.Authorization;
+      }
     }
   } catch (error) {
     console.error("Token attachment error:", error);

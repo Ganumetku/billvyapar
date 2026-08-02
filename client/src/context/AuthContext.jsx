@@ -68,17 +68,12 @@ export function AuthProvider({ children }) {
           setCurrentUser(user);
         } catch (e) {
           setCurrentUser(null);
+          localStorage.removeItem('gst_app_active_session');
+          localStorage.removeItem('demo_token');
         }
       } else {
-        const ownerSessionUser = {
-          uid: ownerUid,
-          email: ownerEmail,
-          displayName: 'Ganesh Metku (Owner)',
-          emailVerified: true
-        };
-        localStorage.setItem('gst_app_active_session', JSON.stringify(ownerSessionUser));
-        localStorage.setItem('demo_token', 'token_' + ownerUid);
-        setCurrentUser(ownerSessionUser);
+        setCurrentUser(null);
+        localStorage.removeItem('demo_token');
       }
       setLoading(false);
     }
