@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
@@ -15,7 +15,10 @@ import {
   CheckCircle2, 
   Info,
   ArrowLeft,
-  Truck
+  Truck,
+  Lock,
+  ShieldAlert,
+  Clock
 } from 'lucide-react';
 
 const GST_RATES = [0, 5, 12, 18, 28];
@@ -70,17 +73,23 @@ export default function CreateInvoice() {
   // Status & Notifications
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [subStatus, setSubStatus] = useState(null);
 
   useEffect(() => {
     async function loadInitialData() {
       try {
         setLoading(true);
-        const [profileRes, custRes, itemRes, nextNumRes] = await Promise.all([
+        const [profileRes, custRes, itemRes, nextNumRes, subRes] = await Promise.all([
           api.get('/profile'),
           api.get('/customers'),
           api.get('/items'),
-          api.get('/invoices/next-number')
+          api.get('/invoices/next-number'),
+          api.get('/subscription/status')
         ]);
+
+        if (subRes.data?.success) {
+          setSubStatus(subRes.data.data);
+        }
 
         if (profileRes.data.success && profileRes.data.data) {
           setBusinessProfile(profileRes.data.data);
@@ -320,6 +329,47 @@ export default function CreateInvoice() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-slate-500 text-sm font-medium">
         Loading invoice generator...
+      </div>
+    );
+  }
+
+  if (subStatus && subStatus.isTrialExpired && !subStatus.isPro) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6 text-slate-900">
+        <SEO title="Trial Expired - BillVyapar" noindex={true} />
+        <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto shadow-sm">
+          <Lock className="w-8 h-8 text-amber-600" />
+        </div>
+        
+        <div className="space-y-2">
+          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            {subStatus.pendingClaim ? '⏳ Invoice Creation Locked (Pending Owner Approval)' : '🔒 Free Trial Expired'}
+          </h2>
+          <p className="text-slate-600 text-sm max-w-md mx-auto">
+            {subStatus.pendingClaim ? (
+              <>Your payment UTR (<span className="font-mono font-bold text-slate-900">{subStatus.pendingClaim.utrNumber}</span>) is currently pending Owner approval in the Admin Panel. New invoice creation will be unlocked as soon as the Owner approves your Pro plan.</>
+            ) : (
+              <>Your 15-day free trial has ended. Please upgrade to Pro Plan (₹49/Mo) to continue generating GST invoices.</>
+            )}
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <Link
+            to="/subscription"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-2"
+          >
+            <span>{subStatus.pendingClaim ? 'Check Approval Status' : 'Upgrade to Pro (₹49/Mo)'}</span>
+          </Link>
+          <a
+            href="https://wa.me/918433877355?text=Hello%20Ganesh!%20Please%20approve%20my%20BillVyapar%20Pro%20Subscription."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-2"
+          >
+            <span>Contact Owner on WhatsApp →</span>
+          </a>
+        </div>
       </div>
     );
   }
