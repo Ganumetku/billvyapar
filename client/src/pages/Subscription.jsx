@@ -343,8 +343,8 @@ export default function Subscription() {
 
       {/* Instant UPI Payment Modal */}
       {isUpiModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto text-slate-900">
+        <div className="fixed inset-0 z-[100] bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-slate-100 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto text-slate-900 my-auto">
             
             {/* Close Button */}
             <button
