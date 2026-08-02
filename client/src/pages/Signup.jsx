@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
-import { UserPlus, Mail, Lock, Building2, AlertCircle, ArrowRight } from 'lucide-react';
+import { UserPlus, Mail, Lock, Building2, AlertCircle, ArrowRight, Info } from 'lucide-react';
 
 export default function Signup() {
   const [businessName, setBusinessName] = useState('');
@@ -13,6 +13,8 @@ export default function Signup() {
 
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectNotice = location.state?.message;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +28,7 @@ export default function Signup() {
     try {
       setLoading(true);
       await signup(email, password, businessName);
-      navigate('/');
+      navigate(location.state?.from || '/');
     } catch (err) {
       setError(err.message || 'Failed to create account.');
     } finally {
@@ -57,6 +59,13 @@ export default function Signup() {
             Start issuing GST compliant tax invoices in minutes
           </p>
         </div>
+
+        {redirectNotice && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2 shadow-xs">
+            <Info className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>{redirectNotice}</span>
+          </div>
+        )}
 
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -22,6 +23,7 @@ import {
 
 export default function Subscription() {
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
   const [subStatus, setSubStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -37,6 +39,19 @@ export default function Subscription() {
 
   const ownerUpiVpa = 'ganeshmetku7832-4@okaxis';
   const ownerWhatsApp = '918433877355';
+
+  const handleOpenPaymentModal = () => {
+    if (!currentUser) {
+      navigate('/signup', { 
+        state: { 
+          from: '/subscription', 
+          message: '💡 Please create a free account or sign in first so your ₹49 Pro Plan can be activated!' 
+        } 
+      });
+      return;
+    }
+    setIsUpiModalOpen(true);
+  };
 
   const fetchSubscriptionStatus = async () => {
     try {
@@ -105,6 +120,16 @@ export default function Subscription() {
   };
 
   const handleRazorpayPayment = async () => {
+    if (!currentUser) {
+      navigate('/signup', { 
+        state: { 
+          from: '/subscription', 
+          message: '💡 Please create a free account or sign in first so your ₹49 Pro Plan can be activated!' 
+        } 
+      });
+      return;
+    }
+
     try {
       setProcessing(true);
       setSuccessMsg('');
@@ -320,7 +345,7 @@ export default function Subscription() {
             ) : (
               <>
                 <button
-                  onClick={() => setIsUpiModalOpen(true)}
+                  onClick={handleOpenPaymentModal}
                   className="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all"
                 >
                   <QrCode className="w-5 h-5 text-amber-300" />
