@@ -128,8 +128,60 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Trial Status Banners */}
-      {subStatus && subStatus.isTrialExpired && (
+      {/* Trial / Subscription Status Banners */}
+      {subStatus && subStatus.pendingClaim && !subStatus.isPro && (
+        <div className="bg-amber-50 rounded-2xl p-5 border-2 border-amber-300 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-slate-900">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200">
+              <Clock className="w-5 h-5 animate-pulse" />
+            </div>
+            <div>
+              <div className="font-extrabold text-amber-950 text-sm flex items-center gap-2">
+                <span>⏳ Payment Verification Underway</span>
+                <span className="font-mono text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded border border-amber-300">
+                  UTR: {subStatus.pendingClaim.utrNumber}
+                </span>
+              </div>
+              <div className="text-amber-800 text-xs mt-0.5">
+                Your ₹49 UPI payment is pending Owner verification (usually approved within 1 hour). All your existing data &amp; features remain 100% active!
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/subscription"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors shrink-0 shadow-xs"
+          >
+            Check Status →
+          </Link>
+        </div>
+      )}
+
+      {subStatus && subStatus.isPro && (
+        <div className="bg-emerald-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-slate-900">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-emerald-600" />
+            </div>
+            <div>
+              <div className="font-extrabold text-emerald-950 text-sm flex items-center gap-2">
+                <span>🎉 Pro Unlimited Plan Active</span>
+                <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">PRO MEMBER</span>
+              </div>
+              <div className="text-emerald-700 text-xs mt-0.5">
+                Unlimited GST Invoices, Product Catalog, Customer Master, PDF Downloads &amp; GSTR-1 Reports enabled.
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/invoices"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shrink-0 shadow-xs"
+          >
+            Create Invoice →
+          </Link>
+        </div>
+      )}
+
+      {subStatus && subStatus.isTrialExpired && !subStatus.pendingClaim && !subStatus.isPro && (
         <div className="bg-rose-50 rounded-xl p-4 sm:p-5 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -149,7 +201,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {subStatus && !subStatus.isPro && !subStatus.isTrialExpired && (
+      {subStatus && !subStatus.isPro && !subStatus.isTrialExpired && !subStatus.pendingClaim && (
         <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-amber-700 shrink-0" />

@@ -448,6 +448,7 @@ api.interceptors.response.use((response) => {
     const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
     const isTrialExpired = !sub.isPro && daysRemaining <= 0;
     const isPro = Boolean(sub.isPro);
+    const pendingClaim = (localStore.paymentClaims || []).find(c => c.userId === tenantId && c.status === 'PENDING');
 
     return Promise.resolve({
       data: {
@@ -457,7 +458,8 @@ api.interceptors.response.use((response) => {
           isPro,
           daysRemaining,
           isTrialExpired,
-          planName: isPro ? 'Pro Unlimited Plan' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
+          pendingClaim: pendingClaim || null,
+          planName: isPro ? 'Pro Unlimited Plan' : (pendingClaim ? 'Payment Under Verification' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`))
         }
       }
     });

@@ -190,10 +190,12 @@ export default function Subscription() {
         </div>
       )}
 
-      {/* Trial Status Banner */}
+      {/* Trial / Pending Status Banner */}
       <div className={`p-6 rounded-2xl border ${
         subStatus?.isPro 
           ? 'bg-emerald-50 border-emerald-200 text-emerald-900' 
+          : subStatus?.pendingClaim
+          ? 'bg-amber-50 border-2 border-amber-300 text-amber-950'
           : 'bg-amber-50 border-amber-200 text-amber-900'
       } flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="flex items-center gap-3">
@@ -203,22 +205,33 @@ export default function Subscription() {
             <Clock className="w-8 h-8 text-amber-600 shrink-0" />
           )}
           <div>
-            <h2 className="font-bold text-slate-900 text-base">
-              Current Plan: {subStatus?.planName}
+            <h2 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <span>Current Plan: {subStatus?.planName}</span>
+              {subStatus?.pendingClaim && (
+                <span className="font-mono text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded border border-amber-300">
+                  UTR: {subStatus.pendingClaim.utrNumber}
+                </span>
+              )}
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 mt-0.5">
               {subStatus?.isPro 
                 ? 'Your Pro Plan is active. Unlimited invoices & exports enabled.' 
+                : subStatus?.pendingClaim
+                ? `⏳ Your ₹49 UPI payment UTR is under verification by Owner (usually approved within 1 hour). All your features & data remain active.`
                 : `Your 15-day trial has ${subStatus?.daysRemaining} days remaining.`}
             </p>
           </div>
         </div>
 
-        {subStatus?.isPro && (
+        {subStatus?.isPro ? (
           <span className="text-xs px-3.5 py-1 rounded-full bg-emerald-600 text-white font-bold">
             PRO ACTIVE
           </span>
-        )}
+        ) : subStatus?.pendingClaim ? (
+          <span className="text-xs px-3.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold border border-amber-300">
+            APPROVAL PENDING (within 1 hr)
+          </span>
+        ) : null}
       </div>
 
       {/* Subscription Pricing Cards */}
