@@ -79,7 +79,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  async function signup(email, password, businessName) {
+  async function signup(email, password, businessName, phone = '') {
     if (!isDemoMode && auth) {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       try {
@@ -94,6 +94,7 @@ export function AuthProvider({ children }) {
             user_id: userCredential.user.uid,
             trade_name: businessName || email.split('@')[0],
             email: email.toLowerCase().trim(),
+            phone: phone || '',
             created_at: new Date().toISOString()
           });
         } catch (err) {
@@ -117,6 +118,7 @@ export function AuthProvider({ children }) {
         email: normalizedEmail,
         password: password, // Stored locally for dev sign-in verification
         businessName: businessName || 'My Business',
+        phone: phone || '',
         emailVerified: true,
         createdAt: new Date().toISOString()
       };
@@ -131,6 +133,7 @@ export function AuthProvider({ children }) {
             user_id: persistentUid,
             trade_name: businessName || 'My Business',
             email: normalizedEmail,
+            phone: phone || '',
             created_at: newUser.createdAt
           });
         } catch (err) {
@@ -142,6 +145,7 @@ export function AuthProvider({ children }) {
       const sessionUser = {
         uid: persistentUid,
         email: normalizedEmail,
+        phone: phone || '',
         displayName: businessName || normalizedEmail.split('@')[0],
         emailVerified: true
       };

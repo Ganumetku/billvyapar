@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
-import { UserPlus, Mail, Lock, Building2, AlertCircle, ArrowRight, Info } from 'lucide-react';
+import { UserPlus, Mail, Lock, Building2, Phone, AlertCircle, ArrowRight, Info } from 'lucide-react';
 
 export default function Signup() {
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,14 +21,19 @@ export default function Signup() {
     e.preventDefault();
     setError('');
 
-    if (!businessName || !email || !password) {
-      setError('Please fill in all fields.');
+    if (!businessName || !email || !password || !phone) {
+      setError('Please fill in all required fields including 10-digit Mobile Number.');
+      return;
+    }
+
+    if (phone.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid 10-digit Mobile Number.');
       return;
     }
 
     try {
       setLoading(true);
-      await signup(email, password, businessName);
+      await signup(email, password, businessName, phone.replace(/\D/g, ''));
       navigate(location.state?.from || '/');
     } catch (err) {
       setError(err.message || 'Failed to create account.');
@@ -102,6 +108,23 @@ export default function Signup() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@business.com"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="signup-phone" className="block text-slate-700 font-bold mb-1">Mobile / Phone Number *</label>
+            <div className="relative">
+              <Phone className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+              <input
+                id="signup-phone"
+                type="tel"
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                placeholder="10-Digit Mobile Number (e.g. 9876543210)"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500 font-mono"
                 required
               />
             </div>

@@ -761,6 +761,7 @@ api.interceptors.response.use((response) => {
               cloudUsersMap[norm] = {
                 uid: p.user_id || ('user_' + btoa(norm).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)),
                 email: norm,
+                phone: p.phone || '',
                 businessName: p.trade_name || p.legal_name || 'Business Owner',
                 createdAt: p.created_at || new Date().toISOString()
               };
@@ -807,6 +808,7 @@ api.interceptors.response.use((response) => {
       usersData.push({
         userId: uid,
         email: email,
+        phone: user.phone || '',
         businessName: user.businessName || 'Business Owner',
         createdAt: user.createdAt || sub.trialStartDate || new Date().toISOString(),
         ...sub,
