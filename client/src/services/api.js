@@ -447,7 +447,7 @@ api.interceptors.response.use((response) => {
     const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
     const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
     const isTrialExpired = !sub.isPro && daysRemaining <= 0;
-    const isPro = sub.isPro || (daysRemaining > 0);
+    const isPro = Boolean(sub.isPro);
 
     return Promise.resolve({
       data: {
@@ -457,7 +457,7 @@ api.interceptors.response.use((response) => {
           isPro,
           daysRemaining,
           isTrialExpired,
-          planName: sub.isPro ? 'Pro Unlimited Plan' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
+          planName: isPro ? 'Pro Unlimited Plan' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
         }
       }
     });
