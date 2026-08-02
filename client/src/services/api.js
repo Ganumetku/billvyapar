@@ -463,6 +463,89 @@ api.interceptors.response.use((response) => {
     });
   }
 
+  if (url.includes('/subscription/submit-utr')) {
+    const payload = JSON.parse(config.data || '{}');
+    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    
+    // Get user details
+    const userProfiles = localStore.profiles[tenantId];
+    const userEmail = localStore.lastUserEmail || tenantId;
+    const businessName = userProfiles?.business_name || 'Business Owner';
+
+    const claim = {
+      id: 'utr_' + Date.now(),
+      userId: tenantId,
+      email: userEmail,
+      businessName: businessName,
+      utrNumber: payload.utrNumber,
+      amount: payload.amount || 49,
+      submittedAt: new Date().toISOString(),
+      status: 'PENDING'
+    };
+
+    // Remove old pending claims for same tenant if any
+    localStore.paymentClaims = localStore.paymentClaims.filter(c => c.userId !== tenantId || c.status !== 'PENDING');
+    localStore.paymentClaims.unshift(claim);
+    saveLocalStore(localStore);
+
+    return Promise.resolve({
+      data: {
+        success: true,
+        data: claim,
+        message: '🎉 UTR Submitted! Pending Owner Verification.'
+      }
+    });
+  }
+
+  if (url.includes('/admin/claims/approve')) {
+    const payload = JSON.parse(config.data || '{}');
+    const claimId = payload.claimId;
+    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    
+    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId);
+    if (claim) {
+      claim.status = 'APPROVED';
+      claim.approvedAt = new Date().toISOString();
+      
+      // Activate Pro Plan for this user
+      if (!localStore.subscriptions) localStore.subscriptions = {};
+      localStore.subscriptions[claim.userId] = {
+        plan: 'PRO_UNLIMITED',
+        status: 'ACTIVE',
+        isPro: true,
+        activatedAt: new Date().toISOString()
+      };
+      saveLocalStore(localStore);
+    }
+
+    return Promise.resolve({ data: { success: true, message: '🎉 Payment Approved & Pro Plan Activated!' } });
+  }
+
+  if (url.includes('/admin/claims/reject')) {
+    const payload = JSON.parse(config.data || '{}');
+    const claimId = payload.claimId;
+    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    
+    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId);
+    if (claim) {
+      claim.status = 'REJECTED';
+      claim.rejectedAt = new Date().toISOString();
+      saveLocalStore(localStore);
+    }
+
+    return Promise.resolve({ data: { success: true, message: 'Payment claim rejected.' } });
+  }
+
+  if (url.includes('/admin/claims')) {
+    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    return Promise.resolve({
+      data: {
+        success: true,
+        data: localStore.paymentClaims
+      }
+    });
+  }
+
   if (url.includes('/subscription/activate')) {
     if (!localStore.subscriptions) localStore.subscriptions = {};
     const activatedSub = {

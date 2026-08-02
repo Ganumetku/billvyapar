@@ -23,7 +23,11 @@ import {
   Filter,
   ArrowRight,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  QrCode,
+  Check,
+  X,
+  Copy
 } from 'lucide-react';
 
 const ALLOWED_ADMIN_EMAILS = [
@@ -32,19 +36,7 @@ const ALLOWED_ADMIN_EMAILS = [
 
 export default function Admin() {
   const { currentUser } = useAuth();
-  const [usersList, setUsersList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusMessage, setStatusMessage] = useState('');
-
-  // Default Calendar Date Range: All Time (From Jan 2026 to Tomorrow)
-  const tomorrowIso = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-  const [startDate, setStartDate] = useState('2026-01-01');
-  const [endDate, setEndDate] = useState(tomorrowIso);
-  const [activePreset, setActivePreset] = useState('all');
-
-  const userEmail = (currentUser?.email || '').toLowerCase().trim();
-  const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
+  const [paymentClaims, setPaymentClaims] = useState([]);
 
   const loadAdminData = async () => {
     try {
@@ -53,10 +45,38 @@ export default function Admin() {
       if (res.data?.success) {
         setUsersList(res.data.data);
       }
+      const claimsRes = await api.get('/admin/claims');
+      if (claimsRes.data?.success) {
+        setPaymentClaims(claimsRes.data.data || []);
+      }
     } catch (err) {
       console.error('Admin data error:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleApproveClaim = async (claimId, userId, userEmail) => {
+    try {
+      const res = await api.post('/admin/claims/approve', { claimId, userId });
+      if (res.data?.success) {
+        setStatusMessage(`🎉 Approved UTR payment! Pro Plan activated for ${userEmail || 'user'}.`);
+        loadAdminData();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleRejectClaim = async (claimId, userId) => {
+    try {
+      const res = await api.post('/admin/claims/reject', { claimId, userId });
+      if (res.data?.success) {
+        setStatusMessage('Payment claim rejected.');
+        loadAdminData();
+      }
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -190,6 +210,79 @@ export default function Admin() {
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-xs">
             <span>{statusMessage}</span>
             <button onClick={() => setStatusMessage('')} className="text-emerald-600 hover:text-emerald-900 text-xs font-bold">✕</button>
+          </div>
+        )}
+
+        {/* Pending UPI Payment Claims Section (Owner Verification) */}
+        {paymentClaims.filter(c => c.status === 'PENDING').length > 0 && (
+          <div className="bg-amber-50 rounded-2xl p-6 border-2 border-amber-300 shadow-md space-y-4 text-slate-900">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2 text-amber-900 font-extrabold text-base">
+                <QrCode className="w-6 h-6 text-amber-700" />
+                <span>⚡ Pending UPI Payment Claims ({paymentClaims.filter(c => c.status === 'PENDING').length} Action Required)</span>
+              </div>
+              <span className="text-xs font-bold bg-amber-200 text-amber-900 px-3 py-1 rounded-full">
+                Manual Approval Needed
+              </span>
+            </div>
+
+            <p className="text-xs text-amber-800 font-medium">
+              Users below have made a UPI Payment of ₹49 and submitted their 12-digit UTR transaction reference number. Verify the UTR in your bank app (Kotak 7345) and click <b>Approve &amp; Activate Pro</b>.
+            </p>
+
+            <div className="bg-white rounded-xl border border-amber-200 overflow-hidden shadow-xs">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-amber-100/70 border-b border-amber-200 font-bold text-amber-900 uppercase text-[10px] tracking-wider">
+                    <th className="py-3 px-4">User Email &amp; Business</th>
+                    <th className="py-3 px-4">Submitted UTR Reference No</th>
+                    <th className="py-3 px-4">Amount</th>
+                    <th className="py-3 px-4">Submission Time</th>
+                    <th className="py-3 px-4 text-right">Owner Decision</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-amber-100 text-xs">
+                  {paymentClaims.filter(c => c.status === 'PENDING').map(claim => (
+                    <tr key={claim.id} className="hover:bg-amber-50/50 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          <span>{claim.businessName || 'Business User'}</span>
+                        </div>
+                        <div className="text-slate-500 font-mono text-[11px] mt-0.5">{claim.email || claim.userId}</div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900 text-sm">
+                        <span className="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md border border-indigo-200 tracking-wider">
+                          {claim.utrNumber}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-extrabold text-emerald-600 text-sm">
+                        ₹{claim.amount || 49}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-500 text-[11px]">
+                        {new Date(claim.submittedAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                      </td>
+                      <td className="py-3.5 px-4 text-right space-x-2">
+                        <button
+                          onClick={() => handleApproveClaim(claim.id, claim.userId, claim.email)}
+                          className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors inline-flex items-center gap-1"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Approve &amp; Activate Pro</span>
+                        </button>
+                        <button
+                          onClick={() => handleRejectClaim(claim.id, claim.userId)}
+                          className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition-colors inline-flex items-center gap-1"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>Reject</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
@@ -368,6 +461,13 @@ export default function Admin() {
                               <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                               <span>{user.email || user.userId}</span>
                             </div>
+                            {paymentClaims.find(c => (c.userId === user.userId || c.email === user.email || c.userId === user.id)) && (
+                              <div className="mt-1.5 flex items-center gap-1 text-[11px]">
+                                <span className="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                  UTR: {paymentClaims.find(c => (c.userId === user.userId || c.email === user.email || c.userId === user.id))?.utrNumber}
+                                </span>
+                              </div>
+                            )}
                           </td>
                           <td className="py-4 px-4 text-slate-600 text-xs">
                             <div className="font-semibold text-slate-900">

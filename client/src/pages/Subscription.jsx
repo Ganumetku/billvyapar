@@ -79,18 +79,18 @@ export default function Subscription() {
 
     try {
       setSubmittingUtr(true);
-      // Automatically request activation or activate simulated pro
-      const res = await api.put('/subscription/activate', {
-        paymentId: 'upi_utr_' + utrNumber.trim(),
-        orderId: 'ord_upi_' + Date.now()
+      const res = await api.post('/subscription/submit-utr', {
+        utrNumber: utrNumber.trim(),
+        amount: 49
       });
       if (res.data?.success) {
         setUtrSubmitted(true);
-        setSuccessMsg('🎉 Payment UTR submitted! Pro Plan has been activated on your account.');
+        setSuccessMsg(`🎉 UTR ${utrNumber.trim()} submitted! Payment is pending Owner verification. Your Pro Plan will be activated once approved by Owner.`);
         fetchSubscriptionStatus();
       }
     } catch (err) {
       console.error('UTR submission error:', err);
+      alert('Failed to submit UTR. Please try again.');
     } finally {
       setSubmittingUtr(false);
     }
