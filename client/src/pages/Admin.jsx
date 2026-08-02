@@ -36,7 +36,20 @@ const ALLOWED_ADMIN_EMAILS = [
 
 export default function Admin() {
   const { currentUser } = useAuth();
+  const [usersList, setUsersList] = useState([]);
   const [paymentClaims, setPaymentClaims] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+
+  // Default Calendar Date Range: All Time (From Jan 2026 to Tomorrow)
+  const tomorrowIso = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const [startDate, setStartDate] = useState('2026-01-01');
+  const [endDate, setEndDate] = useState(tomorrowIso);
+  const [activePreset, setActivePreset] = useState('all');
+
+  const userEmail = (currentUser?.email || '').toLowerCase().trim();
+  const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
 
   const loadAdminData = async () => {
     try {
