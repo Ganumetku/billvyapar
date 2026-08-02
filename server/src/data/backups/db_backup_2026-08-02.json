@@ -247,11 +247,13 @@
       "expiresAt": "2026-08-29T03:13:33.867Z"
     },
     "user_Z2FuZXNobWV0a3VA": {
-      "plan": "FREE_TRIAL",
+      "plan": "PRO_MONTHLY",
       "status": "ACTIVE",
-      "trialStartDate": "2026-08-02T09:03:46.691Z",
-      "trialEndDate": "2026-08-17T09:03:46.691Z",
-      "isPro": false
+      "isPro": true,
+      "paymentId": "pay_sim_1785664512686",
+      "orderId": "order_1785664511182_zt531k",
+      "activatedAt": "2026-08-02T09:55:12.695Z",
+      "expiresAt": "2026-09-01T09:55:12.695Z"
     }
   }
 }
