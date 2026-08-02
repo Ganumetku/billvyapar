@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -342,8 +343,8 @@ export default function Subscription() {
       </div>
 
       {/* Instant UPI Payment Modal */}
-      {isUpiModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      {isUpiModalOpen && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto text-slate-900 my-auto">
             
             {/* Close Button */}
@@ -435,7 +436,8 @@ export default function Subscription() {
             </div>
 
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
