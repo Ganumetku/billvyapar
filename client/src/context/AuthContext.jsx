@@ -89,12 +89,16 @@ export function AuthProvider({ children }) {
       }
 
       if (isSupabaseConfigured() && supabase) {
-        supabase.from('business_profiles').upsert({
-          user_id: userCredential.user.uid,
-          trade_name: businessName || email.split('@')[0],
-          email: email.toLowerCase().trim(),
-          created_at: new Date().toISOString()
-        }).catch(err => console.warn('Supabase signup sync warning:', err));
+        try {
+          await supabase.from('business_profiles').upsert({
+            user_id: userCredential.user.uid,
+            trade_name: businessName || email.split('@')[0],
+            email: email.toLowerCase().trim(),
+            created_at: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn('Supabase signup sync warning:', err);
+        }
       }
 
       return userCredential.user;
@@ -122,12 +126,16 @@ export function AuthProvider({ children }) {
 
       // Sync user registration to cloud (Supabase) so Admin can see all registrations on all devices
       if (isSupabaseConfigured() && supabase) {
-        supabase.from('business_profiles').upsert({
-          user_id: persistentUid,
-          trade_name: businessName || 'My Business',
-          email: normalizedEmail,
-          created_at: newUser.createdAt
-        }).catch(err => console.warn('Supabase signup sync warning:', err));
+        try {
+          await supabase.from('business_profiles').upsert({
+            user_id: persistentUid,
+            trade_name: businessName || 'My Business',
+            email: normalizedEmail,
+            created_at: newUser.createdAt
+          });
+        } catch (err) {
+          console.warn('Supabase signup sync warning:', err);
+        }
       }
 
       // Create active session
@@ -172,12 +180,16 @@ export function AuthProvider({ children }) {
 
       // Sync existing user to cloud in case registered on another session
       if (isSupabaseConfigured() && supabase) {
-        supabase.from('business_profiles').upsert({
-          user_id: existingUser.uid,
-          trade_name: existingUser.businessName || existingUser.email.split('@')[0],
-          email: normalizedEmail,
-          created_at: existingUser.createdAt || new Date().toISOString()
-        }).catch(err => console.warn('Supabase login sync warning:', err));
+        try {
+          await supabase.from('business_profiles').upsert({
+            user_id: existingUser.uid,
+            trade_name: existingUser.businessName || existingUser.email.split('@')[0],
+            email: normalizedEmail,
+            created_at: existingUser.createdAt || new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn('Supabase login sync warning:', err);
+        }
       }
 
       localStorage.setItem('gst_app_active_session', JSON.stringify(sessionUser));
