@@ -425,6 +425,8 @@ export default function Items() {
                     step="0.01"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
+                    onFocus={(e) => e.target.select()}
+                    onClick={(e) => e.target.select()}
                     placeholder="0.00"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-bold focus:outline-none focus:border-indigo-500"
                     required

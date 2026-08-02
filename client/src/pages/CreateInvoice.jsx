@@ -589,6 +589,8 @@ export default function CreateInvoice() {
                         min="1"
                         value={item.quantity}
                         onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
+                        onFocus={(e) => e.target.select()}
+                        onClick={(e) => e.target.select()}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none focus:border-indigo-500"
                       />
                     </div>
@@ -612,6 +614,8 @@ export default function CreateInvoice() {
                         step="0.01"
                         value={item.rate}
                         onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
+                        onFocus={(e) => e.target.select()}
+                        onClick={(e) => e.target.select()}
                         className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-right focus:outline-none focus:border-indigo-500"
                       />
                     </div>
@@ -623,6 +627,8 @@ export default function CreateInvoice() {
                         max="100"
                         value={item.discountPercent || 0}
                         onChange={(e) => updateItemRow(idx, 'discountPercent', e.target.value)}
+                        onFocus={(e) => e.target.select()}
+                        onClick={(e) => e.target.select()}
                         placeholder="0%"
                         className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none focus:border-indigo-500"
                       />
@@ -700,6 +706,8 @@ export default function CreateInvoice() {
                           min="1"
                           value={item.quantity}
                           onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
+                          onFocus={(e) => e.target.select()}
+                          onClick={(e) => e.target.select()}
                           className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-center font-bold focus:outline-none focus:border-indigo-500"
                         />
                       </td>
@@ -718,6 +726,8 @@ export default function CreateInvoice() {
                           step="0.01"
                           value={item.rate}
                           onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
+                          onFocus={(e) => e.target.select()}
+                          onClick={(e) => e.target.select()}
                           className="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-right font-bold focus:outline-none focus:border-indigo-500"
                         />
                       </td>
@@ -728,6 +738,8 @@ export default function CreateInvoice() {
                           max="100"
                           value={item.discountPercent || 0}
                           onChange={(e) => updateItemRow(idx, 'discountPercent', e.target.value)}
+                          onFocus={(e) => e.target.select()}
+                          onClick={(e) => e.target.select()}
                           placeholder="0%"
                           className="w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs text-center font-bold focus:outline-none focus:border-indigo-500"
                         />
@@ -840,6 +852,8 @@ export default function CreateInvoice() {
                 step="1"
                 value={flatDiscount}
                 onChange={(e) => setFlatDiscount(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                onClick={(e) => e.target.select()}
                 placeholder="0"
                 className="w-24 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-right font-bold text-slate-900 focus:outline-none focus:border-indigo-500"
               />
