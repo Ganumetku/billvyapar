@@ -471,7 +471,7 @@ api.interceptors.response.use((response) => {
     
     // Get user details
     const userProfiles = localStore.profiles[tenantId];
-    const userEmail = localStore.lastUserEmail || tenantId;
+    const userEmail = (localStore.lastUserEmail || tenantId || '').toLowerCase().trim();
     const businessName = userProfiles?.business_name || 'Business Owner';
 
     const claim = {
@@ -489,6 +489,29 @@ api.interceptors.response.use((response) => {
     localStore.paymentClaims = localStore.paymentClaims.filter(c => c.userId !== tenantId || c.status !== 'PENDING');
     localStore.paymentClaims.unshift(claim);
     saveLocalStore(localStore);
+
+    // Save to shared localStorage key (works on same domain / multi-tab / same device)
+    try {
+      const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
+      const updatedShared = [claim, ...existingShared.filter(c => c.userId !== tenantId || c.status !== 'PENDING')];
+      localStorage.setItem('gst_app_global_claims_v2', JSON.stringify(updatedShared));
+    } catch (e) {}
+
+    // Async sync to Supabase cloud DB (works across ALL devices & browsers worldwide!)
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        await supabase.from('business_profiles').upsert({
+          user_id: tenantId,
+          email: userEmail,
+          trade_name: businessName,
+          account_number: payload.utrNumber,
+          bank_name: 'PENDING_UTR',
+          default_terms: JSON.stringify(claim)
+        });
+      } catch (err) {
+        console.warn('Supabase claim sync warning:', err);
+      }
+    }
 
     return Promise.resolve({
       data: {
@@ -508,16 +531,44 @@ api.interceptors.response.use((response) => {
     if (claim) {
       claim.status = 'APPROVED';
       claim.approvedAt = new Date().toISOString();
-      
-      // Activate Pro Plan for this user
+    }
+
+    // Activate Pro Plan for this user
+    const targetUid = payload.userId || (claim ? claim.userId : null);
+    if (targetUid) {
       if (!localStore.subscriptions) localStore.subscriptions = {};
-      localStore.subscriptions[claim.userId] = {
+      localStore.subscriptions[targetUid] = {
         plan: 'PRO_UNLIMITED',
         status: 'ACTIVE',
         isPro: true,
         activatedAt: new Date().toISOString()
       };
-      saveLocalStore(localStore);
+    }
+    saveLocalStore(localStore);
+
+    // Update shared claims store
+    try {
+      const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
+      existingShared.forEach(c => {
+        if (c.id === claimId || c.userId === payload.userId) {
+          c.status = 'APPROVED';
+          c.approvedAt = new Date().toISOString();
+        }
+      });
+      localStorage.setItem('gst_app_global_claims_v2', JSON.stringify(existingShared));
+    } catch (e) {}
+
+    // Update Supabase Cloud DB
+    if (isSupabaseConfigured() && supabase && targetUid) {
+      try {
+        await supabase.from('business_profiles').upsert({
+          user_id: targetUid,
+          ifsc_code: 'APPROVED',
+          bank_name: 'PRO_ACTIVE'
+        });
+      } catch (err) {
+        console.warn('Supabase approve sync warning:', err);
+      }
     }
 
     return Promise.resolve({ data: { success: true, message: '🎉 Payment Approved & Pro Plan Activated!' } });
@@ -540,10 +591,64 @@ api.interceptors.response.use((response) => {
 
   if (url.includes('/admin/claims')) {
     if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    
+    let allClaimsMap = {};
+    
+    // 1. Local claims
+    localStore.paymentClaims.forEach(c => {
+      if (c && c.userId) allClaimsMap[c.id || c.userId] = c;
+    });
+
+    // 2. Shared localStorage claims
+    try {
+      const shared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
+      shared.forEach(c => {
+        if (c && c.userId) allClaimsMap[c.id || c.userId] = c;
+      });
+    } catch (e) {}
+
+    // 3. Supabase Cloud DB claims
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data: cloudProfiles } = await supabase.from('business_profiles').select('*');
+        if (cloudProfiles && Array.isArray(cloudProfiles)) {
+          cloudProfiles.forEach(p => {
+            if (p.account_number && p.account_number.length >= 6) {
+              let claimData = null;
+              try {
+                if (p.default_terms && p.default_terms.startsWith('{')) {
+                  claimData = JSON.parse(p.default_terms);
+                }
+              } catch (e) {}
+
+              const claimId = claimData?.id || ('utr_' + (p.user_id || p.email));
+              const email = (p.email || claimData?.email || p.user_id || '').toLowerCase().trim();
+              const isApproved = p.ifsc_code === 'APPROVED' || localStore.subscriptions[p.user_id]?.isPro;
+
+              allClaimsMap[claimId] = {
+                id: claimId,
+                userId: p.user_id || claimId,
+                email: email,
+                businessName: p.trade_name || claimData?.businessName || 'Business Owner',
+                utrNumber: p.account_number,
+                amount: claimData?.amount || 49,
+                submittedAt: p.created_at || claimData?.submittedAt || new Date().toISOString(),
+                status: isApproved ? 'APPROVED' : (claimData?.status || 'PENDING')
+              };
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase claims fetch warning:', err);
+      }
+    }
+
+    const mergedClaims = Object.values(allClaimsMap);
+
     return Promise.resolve({
       data: {
         success: true,
-        data: localStore.paymentClaims
+        data: mergedClaims
       }
     });
   }
@@ -573,6 +678,17 @@ api.interceptors.response.use((response) => {
     if (!localStore.subscriptions[targetUid]) localStore.subscriptions[targetUid] = {};
     localStore.subscriptions[targetUid].isPro = payload.isPro;
     saveLocalStore(localStore);
+
+    if (isSupabaseConfigured() && supabase && targetUid) {
+      try {
+        await supabase.from('business_profiles').upsert({
+          user_id: targetUid,
+          ifsc_code: payload.isPro ? 'APPROVED' : 'TRIAL',
+          bank_name: payload.isPro ? 'PRO_ACTIVE' : 'FREE_TRIAL'
+        });
+      } catch (err) {}
+    }
+
     return Promise.resolve({ data: { success: true, message: 'Pro status updated' } });
   }
 
