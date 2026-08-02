@@ -117,16 +117,25 @@ function saveLocalStore(store) {
   }
 }
 
+function getActiveUserSession() {
+  try {
+    const raw = localStorage.getItem('gst_app_active_session');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
 function getTenantIdFromToken() {
   try {
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken && demoToken.startsWith('token_')) {
-      return 'user_' + demoToken.replace('token_', '');
+    const activeSession = getActiveUserSession();
+    if (activeSession && activeSession.email) {
+      const cleanEmail = activeSession.email.toLowerCase().trim();
+      return 'user_' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
     }
-    const sessionUser = localStorage.getItem('gst_app_active_session');
-    if (sessionUser) {
-      const parsed = JSON.parse(sessionUser);
-      if (parsed.uid) return 'user_' + parsed.uid;
+    const demoToken = localStorage.getItem('demo_token');
+    if (demoToken) {
+      const clean = demoToken.replace('token_', '').replace('user_', '');
+      return 'user_' + clean;
     }
   } catch (e) {}
   return 'default_tenant';
@@ -467,17 +476,19 @@ api.interceptors.response.use((response) => {
 
   if (url.includes('/subscription/submit-utr')) {
     const payload = JSON.parse(config.data || '{}');
-    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    const sessionUser = getActiveUserSession();
+    const userEmail = (sessionUser?.email || localStore.lastUserEmail || '').toLowerCase().trim();
+    const targetTenantId = userEmail ? ('user_' + btoa(userEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)) : tenantId;
     
-    // Get user details
-    const userProfiles = localStore.profiles[tenantId];
-    const userEmail = (localStore.lastUserEmail || tenantId || '').toLowerCase().trim();
-    const businessName = userProfiles?.business_name || 'Business Owner';
+    const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
+    const dbUser = userEmail ? usersDb[userEmail] : null;
+    const userProfiles = localStore.profiles[targetTenantId];
+    const businessName = dbUser?.businessName || userProfiles?.business_name || 'Business Owner';
 
     const claim = {
       id: 'utr_' + Date.now(),
-      userId: tenantId,
-      email: userEmail,
+      userId: targetTenantId,
+      email: userEmail || 'user@billvyapar.app',
       businessName: businessName,
       utrNumber: payload.utrNumber,
       amount: payload.amount || 49,
@@ -485,15 +496,19 @@ api.interceptors.response.use((response) => {
       status: 'PENDING'
     };
 
-    // Remove old pending claims for same tenant if any
-    localStore.paymentClaims = localStore.paymentClaims.filter(c => c.userId !== tenantId || c.status !== 'PENDING');
+    if (!localStore.paymentClaims) localStore.paymentClaims = [];
+    localStore.paymentClaims = localStore.paymentClaims.filter(c => 
+      c.userId !== targetTenantId && (c.email || '').toLowerCase() !== userEmail && c.status !== 'PENDING'
+    );
     localStore.paymentClaims.unshift(claim);
     saveLocalStore(localStore);
 
     // Save to shared localStorage key (works on same domain / multi-tab / same device)
     try {
       const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
-      const updatedShared = [claim, ...existingShared.filter(c => c.userId !== tenantId || c.status !== 'PENDING')];
+      const updatedShared = [claim, ...existingShared.filter(c => 
+        c.userId !== targetTenantId && (c.email || '').toLowerCase() !== userEmail && c.status !== 'PENDING'
+      )];
       localStorage.setItem('gst_app_global_claims_v2', JSON.stringify(updatedShared));
     } catch (e) {}
 
@@ -501,7 +516,7 @@ api.interceptors.response.use((response) => {
     if (isSupabaseConfigured() && supabase) {
       try {
         await supabase.from('business_profiles').upsert({
-          user_id: tenantId,
+          user_id: targetTenantId,
           email: userEmail,
           trade_name: businessName,
           account_number: payload.utrNumber,
@@ -527,7 +542,7 @@ api.interceptors.response.use((response) => {
     const claimId = payload.claimId;
     if (!localStore.paymentClaims) localStore.paymentClaims = [];
     
-    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId);
+    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId || (c.email && c.email.toLowerCase() === (payload.email || '').toLowerCase()));
     if (claim) {
       claim.status = 'APPROVED';
       claim.approvedAt = new Date().toISOString();
@@ -550,7 +565,7 @@ api.interceptors.response.use((response) => {
     try {
       const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
       existingShared.forEach(c => {
-        if (c.id === claimId || c.userId === payload.userId) {
+        if (c.id === claimId || c.userId === payload.userId || (c.email && c.email.toLowerCase() === (payload.email || '').toLowerCase())) {
           c.status = 'APPROVED';
           c.approvedAt = new Date().toISOString();
         }
@@ -590,20 +605,27 @@ api.interceptors.response.use((response) => {
   }
 
   if (url.includes('/admin/claims')) {
+    const localStore = getLocalStore();
     if (!localStore.paymentClaims) localStore.paymentClaims = [];
     
     let allClaimsMap = {};
     
     // 1. Local claims
     localStore.paymentClaims.forEach(c => {
-      if (c && c.userId) allClaimsMap[c.id || c.userId] = c;
+      if (c && (c.email || c.userId)) {
+        const key = (c.email || c.userId).toLowerCase().trim();
+        allClaimsMap[key] = c;
+      }
     });
 
     // 2. Shared localStorage claims
     try {
       const shared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
       shared.forEach(c => {
-        if (c && c.userId) allClaimsMap[c.id || c.userId] = c;
+        if (c && (c.email || c.userId)) {
+          const key = (c.email || c.userId).toLowerCase().trim();
+          allClaimsMap[key] = c;
+        }
       });
     } catch (e) {}
 
@@ -621,14 +643,15 @@ api.interceptors.response.use((response) => {
                 }
               } catch (e) {}
 
-              const claimId = claimData?.id || ('utr_' + (p.user_id || p.email));
-              const email = (p.email || claimData?.email || p.user_id || '').toLowerCase().trim();
-              const isApproved = p.ifsc_code === 'APPROVED' || localStore.subscriptions[p.user_id]?.isPro;
+              const email = (p.email || claimData?.email || '').toLowerCase().trim();
+              const uid = p.user_id || claimData?.userId || (email ? ('user_' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)) : 'unknown');
+              const key = email || uid;
+              const isApproved = p.ifsc_code === 'APPROVED' || localStore.subscriptions[uid]?.isPro;
 
-              allClaimsMap[claimId] = {
-                id: claimId,
-                userId: p.user_id || claimId,
-                email: email,
+              allClaimsMap[key] = {
+                id: claimData?.id || ('utr_' + uid),
+                userId: uid,
+                email: email || uid,
                 businessName: p.trade_name || claimData?.businessName || 'Business Owner',
                 utrNumber: p.account_number,
                 amount: claimData?.amount || 49,

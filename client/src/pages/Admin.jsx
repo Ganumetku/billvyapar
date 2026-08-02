@@ -453,35 +453,45 @@ export default function Admin() {
                       <th className="py-3.5 px-4">Current Plan</th>
                       <th className="py-3.5 px-4 text-right">Owner Actions</th>
                     </tr>
-                  </thead>
+</thead>
                   <tbody className="divide-y divide-slate-100 text-sm">
                     {paginatedUsers.map((user, index) => {
                       const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : 15;
                       const isExpired = user.isTrialExpired;
                       const serialNo = startIndex + index + 1;
+                      const userClaim = paymentClaims.find(c => {
+                          if (!c) return false;
+                          const cEmail = (c.email || '').toLowerCase().trim();
+                          const uEmail = (user.email || '').toLowerCase().trim();
+                          if (cEmail && uEmail && cEmail === uEmail) return true;
+                          const cUid = String(c.userId || '').toLowerCase().trim();
+                          const uUid = String(user.userId || user.id || user.uid || '').toLowerCase().trim();
+                          if (cUid && uUid && (cUid === uUid || cUid.includes(uUid) || uUid.includes(cUid))) return true;
+                          return false;
+                        });
 
-                      return (
-                        <tr key={user.userId || user.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
-                            {serialNo}
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                              <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
-                              <span>{user.businessName || 'Business Owner'}</span>
-                            </div>
-                            <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
-                              <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>{user.email || user.userId}</span>
-                            </div>
-                            {paymentClaims.find(c => (c.userId === user.userId || c.email === user.email || c.userId === user.id)) && (
-                              <div className="mt-1.5 flex items-center gap-1 text-[11px]">
-                                <span className="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                  UTR: {paymentClaims.find(c => (c.userId === user.userId || c.email === user.email || c.userId === user.id))?.utrNumber}
-                                </span>
+                        return (
+                          <tr key={user.userId || user.id || user.email} className="hover:bg-slate-50/80 transition-colors">
+                            <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
+                              {serialNo}
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                                <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                                <span>{user.businessName || 'Business Owner'}</span>
                               </div>
-                            )}
-                          </td>
+                              <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>{user.email || user.userId}</span>
+                              </div>
+                              {userClaim && userClaim.utrNumber && (
+                                <div className="mt-1.5 flex items-center gap-1 text-[11px]">
+                                  <span className="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                    UTR: {userClaim.utrNumber}
+                                  </span>
+                                </div>
+                              )}
+                            </td>
                           <td className="py-4 px-4 text-slate-600 text-xs">
                             <div className="font-semibold text-slate-900">
                               {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : 'Recent'}
