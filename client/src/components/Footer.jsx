@@ -33,6 +33,9 @@ export default function Footer() {
             <Link to="/subscription" className="hover:text-amber-600 transition-colors">
               Pro Subscription
             </Link>
+            <Link to="/contact" className="hover:text-indigo-600 transition-colors">
+              Contact Support
+            </Link>
           </div>
         </div>
 

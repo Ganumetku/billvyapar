@@ -18,6 +18,7 @@ import Subscription from './pages/Subscription';
 import Admin from './pages/Admin';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
+import ContactSupport from './pages/ContactSupport';
 import Footer from './components/Footer';
 
 export default function App() {
@@ -89,6 +90,8 @@ export default function App() {
               />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-of-use" element={<TermsOfUse />} />
+              <Route path="/contact" element={<ContactSupport />} />
+              <Route path="/support" element={<ContactSupport />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/login" element={<Login />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

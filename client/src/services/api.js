@@ -944,6 +944,33 @@ api.interceptors.response.use((response) => {
           return Promise.resolve({ data: { success: true, message: 'Customer deleted!' } });
         }
       }
+
+      if (url.includes('/contact') && method === 'post') {
+        if (!localStore.contactMessages) localStore.contactMessages = [];
+        const ticketId = 'SUP-' + Date.now().toString(36).toUpperCase();
+        const contactTicket = {
+          ticketId,
+          name: payload.name || 'Anonymous',
+          email: payload.email || '',
+          phone: payload.phone || 'N/A',
+          category: payload.category || 'General Query',
+          subject: payload.subject || '',
+          message: payload.message || '',
+          targetEmail: 'ganeshmetku7832@gmail.com',
+          createdAt: new Date().toISOString(),
+          status: 'OPEN'
+        };
+        localStore.contactMessages.unshift(contactTicket);
+        saveLocalStore(localStore);
+        return Promise.resolve({
+          data: {
+            success: true,
+            data: contactTicket,
+            emailSent: false,
+            message: '🎉 Support request submitted successfully! Recorded for ganeshmetku7832@gmail.com.'
+          }
+        });
+      }
     } catch (e) {
       console.error('Fallback parse error:', e);
     }

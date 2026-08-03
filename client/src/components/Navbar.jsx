@@ -8,7 +8,8 @@ import {
   X, 
   Crown,
   Plus,
-  ShieldCheck
+  ShieldCheck,
+  Headphones
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -106,6 +107,16 @@ export default function Navbar() {
               }`}
             >
               GST Reports
+            </Link>
+            <Link
+              to="/contact"
+              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+                isActive('/contact') 
+                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Support
             </Link>
           </nav>
 
@@ -236,6 +247,13 @@ export default function Navbar() {
               className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${isActive('/reports') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
             >
               GST Reports
+            </Link>
+            <Link
+              to="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${isActive('/contact') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
+            >
+              Contact Support
             </Link>
           </div>
         )}
