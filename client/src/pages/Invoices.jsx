@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { generateInvoicePDF } from '../utils/pdfGenerator';
+import { getTenantId } from '../utils/tenant';
 import { 
   FileText, 
   Plus, 
@@ -46,29 +47,23 @@ function getInvoiceGrandTotal(inv) {
   return Math.round(sum);
 }
 
-function getTenantId() {
-  try {
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken && demoToken.startsWith('token_')) {
-      return 'user_' + demoToken.replace('token_', '');
-    }
-    const sessionUser = localStorage.getItem('gst_app_active_session');
-    if (sessionUser) {
-      const parsed = JSON.parse(sessionUser);
-      if (parsed.uid) return 'user_' + parsed.uid;
-    }
-  } catch (e) {}
-  return 'default_tenant';
-}
-
 function getCachedInvoices() {
   try {
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.invoices && parsed.invoices[tenantId]) {
-        return parsed.invoices[tenantId];
+      const doublePrefixed = 'user_' + tenantId;
+      if (parsed.invoices) {
+        if (parsed.invoices[tenantId] && parsed.invoices[tenantId].length > 0) {
+          return parsed.invoices[tenantId];
+        }
+        if (parsed.invoices[doublePrefixed] && parsed.invoices[doublePrefixed].length > 0) {
+          return parsed.invoices[doublePrefixed];
+        }
+        if (parsed.invoices['default_tenant'] && parsed.invoices['default_tenant'].length > 0) {
+          return parsed.invoices['default_tenant'];
+        }
       }
     }
   } catch (e) {}

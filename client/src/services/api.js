@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { auth } from '../config/firebase';
 import { supabase, isSupabaseConfigured } from './supabase';
+import { getTenantId } from '../utils/tenant';
 
 const api = axios.create({
   baseURL: '/api',
@@ -13,7 +14,27 @@ const api = axios.create({
 function getLocalStore() {
   try {
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
-    return raw ? JSON.parse(raw) : { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {} };
+    const store = raw ? JSON.parse(raw) : { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {} };
+
+    const tenantId = getTenantId();
+    const doublePrefixed = 'user_' + tenantId;
+
+    ['invoices', 'customers', 'items', 'profiles'].forEach(entity => {
+      if (!store[entity]) store[entity] = {};
+
+      const currentData = store[entity][tenantId];
+      const isEmptyCurrent = Array.isArray(currentData) ? currentData.length === 0 : !currentData;
+
+      if (isEmptyCurrent) {
+        if (store[entity][doublePrefixed] && (Array.isArray(store[entity][doublePrefixed]) ? store[entity][doublePrefixed].length > 0 : Boolean(store[entity][doublePrefixed]))) {
+          store[entity][tenantId] = store[entity][doublePrefixed];
+        } else if (tenantId !== 'default_tenant' && store[entity]['default_tenant'] && (Array.isArray(store[entity]['default_tenant']) ? store[entity]['default_tenant'].length > 0 : Boolean(store[entity]['default_tenant']))) {
+          store[entity][tenantId] = store[entity]['default_tenant'];
+        }
+      }
+    });
+
+    return store;
   } catch (e) {
     return { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {} };
   }
@@ -126,19 +147,7 @@ function getActiveUserSession() {
 }
 
 function getTenantIdFromToken() {
-  try {
-    const activeSession = getActiveUserSession();
-    if (activeSession && activeSession.email) {
-      const cleanEmail = activeSession.email.toLowerCase().trim();
-      return 'user_' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
-    }
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken) {
-      const clean = demoToken.replace('token_', '').replace('user_', '');
-      return 'user_' + clean;
-    }
-  } catch (e) {}
-  return 'default_tenant';
+  return getTenantId();
 }
 
 function getInvoiceGrandTotal(inv) {

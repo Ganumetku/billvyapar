@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import SEO from '../components/SEO';
+import { getTenantId } from '../utils/tenant';
 import { 
   Package, 
   Plus, 
@@ -17,29 +18,23 @@ import {
 const GST_RATES = [0, 5, 12, 18, 28];
 const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.Ft', 'Pack'];
 
-function getTenantId() {
-  try {
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken && demoToken.startsWith('token_')) {
-      return 'user_' + demoToken.replace('token_', '');
-    }
-    const sessionUser = localStorage.getItem('gst_app_active_session');
-    if (sessionUser) {
-      const parsed = JSON.parse(sessionUser);
-      if (parsed.uid) return 'user_' + parsed.uid;
-    }
-  } catch (e) {}
-  return 'default_tenant';
-}
-
 function getCachedItems() {
   try {
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.items && parsed.items[tenantId]) {
-        return parsed.items[tenantId];
+      const doublePrefixed = 'user_' + tenantId;
+      if (parsed.items) {
+        if (parsed.items[tenantId] && parsed.items[tenantId].length > 0) {
+          return parsed.items[tenantId];
+        }
+        if (parsed.items[doublePrefixed] && parsed.items[doublePrefixed].length > 0) {
+          return parsed.items[doublePrefixed];
+        }
+        if (parsed.items['default_tenant'] && parsed.items['default_tenant'].length > 0) {
+          return parsed.items['default_tenant'];
+        }
       }
     }
   } catch (e) {}

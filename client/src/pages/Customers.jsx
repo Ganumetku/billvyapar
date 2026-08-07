@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES, getStateFromGSTIN } from '../utils/gstStateCodes';
+import { getTenantId } from '../utils/tenant';
 import { 
   Users, 
   Plus, 
@@ -16,29 +17,23 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-function getTenantId() {
-  try {
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken && demoToken.startsWith('token_')) {
-      return 'user_' + demoToken.replace('token_', '');
-    }
-    const sessionUser = localStorage.getItem('gst_app_active_session');
-    if (sessionUser) {
-      const parsed = JSON.parse(sessionUser);
-      if (parsed.uid) return 'user_' + parsed.uid;
-    }
-  } catch (e) {}
-  return 'default_tenant';
-}
-
 function getCachedCustomers() {
   try {
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.customers && parsed.customers[tenantId]) {
-        return parsed.customers[tenantId];
+      const doublePrefixed = 'user_' + tenantId;
+      if (parsed.customers) {
+        if (parsed.customers[tenantId] && parsed.customers[tenantId].length > 0) {
+          return parsed.customers[tenantId];
+        }
+        if (parsed.customers[doublePrefixed] && parsed.customers[doublePrefixed].length > 0) {
+          return parsed.customers[doublePrefixed];
+        }
+        if (parsed.customers['default_tenant'] && parsed.customers['default_tenant'].length > 0) {
+          return parsed.customers['default_tenant'];
+        }
       }
     }
   } catch (e) {}
