@@ -7,14 +7,18 @@ import {
   Menu, 
   X, 
   Crown,
-  Plus,
-  ShieldCheck,
-  Headphones,
-  ChevronDown,
-  Check,
-  Briefcase,
-  ExternalLink,
-  Settings
+  Plus, 
+  ShieldCheck, 
+  Headphones, 
+  ChevronDown, 
+  Check, 
+  Briefcase, 
+  ExternalLink, 
+  Settings,
+  FileSpreadsheet,
+  Receipt,
+  User,
+  Sparkles
 } from 'lucide-react';
 import { 
   getBusinessProfilesList, 
@@ -70,13 +74,8 @@ export default function Navbar() {
     setActiveBusiness(bizId);
     setActiveBizId(bizId);
     setBizDropdownOpen(false);
-    // Reload current page route so all components refetch with the new business tenant
     window.location.reload();
   };
-
-  const ALLOWED_ADMIN_EMAILS = [
-    'ganeshmetku7832@gmail.com'
-  ];
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
   const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
@@ -94,20 +93,20 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-2">
           
-          {/* Brand Wordmark & Logo */}
-          <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-3 shrink-0">
-              <div className="h-9 w-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
+          {/* Brand Wordmark & Business Switcher */}
+          <div className="flex items-center gap-3 shrink-0">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="h-8 w-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
                 BV
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-slate-900 text-lg tracking-tight">
+                <span className="font-extrabold text-slate-900 text-lg tracking-tight whitespace-nowrap">
                   BillVyapar
                 </span>
-                <span className="bg-indigo-50 text-indigo-700 text-[11px] font-bold px-2 py-0.5 rounded-md border border-indigo-100">
+                <span className="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-indigo-100 whitespace-nowrap">
                   GST
                 </span>
               </div>
@@ -115,22 +114,22 @@ export default function Navbar() {
 
             {/* Multi-Business Switcher Dropdown in Top Nav */}
             {currentUser && (
-              <div className="relative hidden lg:block" ref={dropdownRef}>
+              <div className="relative hidden xl:block shrink-0" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setBizDropdownOpen(!bizDropdownOpen)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors text-left"
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors text-left"
                 >
-                  <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
-                  <div className="max-w-[160px]">
-                    <span className="font-bold text-slate-900 text-xs truncate block leading-tight">
+                  <Building2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <div className="max-w-[130px]">
+                    <span className="font-bold text-slate-900 text-xs truncate block leading-tight whitespace-nowrap">
                       {activeBiz.businessName || 'My Business'}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono block leading-tight">
+                    <span className="text-[10px] text-slate-500 font-mono block leading-tight truncate whitespace-nowrap">
                       {activeBiz.gstin ? activeBiz.gstin : 'No GSTIN'}
                     </span>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
                 </button>
 
                 {/* Dropdown Menu */}
@@ -182,12 +181,12 @@ export default function Navbar() {
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-5 h-full">
+          <nav className="hidden md:flex items-center gap-3 lg:gap-5 h-full shrink-0">
             <Link
               to="/"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
                 isActive('/') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -195,9 +194,9 @@ export default function Navbar() {
             </Link>
             <Link
               to="/invoices"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
                 isActive('/invoices') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -205,19 +204,19 @@ export default function Navbar() {
             </Link>
             <Link
               to="/customers"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                isActive('/customers') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                isActive('/customers') || isActive('/parties') || isActive('/clients')
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
               Parties
             </Link>
             <Link
-              to="/items"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
-                isActive('/items') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+              to="/inventory"
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                isActive('/inventory') || isActive('/items')
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -225,19 +224,19 @@ export default function Navbar() {
             </Link>
             <Link
               to="/reports"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
                 isActive('/reports') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
-              GSTR-1 Reports
+              GSTR Reports
             </Link>
             <Link
               to="/contact"
-              className={`h-full flex items-center px-1 text-sm font-medium transition-colors border-b-2 ${
+              className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
                 isActive('/contact') 
-                  ? 'border-indigo-600 text-indigo-600 font-semibold' 
+                  ? 'border-indigo-600 text-indigo-600' 
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -245,31 +244,31 @@ export default function Navbar() {
             </Link>
           </nav>
 
-          {/* Actions & User Profile */}
-          <div className="flex items-center gap-3">
+          {/* Right Actions & User Profile */}
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 shrink-0">
                 
                 <Link
                   to="/invoices/new"
-                  className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
                   <span>Create Invoice</span>
                 </Link>
 
                 <Link
                   to="/subscription"
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold border border-amber-200/80 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold border border-amber-200/80 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
-                  <span className="hidden sm:inline">Upgrade Pro</span>
+                  <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" />
+                  <span>Upgrade Pro</span>
                 </Link>
 
                 {isAuthorizedOwner && (
                   <Link
                     to="/admin"
-                    className="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200"
+                    className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200 shrink-0"
                     title="Owner Admin Panel"
                   >
                     <ShieldCheck className="w-4 h-4" />
@@ -278,7 +277,7 @@ export default function Navbar() {
 
                 <Link
                   to="/profile"
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors border border-slate-200"
+                  className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors border border-slate-200 shrink-0"
                   title="Business Profile & Companies Management"
                 >
                   <Building2 className="w-4 h-4" />
@@ -286,7 +285,7 @@ export default function Navbar() {
 
                 <button
                   onClick={handleLogout}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 transition-colors border border-slate-200"
+                  className="p-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 transition-colors border border-slate-200 shrink-0"
                   title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
@@ -295,22 +294,22 @@ export default function Navbar() {
                 {/* Mobile Menu Button */}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
+                  className="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to="/login"
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-xs"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-xs whitespace-nowrap"
                 >
                   Create Account
                 </Link>
@@ -318,7 +317,7 @@ export default function Navbar() {
                 {/* Mobile Menu Button for Guest */}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
+                  className="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
@@ -330,72 +329,98 @@ export default function Navbar() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-100 py-3 space-y-2 bg-white">
-            {/* Mobile Business Switcher */}
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Active Business Profile</span>
-              <div className="font-bold text-slate-900 text-xs">{activeBiz.businessName}</div>
-              <div className="text-[11px] text-slate-500 font-mono">{activeBiz.gstin || 'Unregistered'}</div>
+          <div className="md:hidden py-4 border-t border-slate-200 space-y-2 animate-fadeIn">
+            {currentUser && (
+              <div className="p-3 bg-slate-50 rounded-xl mb-3 border border-slate-200 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Active Business Workspace:
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-slate-900 text-xs">{activeBiz.businessName}</div>
+                    <div className="text-[10px] text-slate-500 font-mono">{activeBiz.gstin || 'Unregistered'}</div>
+                  </div>
+                  <Link 
+                    to="/profile" 
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs text-indigo-600 font-bold hover:underline"
+                  >
+                    Switch →
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
               <Link
-                to="/profile"
+                to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 block pt-1"
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
               >
-                Switch or Add Business →
+                Dashboard
+              </Link>
+              <Link
+                to="/invoices"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/invoices') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
+              >
+                Invoices
+              </Link>
+              <Link
+                to="/customers"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/customers') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
+              >
+                Parties
+              </Link>
+              <Link
+                to="/inventory"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/inventory') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
+              >
+                Inventory
+              </Link>
+              <Link
+                to="/reports"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/reports') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
+              >
+                GSTR Reports
+              </Link>
+              <Link
+                to="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                  isActive('/contact') ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-50 text-slate-700'
+                }`}
+              >
+                Support
               </Link>
             </div>
 
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Dashboard
-            </Link>
-            <Link
-              to="/invoices/new"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600"
-            >
-              + Create New Invoice
-            </Link>
-            <Link
-              to="/invoices"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/invoices') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Invoices &amp; Ledger
-            </Link>
-            <Link
-              to="/customers"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/customers') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Parties / Customers
-            </Link>
-            <Link
-              to="/items"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/items') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Inventory &amp; Products
-            </Link>
-            <Link
-              to="/reports"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/reports') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              GSTR-1 Reports &amp; Sales
-            </Link>
-            <Link
-              to="/profile"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${isActive('/profile') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              Business Settings
-            </Link>
+            <div className="pt-2">
+              <Link
+                to="/invoices/new"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs"
+              >
+                <Plus className="w-4 h-4" />
+                <span>+ Create New Invoice</span>
+              </Link>
+            </div>
           </div>
         )}
+
       </div>
     </header>
   );
