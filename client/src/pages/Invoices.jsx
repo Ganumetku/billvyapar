@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import api from '../services/api';
@@ -31,7 +31,7 @@ import {
   CheckCircle, 
   AlertTriangle, 
   CreditCard, 
-  TrendingUp,
+  TrendingUp, 
   TrendingDown, 
   DollarSign, 
   ArrowUpDown, 
@@ -49,7 +49,9 @@ import {
   Sparkles,
   ArrowRight,
   Receipt,
-  FileSpreadsheet
+  FileSpreadsheet,
+  MoreVertical,
+  MoreHorizontal
 } from 'lucide-react';
 
 function getInvoiceGrandTotal(inv) {
@@ -144,6 +146,9 @@ export default function Invoices() {
   const [endDate, setEndDate] = useState('');
   const [clientFilter, setClientFilter] = useState('ALL');
 
+  // Action Menu Dropdown State (Per Row)
+  const [openActionMenuId, setOpenActionMenuId] = useState(null);
+
   // Modals State
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [modalQrCodeUrl, setModalQrCodeUrl] = useState('');
@@ -174,6 +179,13 @@ export default function Invoices() {
   const [ewbTransMode, setEwbTransMode] = useState('1');
   const [ewbVehicleType, setEwbVehicleType] = useState('R');
   const [ewbCopied, setEwbCopied] = useState(false);
+
+  // Close action menu on click outside
+  useEffect(() => {
+    const handleDocumentClick = () => setOpenActionMenuId(null);
+    document.addEventListener('click', handleDocumentClick);
+    return () => document.removeEventListener('click', handleDocumentClick);
+  }, []);
 
   const fetchInvoices = async () => {
     try {
@@ -624,7 +636,7 @@ export default function Invoices() {
   const paginatedInvoices = filteredInvoices.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-900 font-sans">
       <SEO 
         title="Invoices & Documents Ledger - BillVyapar" 
         noindex={true} 
@@ -633,14 +645,14 @@ export default function Invoices() {
       {/* Header with Title & Primary Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider mb-1">
-            <Receipt className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">
+            <Receipt className="w-4 h-4" />
             <span>Sales &amp; Document Ledger</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Invoices &amp; Billing Master
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
             Real-time sales ledger, payment collection tracking, WhatsApp sharing, and e-compliance exports
           </p>
         </div>
@@ -656,7 +668,7 @@ export default function Invoices() {
 
           <Link
             to="/invoices/new"
-            className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-200 flex items-center gap-2 transition-all"
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-200 flex items-center gap-2 transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Invoice</span>
@@ -664,11 +676,11 @@ export default function Invoices() {
         </div>
       </div>
 
-      {/* 4 Upgraded Summary Metric Cards with Visual Hierarchy */}
+      {/* 4 Summary Metric Cards with Clean Visual Hierarchy */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        {/* Dominant Hero Card: Total Gross Invoiced */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-premium border border-indigo-900/50 flex flex-col justify-between space-y-4">
+        {/* Card 1: Total Gross Invoiced */}
+        <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-md border border-indigo-900/50 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-200/90">
               Total Invoiced (Gross)
@@ -683,12 +695,11 @@ export default function Invoices() {
               ₹{metrics.totalGrossBilled.toLocaleString('en-IN')}.00
             </p>
             <div className="flex items-center justify-between text-xs text-indigo-200/80 mt-1.5 font-medium">
-              <span>{metrics.totalCount} Documents Generated</span>
+              <span>{metrics.totalCount} Documents</span>
               <span className="text-emerald-400 font-bold">{metrics.collectionRatio}% Collected</span>
             </div>
           </div>
 
-          {/* Mini Progress Bar */}
           <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
             <div 
               className="h-full bg-emerald-400 rounded-full transition-all duration-500" 
@@ -702,8 +713,8 @@ export default function Invoices() {
           onClick={() => setStatusFilter(statusFilter === 'UNPAID' ? 'ALL' : 'UNPAID')}
           className={`cursor-pointer rounded-2xl p-5 border transition-all flex flex-col justify-between ${
             statusFilter === 'UNPAID' 
-              ? 'bg-amber-50/70 border-amber-400 ring-2 ring-amber-200 shadow-sm' 
-              : 'bg-white border-amber-200/80 hover:border-amber-300 shadow-card hover:shadow-card-hover'
+              ? 'bg-amber-50/80 border-amber-400 ring-2 ring-amber-200 shadow-sm' 
+              : 'bg-white border-slate-200 hover:border-amber-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -715,12 +726,12 @@ export default function Invoices() {
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-2">
             <p className="text-2xl font-extrabold text-amber-700 font-mono tracking-tight">
               ₹{metrics.totalOutstanding.toLocaleString('en-IN')}.00
             </p>
-            <p className="text-xs text-amber-900/80 mt-1 font-medium flex items-center gap-1">
-              <span>{metrics.unpaidCount + metrics.partialCount} pending invoice(s)</span>
+            <p className="text-xs text-amber-900/80 mt-1 font-medium">
+              {metrics.unpaidCount + metrics.partialCount} pending invoice(s)
             </p>
           </div>
         </div>
@@ -730,8 +741,8 @@ export default function Invoices() {
           onClick={() => setStatusFilter(statusFilter === 'PAID' ? 'ALL' : 'PAID')}
           className={`cursor-pointer rounded-2xl p-5 border transition-all flex flex-col justify-between ${
             statusFilter === 'PAID' 
-              ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-200 shadow-sm' 
-              : 'bg-white border-slate-200 hover:border-emerald-200 shadow-card hover:shadow-card-hover'
+              ? 'bg-emerald-50/80 border-emerald-400 ring-2 ring-emerald-200 shadow-sm' 
+              : 'bg-white border-slate-200 hover:border-emerald-200 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -743,12 +754,12 @@ export default function Invoices() {
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-2">
             <p className="text-2xl font-extrabold text-emerald-600 font-mono tracking-tight">
               ₹{metrics.totalCollected.toLocaleString('en-IN')}.00
             </p>
             <p className="text-xs text-slate-500 mt-1 font-medium">
-              {metrics.paidCount} Fully Paid Invoices
+              {metrics.paidCount} fully settled
             </p>
           </div>
         </div>
@@ -758,8 +769,8 @@ export default function Invoices() {
           onClick={() => setStatusFilter(statusFilter === 'PARTIALLY PAID' ? 'ALL' : 'PARTIALLY PAID')}
           className={`cursor-pointer rounded-2xl p-5 border transition-all flex flex-col justify-between ${
             statusFilter === 'PARTIALLY PAID' 
-              ? 'bg-blue-50/70 border-blue-400 ring-2 ring-blue-200 shadow-sm' 
-              : 'bg-white border-slate-200 hover:border-blue-200 shadow-card hover:shadow-card-hover'
+              ? 'bg-blue-50/80 border-blue-400 ring-2 ring-blue-200 shadow-sm' 
+              : 'bg-white border-slate-200 hover:border-blue-200 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -771,7 +782,7 @@ export default function Invoices() {
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-2">
             <p className="text-2xl font-extrabold text-blue-700 font-mono tracking-tight">
               {metrics.partialCount} Invoices
             </p>
@@ -785,14 +796,14 @@ export default function Invoices() {
 
       {/* Upgraded Outstanding Balance Action Banner */}
       {metrics.totalOutstanding > 0 && (
-        <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm font-bold">
-              <AlertTriangle className="w-5 h-5" />
+        <div className="rounded-2xl p-4 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm font-bold">
+              <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <span>⚡ Action Required: ₹{metrics.totalOutstanding.toLocaleString('en-IN')}.00 in Pending Payments</span>
+              <div className="font-extrabold text-slate-900 text-xs sm:text-sm">
+                ⚡ Action Required: ₹{metrics.totalOutstanding.toLocaleString('en-IN')}.00 in Pending Payments
               </div>
               <p className="text-slate-600 text-xs mt-0.5">
                 {metrics.unpaidCount + metrics.partialCount} client invoice(s) are awaiting payment. Send 1-click reminders or record settlements.
@@ -802,32 +813,32 @@ export default function Invoices() {
 
           <button
             onClick={() => setStatusFilter('UNPAID')}
-            className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 self-start sm:self-auto active:scale-95"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs shrink-0 flex items-center justify-center gap-1.5 self-start sm:self-auto"
           >
-            <span>Review Pending Invoices ({metrics.unpaidCount + metrics.partialCount})</span>
+            <span>Review Pending ({metrics.unpaidCount + metrics.partialCount})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Cohesive Search & Filter Toolbar */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card space-y-4">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      {/* Cohesive Search & Segmented Filter Toolbar */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           
           {/* Search Input */}
-          <div className="relative flex-1 max-w-lg">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by invoice #, party name, or GSTIN..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:border-brand-500 focus:bg-white transition-all placeholder:text-slate-400"
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-indigo-500 focus:bg-white transition-all placeholder:text-slate-400"
             />
             {searchQuery && (
               <button 
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 text-xs"
+                className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs p-1"
               >
                 ✕
               </button>
@@ -835,10 +846,10 @@ export default function Invoices() {
           </div>
 
           {/* Segmented Pill Filter for Payment Status */}
-          <div className="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-xl overflow-x-auto">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto shrink-0">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 statusFilter === 'ALL'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -848,50 +859,49 @@ export default function Invoices() {
             </button>
             <button
               onClick={() => setStatusFilter('UNPAID')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 statusFilter === 'UNPAID'
                   ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-amber-800 hover:bg-amber-100/50'
+                  : 'text-amber-800 hover:bg-amber-100/60'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span>Unpaid ({metrics.unpaidCount})</span>
             </button>
             <button
               onClick={() => setStatusFilter('PARTIALLY PAID')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 statusFilter === 'PARTIALLY PAID'
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-blue-800 hover:bg-blue-100/50'
+                  : 'text-blue-800 hover:bg-blue-100/60'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
               <span>Partial ({metrics.partialCount})</span>
             </button>
             <button
               onClick={() => setStatusFilter('PAID')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 statusFilter === 'PAID'
                   ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-emerald-800 hover:bg-emerald-100/50'
+                  : 'text-emerald-800 hover:bg-emerald-100/60'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span>Paid ({metrics.paidCount})</span>
             </button>
           </div>
         </div>
 
-        {/* Secondary Filters Bar (Doc Types, Client, Date) */}
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100 text-xs">
+        {/* Secondary Filter Row */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100 text-xs">
           
-          {/* Document Type Filter */}
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Type:</span>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold focus:outline-none focus:border-brand-500 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer text-xs"
             >
               <option value="ALL">All Document Types</option>
               <option value="TAX_INVOICE">Tax Invoices</option>
@@ -903,14 +913,13 @@ export default function Invoices() {
             </select>
           </div>
 
-          {/* Customer / Client Filter */}
           {customersList.length > 0 && (
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Party:</span>
               <select
                 value={clientFilter}
                 onChange={(e) => setClientFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold focus:outline-none focus:border-brand-500 cursor-pointer max-w-[180px] truncate"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer text-xs max-w-[160px] truncate"
               >
                 <option value="ALL">All Parties</option>
                 {customersList.map(c => (
@@ -920,13 +929,12 @@ export default function Invoices() {
             </div>
           )}
 
-          {/* Date Range Filter */}
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Period:</span>
             <select
               value={dateRangeFilter}
               onChange={(e) => setDateRangeFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold focus:outline-none focus:border-brand-500 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer text-xs"
             >
               <option value="ALL">All Time</option>
               <option value="TODAY">Today</option>
@@ -937,19 +945,19 @@ export default function Invoices() {
           </div>
 
           {dateRangeFilter === 'CUSTOM' && (
-            <div className="flex items-center gap-2 animate-fadeIn">
+            <div className="flex items-center gap-1.5 animate-fadeIn">
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-xs focus:outline-none"
+                className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-mono text-xs focus:outline-none"
               />
               <span className="text-slate-400">to</span>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-xs focus:outline-none"
+                className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-mono text-xs focus:outline-none"
               />
             </div>
           )}
@@ -965,7 +973,7 @@ export default function Invoices() {
                 setStartDate('');
                 setEndDate('');
               }}
-              className="text-xs font-bold text-brand-600 hover:text-brand-800 ml-auto"
+              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 ml-auto"
             >
               Reset Filters
             </button>
@@ -974,18 +982,17 @@ export default function Invoices() {
         </div>
       </div>
 
-      {/* Upgraded Invoices Ledger Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+      {/* Upgraded Invoices Ledger Table with No Column Wrapping */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 space-y-4 animate-pulse">
             <div className="h-6 bg-slate-100 rounded w-1/4"></div>
             <div className="h-12 bg-slate-100 rounded w-full"></div>
             <div className="h-12 bg-slate-100 rounded w-full"></div>
-            <div className="h-12 bg-slate-100 rounded w-full"></div>
           </div>
         ) : filteredInvoices.length === 0 ? (
           <div className="p-16 text-center space-y-4">
-            <div className="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto shadow-xs">
+            <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto shadow-xs">
               <FileText className="w-8 h-8" />
             </div>
             <div className="space-y-1">
@@ -998,7 +1005,7 @@ export default function Invoices() {
             </div>
             <Link
               to="/invoices/new"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Create Your First Invoice</span>
@@ -1009,15 +1016,15 @@ export default function Invoices() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-3.5 px-4 w-10 text-center">#</th>
-                    <th className="py-3.5 px-4">Document # &amp; Type</th>
-                    <th className="py-3.5 px-4">Customer / Party</th>
-                    <th className="py-3.5 px-4">Date &amp; Due</th>
-                    <th className="py-3.5 px-4 text-right">Grand Total</th>
-                    <th className="py-3.5 px-4 text-right">Balance Due</th>
-                    <th className="py-3.5 px-4 text-center">Payment Status</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                  <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 px-4 w-10 text-center whitespace-nowrap">#</th>
+                    <th className="py-3 px-4 min-w-[150px] whitespace-nowrap">Document # &amp; Type</th>
+                    <th className="py-3 px-4 min-w-[180px] whitespace-nowrap">Customer / Party</th>
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Date &amp; Due</th>
+                    <th className="py-3 px-4 min-w-[120px] text-right whitespace-nowrap">Grand Total</th>
+                    <th className="py-3 px-4 min-w-[120px] text-right whitespace-nowrap">Balance Due</th>
+                    <th className="py-3 px-4 min-w-[130px] text-center whitespace-nowrap">Payment Status</th>
+                    <th className="py-3 px-4 min-w-[200px] text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -1031,53 +1038,68 @@ export default function Invoices() {
                     const typeConfig = TYPE_LABELS[inv.invoiceType] || TYPE_LABELS.TAX_INVOICE;
                     const curr = inv.currency || 'INR';
                     const currSymbol = curr === 'INR' ? '₹' : `${curr} `;
+                    const invoiceKey = inv.id || inv.invoiceNumber;
+                    const isMenuOpen = openActionMenuId === invoiceKey;
 
                     return (
-                      <tr key={inv.id || inv.invoiceNumber} className="hover:bg-slate-50/90 transition-colors group">
-                        <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
+                      <tr key={invoiceKey} className="hover:bg-slate-50/80 transition-colors">
+                        {/* 1. Index */}
+                        <td className="py-3.5 px-4 text-center font-bold text-slate-400 text-xs whitespace-nowrap">
                           {serialNo}
                         </td>
-                        <td className="py-4 px-4">
+
+                        {/* 2. Document # & Type (Protected against multi-line wrapping) */}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <button
                             onClick={() => setSelectedInvoice(inv)}
-                            className="font-extrabold text-brand-600 hover:text-brand-800 text-left transition-colors font-mono block text-sm"
+                            className="font-extrabold text-indigo-600 hover:text-indigo-800 text-left transition-colors font-mono text-sm block"
                           >
                             #{inv.invoiceNumber}
                           </button>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border mt-1 ${typeConfig.color}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border mt-0.5 ${typeConfig.color}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${typeConfig.dot}`}></span>
                             <span>{typeConfig.label}</span>
                           </span>
                         </td>
-                        <td className="py-4 px-4">
-                          <div className="font-bold text-slate-900">{inv.customer?.name || 'Cash Sale / Retail'}</div>
+
+                        {/* 3. Customer Name & GSTIN */}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="font-bold text-slate-900 text-xs sm:text-sm">{inv.customer?.name || 'Cash Sale / Retail'}</div>
                           {inv.customer?.gstin ? (
                             <div className="text-[11px] text-slate-500 font-mono">GSTIN: {inv.customer.gstin}</div>
                           ) : inv.customer?.phone ? (
                             <div className="text-[11px] text-slate-400">Ph: {inv.customer.phone}</div>
                           ) : null}
                         </td>
-                        <td className="py-4 px-4 text-xs">
-                          <div className="text-slate-800 font-semibold">{inv.invoiceDate || '-'}</div>
+
+                        {/* 4. Date & Due (Protected against multi-line wrapping) */}
+                        <td className="py-3.5 px-4 whitespace-nowrap text-xs">
+                          <div className="text-slate-900 font-bold font-mono">{inv.invoiceDate || '-'}</div>
                           {inv.dueDate && (
-                            <div className="text-[10px] text-slate-400">Due: {inv.dueDate}</div>
+                            <div className="text-[10px] text-slate-400 font-mono">Due: {inv.dueDate}</div>
                           )}
                         </td>
-                        <td className="py-4 px-4 text-right font-extrabold text-slate-900 font-mono text-sm">
+
+                        {/* 5. Grand Total (Numeric Right Aligned) */}
+                        <td className="py-3.5 px-4 text-right font-extrabold text-slate-900 font-mono text-sm whitespace-nowrap">
                           {currSymbol}{grandTotal.toLocaleString('en-IN')}.00
                         </td>
-                        <td className="py-4 px-4 text-right font-extrabold font-mono text-sm">
+
+                        {/* 6. Balance Due (Numeric Right Aligned) */}
+                        <td className="py-3.5 px-4 text-right font-extrabold font-mono text-sm whitespace-nowrap">
                           {balanceDue > 0 ? (
                             <span className="text-amber-600">{currSymbol}{balanceDue.toLocaleString('en-IN')}.00</span>
                           ) : (
                             <span className="text-emerald-600">{currSymbol}0.00</span>
                           )}
                         </td>
-                        <td className="py-4 px-4 text-center">
+
+                        {/* 7. Payment Status Pill */}
+                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           <div className="flex items-center justify-center gap-1.5">
                             <select
                               value={inv.status || 'UNPAID'}
-                              onChange={(e) => handleStatusChange(inv.id || inv.invoiceNumber, e.target.value)}
+                              onChange={(e) => handleStatusChange(invoiceKey, e.target.value)}
                               className={`text-xs font-bold px-2.5 py-1 rounded-xl border focus:outline-none cursor-pointer transition-colors ${
                                 isPaid
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -1102,79 +1124,136 @@ export default function Invoices() {
                             )}
                           </div>
                         </td>
-                        <td className="py-4 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
+
+                        {/* 8. Streamlined Action Buttons */}
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            
+                            {/* View Modal */}
                             <button
                               onClick={() => setSelectedInvoice(inv)}
                               className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                              title="View Details"
+                              title="View Document Details"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
-                            <button
-                              onClick={() => openEwbModal(inv)}
-                              className="px-2 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 flex items-center gap-1 transition-colors"
-                              title="Generate NIC E-Way Bill JSON (ewaybillgst.gov.in)"
-                            >
-                              <Truck className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline">E-Way</span>
-                            </button>
-                            <button
-                              onClick={() => setPosReceiptInvoice(inv)}
-                              className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1 transition-colors"
-                              title="Print 80mm POS Receipt"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline">POS</span>
-                            </button>
-                            <button
-                              onClick={() => navigate('/invoices/new', { state: { duplicateFrom: inv } })}
-                              className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors"
-                              title="Duplicate Document"
-                            >
-                              <Copy className="w-4 h-4" />
-                            </button>
+
+                            {/* Download PDF */}
                             <button
                               onClick={() => handleDownloadPDF(inv)}
-                              className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1 transition-colors"
-                              title="Download PDF"
+                              className="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 flex items-center gap-1 transition-colors"
+                              title="Download PDF Invoice"
                             >
                               <Download className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline">PDF</span>
+                              <span>PDF</span>
                             </button>
-                            {!isPaid && (
-                              <button
-                                onClick={() => handleWhatsAppReminder(inv)}
-                                className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1 transition-colors"
-                                title="Send Payment Reminder with UPI link on WhatsApp"
-                              >
-                                <Bell className="w-3.5 h-3.5 text-amber-600" />
-                                <span className="hidden xl:inline">Remind</span>
-                              </button>
-                            )}
+
+                            {/* WhatsApp Share */}
                             <button
                               onClick={() => handleWhatsAppShare(inv)}
-                              className="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1 transition-colors"
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1 transition-colors"
                               title="Share on WhatsApp"
                             >
                               <Share2 className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline">WhatsApp</span>
+                              <span>WhatsApp</span>
                             </button>
-                            <button
-                              onClick={() => openEmailModal(inv)}
-                              className="px-2 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200 flex items-center gap-1 transition-colors"
-                              title="Send via Email"
-                            >
-                              <Mail className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline">Email</span>
-                            </button>
-                            <button
-                              onClick={() => handleDelete(inv.id, inv.invoiceNumber)}
-                              className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors"
-                              title="Delete Document"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+
+                            {/* More Actions Dropdown Menu */}
+                            <div className="relative">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenActionMenuId(isMenuOpen ? null : invoiceKey);
+                                }}
+                                className={`p-1.5 rounded-lg border transition-colors ${
+                                  isMenuOpen ? 'bg-slate-200 text-slate-900 border-slate-300' : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
+                                }`}
+                                title="More Actions (E-Way Bill, Email, POS, Duplicate)"
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </button>
+
+                              {/* Dropdown Menu Popup */}
+                              {isMenuOpen && (
+                                <div 
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="absolute right-0 top-full mt-1 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs divide-y divide-slate-100 animate-fadeIn text-left"
+                                >
+                                  <div className="py-1">
+                                    <button
+                                      onClick={() => {
+                                        openEwbModal(inv);
+                                        setOpenActionMenuId(null);
+                                      }}
+                                      className="w-full px-3 py-2 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 flex items-center gap-2 font-medium"
+                                    >
+                                      <Truck className="w-3.5 h-3.5 text-indigo-600" />
+                                      <span>Generate E-Way Bill JSON</span>
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        openEmailModal(inv);
+                                        setOpenActionMenuId(null);
+                                      }}
+                                      className="w-full px-3 py-2 hover:bg-sky-50 text-slate-700 hover:text-sky-700 flex items-center gap-2 font-medium"
+                                    >
+                                      <Mail className="w-3.5 h-3.5 text-sky-600" />
+                                      <span>Send via Email</span>
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        setPosReceiptInvoice(inv);
+                                        setOpenActionMenuId(null);
+                                      }}
+                                      className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
+                                    >
+                                      <Printer className="w-3.5 h-3.5 text-slate-500" />
+                                      <span>Print 80mm POS Receipt</span>
+                                    </button>
+
+                                    {!isPaid && (
+                                      <button
+                                        onClick={() => {
+                                          handleWhatsAppReminder(inv);
+                                          setOpenActionMenuId(null);
+                                        }}
+                                        className="w-full px-3 py-2 hover:bg-amber-50 text-amber-800 flex items-center gap-2 font-medium"
+                                      >
+                                        <Bell className="w-3.5 h-3.5 text-amber-600" />
+                                        <span>Send WhatsApp Reminder</span>
+                                      </button>
+                                    )}
+
+                                    <button
+                                      onClick={() => {
+                                        navigate('/invoices/new', { state: { duplicateFrom: inv } });
+                                        setOpenActionMenuId(null);
+                                      }}
+                                      className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
+                                    >
+                                      <Copy className="w-3.5 h-3.5 text-slate-500" />
+                                      <span>Duplicate Invoice</span>
+                                    </button>
+                                  </div>
+
+                                  <div className="py-1">
+                                    <button
+                                      onClick={() => {
+                                        handleDelete(inv.id, inv.invoiceNumber);
+                                        setOpenActionMenuId(null);
+                                      }}
+                                      className="w-full px-3 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2 font-medium"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                      <span>Delete Document</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
                           </div>
                         </td>
                       </tr>
@@ -1186,7 +1265,7 @@ export default function Invoices() {
 
             {/* Pagination Bottom Bar */}
             {filteredInvoices.length > 0 && (
-              <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
                 <div className="font-medium">
                   Showing <span className="font-bold text-slate-900">{startIndex + 1}</span> to <span className="font-bold text-slate-900">{Math.min(startIndex + itemsPerPage, filteredInvoices.length)}</span> of <span className="font-bold text-slate-900">{filteredInvoices.length}</span> documents
                 </div>
@@ -1213,7 +1292,7 @@ export default function Invoices() {
                               onClick={() => setCurrentPage(page)}
                               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                 currentPage === page
-                                  ? 'bg-brand-600 text-white shadow-xs'
+                                  ? 'bg-indigo-600 text-white shadow-xs'
                                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                               }`}
                             >
@@ -1289,7 +1368,7 @@ export default function Invoices() {
                   max={getInvoiceBalanceDue(paymentModalInvoice)}
                   value={paymentAmountInput}
                   onChange={(e) => setPaymentAmountInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-base font-extrabold focus:outline-none focus:border-brand-500 font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-base font-extrabold focus:outline-none focus:border-indigo-500 font-mono"
                   required
                 />
               </div>
@@ -1331,7 +1410,7 @@ export default function Invoices() {
                 <button
                   type="submit"
                   disabled={isUpdatingPayment}
-                  className="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700 transition-colors shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm disabled:opacity-50"
                 >
                   {isUpdatingPayment ? 'Saving...' : 'Save Payment'}
                 </button>
@@ -1368,7 +1447,7 @@ export default function Invoices() {
                   value={emailRecipient}
                   onChange={(e) => setEmailRecipient(e.target.value)}
                   placeholder="customer@example.com"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -1378,7 +1457,7 @@ export default function Invoices() {
                   type="text"
                   value={emailSubject}
                   onChange={(e) => setEmailSubject(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -1388,7 +1467,7 @@ export default function Invoices() {
                   rows={6}
                   value={emailBody}
                   onChange={(e) => setEmailBody(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono text-[11px] focus:outline-none focus:border-brand-500 resize-none leading-relaxed"
+                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono text-[11px] focus:outline-none focus:border-indigo-500 resize-none leading-relaxed"
                 />
               </div>
             </div>
@@ -1444,7 +1523,7 @@ export default function Invoices() {
                     value={ewbVehicleNo}
                     onChange={(e) => setEwbVehicleNo(e.target.value.toUpperCase())}
                     placeholder="e.g. MH04AB1234"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
@@ -1455,7 +1534,7 @@ export default function Invoices() {
                     value={ewbDistance}
                     onChange={(e) => setEwbDistance(e.target.value)}
                     placeholder="e.g. 150"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -1509,7 +1588,7 @@ export default function Invoices() {
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-1 font-bold">
                 <span>Total Consignment Invoice Value:</span>
-                <span className="text-brand-600">₹{getInvoiceGrandTotal(ewbModalInvoice).toLocaleString('en-IN')}.00</span>
+                <span className="text-indigo-600">₹{getInvoiceGrandTotal(ewbModalInvoice).toLocaleString('en-IN')}.00</span>
               </div>
             </div>
 
@@ -1527,7 +1606,7 @@ export default function Invoices() {
               <button
                 type="button"
                 onClick={handleDownloadEwbJson}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download E-Way Bill JSON</span>
@@ -1650,13 +1729,13 @@ export default function Invoices() {
 
             {/* Dynamic UPI Payment QR Code Block */}
             {selectedInvoice.business?.upiId && (selectedInvoice.currency === 'INR' || !selectedInvoice.currency) && (
-              <div className="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="space-y-1.5 text-center sm:text-left">
-                  <div className="text-xs font-bold text-brand-950 flex items-center gap-1.5 justify-center sm:justify-start">
-                    <QrCode className="w-4 h-4 text-brand-600" />
+                  <div className="text-xs font-bold text-indigo-950 flex items-center gap-1.5 justify-center sm:justify-start">
+                    <QrCode className="w-4 h-4 text-indigo-600" />
                     <span>Scan &amp; Pay via any UPI App (GPay, PhonePe, Paytm)</span>
                   </div>
-                  <div className="text-xs text-brand-800 font-medium">
+                  <div className="text-xs text-indigo-800 font-medium">
                     Amount to Pay: <span className="font-extrabold text-slate-900 font-mono">₹{(getInvoiceBalanceDue(selectedInvoice) > 0 ? getInvoiceBalanceDue(selectedInvoice) : getInvoiceGrandTotal(selectedInvoice)).toLocaleString('en-IN')}.00</span>
                   </div>
                   <div className="flex items-center gap-2 justify-center sm:justify-start text-[11px] text-slate-600 font-mono">
@@ -1665,7 +1744,7 @@ export default function Invoices() {
                 </div>
 
                 {modalQrCodeUrl && (
-                  <div className="p-2 bg-white rounded-xl border border-brand-200/80 shadow-xs shrink-0">
+                  <div className="p-2 bg-white rounded-xl border border-indigo-200/80 shadow-xs shrink-0">
                     <img src={modalQrCodeUrl} alt="UPI QR Code" className="w-24 h-24" />
                   </div>
                 )}
@@ -1685,7 +1764,7 @@ export default function Invoices() {
                     </button>
                     <button
                       onClick={() => openPaymentModal(selectedInvoice)}
-                      className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition-colors shadow-xs"
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors shadow-xs"
                     >
                       Record Payment
                     </button>
@@ -1724,7 +1803,7 @@ export default function Invoices() {
                 </button>
                 <button
                   onClick={() => handleDownloadPDF(selectedInvoice)}
-                  className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>
@@ -1773,7 +1852,7 @@ export default function Invoices() {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => window.print()}
-                className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
               >
                 <Printer className="w-4 h-4" />
                 <span>Print Thermal Receipt</span>
