@@ -90,7 +90,7 @@ router.get('/:id', verifyToken, async (req, res) => {
   }
 });
 
-// POST /api/invoices - Create and save a new GST Invoice
+// POST /api/invoices - Create and save a new GST Invoice / Document
 router.post('/', verifyToken, async (req, res) => {
   try {
     const tenantId = req.tenantId;
@@ -102,7 +102,16 @@ router.post('/', verifyToken, async (req, res) => {
       items,
       notes,
       terms,
-      status
+      status,
+      paidAmount,
+      balanceDue,
+      invoiceType = 'TAX_INVOICE',
+      currency = 'INR',
+      exportDetails,
+      originalInvoiceReference,
+      proformaDetails,
+      transport,
+      flatDiscount
     } = req.body;
 
     if (!customer || !customer.name) {
@@ -135,12 +144,19 @@ router.post('/', verifyToken, async (req, res) => {
     let totalSgst = 0;
     let totalIgst = 0;
 
+    const isBillOfSupply = invoiceType === 'BILL_OF_SUPPLY';
+    const isExport = invoiceType === 'EXPORT_INVOICE';
+    const isExportWithLUT = isExport && exportDetails?.exportType === 'LUT';
+
     const processedItems = items.map(item => {
       const qty = parseFloat(item.quantity) || 1;
       const rate = parseFloat(item.rate) || 0;
-      const gstRate = parseFloat(item.gstRate) || 0;
+      const discPct = parseFloat(item.discountPercent) || 0;
+      // If Bill of Supply or Export with LUT, no tax charged
+      const gstRate = (isBillOfSupply || isExportWithLUT) ? 0 : (parseFloat(item.gstRate) || 0);
 
-      const taxableValue = Math.round(qty * rate * 100) / 100;
+      const rawVal = qty * rate;
+      const taxableValue = Math.round((rawVal - (rawVal * (discPct / 100))) * 100) / 100;
       subtotal += taxableValue;
 
       const totalTaxForLine = Math.round(taxableValue * (gstRate / 100) * 100) / 100;
@@ -148,14 +164,16 @@ router.post('/', verifyToken, async (req, res) => {
       let sgstAmount = 0;
       let igstAmount = 0;
 
-      if (isIntraState) {
-        cgstAmount = Math.round((totalTaxForLine / 2) * 100) / 100;
-        sgstAmount = Math.round((totalTaxForLine / 2) * 100) / 100;
-        totalCgst += cgstAmount;
-        totalSgst += sgstAmount;
-      } else {
-        igstAmount = totalTaxForLine;
-        totalIgst += igstAmount;
+      if (!isBillOfSupply && !isExportWithLUT) {
+        if (isIntraState && !isExport) {
+          cgstAmount = Math.round((totalTaxForLine / 2) * 100) / 100;
+          sgstAmount = Math.round((totalTaxForLine / 2) * 100) / 100;
+          totalCgst += cgstAmount;
+          totalSgst += sgstAmount;
+        } else {
+          igstAmount = totalTaxForLine;
+          totalIgst += igstAmount;
+        }
       }
 
       const itemTotal = taxableValue + totalTaxForLine;
@@ -165,6 +183,7 @@ router.post('/', verifyToken, async (req, res) => {
         hsnCode: item.hsnCode || '',
         quantity: qty,
         rate: rate,
+        discountPercent: discPct,
         uom: item.uom || 'Pcs',
         gstRate: gstRate,
         taxableValue,
@@ -175,8 +194,10 @@ router.post('/', verifyToken, async (req, res) => {
       };
     });
 
-    const totalTax = isIntraState ? (totalCgst + totalSgst) : totalIgst;
-    const unroundedTotal = subtotal + totalTax;
+    const flatDiscVal = parseFloat(flatDiscount) || 0;
+    const finalSubtotal = Math.max(0, subtotal - flatDiscVal);
+    const totalTax = (isBillOfSupply || isExportWithLUT) ? 0 : (isIntraState && !isExport ? (totalCgst + totalSgst) : totalIgst);
+    const unroundedTotal = finalSubtotal + totalTax;
     const grandTotal = Math.round(unroundedTotal);
     const roundOff = Math.round((grandTotal - unroundedTotal) * 100) / 100;
 
@@ -187,6 +208,13 @@ router.post('/', verifyToken, async (req, res) => {
       invoiceNumber: invoiceNumber || formatInvoiceNumber(currentCount),
       invoiceDate: invoiceDate || new Date().toISOString().split('T')[0],
       dueDate: dueDate || new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
+      invoiceType,
+      currency: currency || 'INR',
+      exportDetails: exportDetails || null,
+      originalInvoiceReference: originalInvoiceReference || null,
+      proformaDetails: proformaDetails || null,
+      transport: transport || null,
+      flatDiscount: flatDiscVal,
       customer: {
         id: customer.id || '',
         name: customer.name,
@@ -197,7 +225,11 @@ router.post('/', verifyToken, async (req, res) => {
         email: customer.email || '',
         addressLine1: customer.addressLine1 || '',
         city: customer.city || '',
-        pincode: customer.pincode || ''
+        pincode: customer.pincode || '',
+        shippingAddressLine1: customer.shippingAddressLine1 || customer.addressLine1 || '',
+        shippingCity: customer.shippingCity || customer.city || '',
+        shippingStateCode: customer.shippingStateCode || customerStateCode,
+        shippingPincode: customer.shippingPincode || customer.pincode || ''
       },
       business: {
         businessName: businessProfile?.businessName || 'My Business',
@@ -211,19 +243,24 @@ router.post('/', verifyToken, async (req, res) => {
         city: businessProfile?.city || '',
         pincode: businessProfile?.pincode || '',
         bankName: businessProfile?.bankName || '',
+        accountName: businessProfile?.accountName || '',
         accountNumber: businessProfile?.accountNumber || '',
         ifscCode: businessProfile?.ifscCode || '',
+        branchName: businessProfile?.branchName || '',
+        upiId: businessProfile?.upiId || '',
         logoUrl: businessProfile?.logoUrl || ''
       },
       items: processedItems,
-      isIntraState,
-      subtotal,
+      isIntraState: isIntraState && !isExport,
+      subtotal: finalSubtotal,
       totalCgst,
       totalSgst,
       totalIgst,
       totalTax,
       roundOff,
       grandTotal,
+      paidAmount: paidAmount !== undefined ? parseFloat(paidAmount) : 0,
+      balanceDue: balanceDue !== undefined ? parseFloat(balanceDue) : (status === 'PAID' ? 0 : grandTotal),
       notes: notes || '',
       terms: terms || businessProfile?.defaultTerms || 'Goods once sold will not be taken back.',
       status: status || 'UNPAID',
@@ -238,11 +275,68 @@ router.post('/', verifyToken, async (req, res) => {
 
       const counterRef = db.collection('tenants').doc(tenantId).collection('settings').doc('invoiceCounter');
       await counterRef.set({ count: admin.firestore.FieldValue.increment(1) }, { merge: true });
+
+      // Automatic Stock Deduction (if not Proforma)
+      if (invoiceType !== 'PROFORMA_INVOICE' && req.body.reduceStock !== false) {
+        try {
+          for (const item of processedItems) {
+            if (item.id || item.itemId || item.name) {
+              const itemQuery = await db.collection('tenants').doc(tenantId).collection('items')
+                .where('name', '==', item.name).limit(1).get();
+              if (!itemQuery.empty) {
+                const itemDoc = itemQuery.docs[0];
+                const currentQty = parseFloat(itemDoc.data().currentStock || 0);
+                const deductedQty = parseFloat(item.quantity || 1);
+                const newQty = Math.max(0, currentQty - deductedQty);
+                const historyEntry = {
+                  type: 'INVOICED',
+                  quantity: deductedQty,
+                  balance: newQty,
+                  date: new Date().toISOString(),
+                  notes: `Invoice #${newInvoice.invoiceNumber}`
+                };
+                const existingHistory = Array.isArray(itemDoc.data().stockHistory) ? itemDoc.data().stockHistory : [];
+                await itemDoc.ref.update({
+                  currentStock: newQty,
+                  stockHistory: [historyEntry, ...existingHistory.slice(0, 20)],
+                  updatedAt: new Date().toISOString()
+                });
+              }
+            }
+          }
+        } catch (stkErr) {
+          console.warn('Background stock deduction skipped in Firebase:', stkErr);
+        }
+      }
     } else {
       newInvoice.id = generateId();
       if (!dbFile.invoices[tenantId]) dbFile.invoices[tenantId] = [];
       dbFile.invoices[tenantId].unshift(newInvoice);
       dbFile.counters[tenantId] = currentCount;
+
+      // Automatic Stock Deduction in local DB
+      if (invoiceType !== 'PROFORMA_INVOICE' && req.body.reduceStock !== false && dbFile.items && dbFile.items[tenantId]) {
+        for (const itm of processedItems) {
+          const foundIdx = dbFile.items[tenantId].findIndex(i => (i.id && (i.id === itm.id || i.id === itm.itemId)) || (i.name && i.name.toLowerCase() === (itm.name || '').toLowerCase()));
+          if (foundIdx !== -1) {
+            const currentQty = parseFloat(dbFile.items[tenantId][foundIdx].currentStock || 0);
+            const deductedQty = parseFloat(itm.quantity || 1);
+            const newQty = Math.max(0, currentQty - deductedQty);
+            const historyEntry = {
+              type: 'INVOICED',
+              quantity: deductedQty,
+              balance: newQty,
+              date: new Date().toISOString(),
+              notes: `Invoice #${newInvoice.invoiceNumber}`
+            };
+            const existingHistory = Array.isArray(dbFile.items[tenantId][foundIdx].stockHistory) ? dbFile.items[tenantId][foundIdx].stockHistory : [];
+            dbFile.items[tenantId][foundIdx].currentStock = newQty;
+            dbFile.items[tenantId][foundIdx].stockHistory = [historyEntry, ...existingHistory.slice(0, 20)];
+            dbFile.items[tenantId][foundIdx].updatedAt = new Date().toISOString();
+          }
+        }
+      }
+
       writeDb(dbFile);
     }
 
@@ -257,29 +351,38 @@ router.post('/', verifyToken, async (req, res) => {
   }
 });
 
-// PUT /api/invoices/:id - Update invoice status
+// PUT /api/invoices/:id - Update invoice status and payment details
 router.put('/:id', verifyToken, async (req, res) => {
   try {
     const tenantId = req.tenantId;
     const invoiceId = req.params.id;
-    const { status } = req.body;
+    const { status, paidAmount, balanceDue, paymentNotes, paymentDate } = req.body;
+
+    const updateFields = {
+      status: status || 'UNPAID',
+      updatedAt: new Date().toISOString()
+    };
+
+    if (paidAmount !== undefined) updateFields.paidAmount = parseFloat(paidAmount) || 0;
+    if (balanceDue !== undefined) updateFields.balanceDue = parseFloat(balanceDue) || 0;
+    if (paymentNotes !== undefined) updateFields.paymentNotes = paymentNotes;
+    if (paymentDate !== undefined) updateFields.paymentDate = paymentDate;
 
     if (isInitialized()) {
       const db = admin.firestore();
       const docRef = db.collection('tenants').doc(tenantId).collection('invoices').doc(invoiceId);
-      await docRef.update({ status, updatedAt: new Date().toISOString() });
+      await docRef.update(updateFields);
     } else {
       const db = readDb();
       const invoices = db.invoices[tenantId] || [];
       const index = invoices.findIndex(i => i.id === invoiceId || i.invoiceNumber === invoiceId);
       if (index !== -1) {
-        db.invoices[tenantId][index].status = status;
-        db.invoices[tenantId][index].updatedAt = new Date().toISOString();
+        db.invoices[tenantId][index] = { ...db.invoices[tenantId][index], ...updateFields };
         writeDb(db);
       }
     }
 
-    return res.json({ success: true, message: `Invoice status updated to ${status}` });
+    return res.json({ success: true, message: `Invoice status updated to ${status}`, data: updateFields });
   } catch (error) {
     console.error('Error updating invoice:', error);
     res.status(500).json({ success: false, error: 'Failed to update invoice' });

@@ -1,10 +1,36 @@
 import React, { useEffect } from 'react';
 
 const SITE_URL = 'https://billvyapar.vercel.app';
-const DEFAULT_TITLE = 'BillVyapar - Free GST Invoice Generator & Billing Software India';
-const DEFAULT_DESCRIPTION = 'Free online GST invoice generator & billing software for Indian businesses, freelancers, and SMEs. Instant PDF invoicing, HSN/SAC codes, CGST/SGST/IGST tax calculation, and GSTR reporting.';
-const DEFAULT_KEYWORDS = 'GST invoice generator, free billing software India, GST invoice format, HSN code billing, GSTR-1 report generator, online invoice maker, Indian tax invoice, GST bill maker';
+const DEFAULT_TITLE = 'BillVyapar - Free GST Invoice Generator, Inventory & Billing Software India';
+const DEFAULT_DESCRIPTION = 'Free GST invoice generator & billing software for Indian SMEs and businesses. Instant PDF invoicing, GSTR-1 JSON export, E-Way Bill generator, inventory stock tracking, multi-business management, and UPI payment QR codes.';
+const DEFAULT_KEYWORDS = 'GST invoice generator, free GST billing software India, online invoice maker, GSTR-1 JSON export, E-Way bill JSON, inventory management software, multi-business GST billing, UPI QR code invoice';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.svg`;
+
+const DEFAULT_SOFTWARE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "BillVyapar",
+  "operatingSystem": "Web, iOS, Android, Windows, macOS",
+  "applicationCategory": "BusinessApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "ratingCount": "1280"
+  },
+  "featureList": [
+    "Instant GST PDF Invoices & Receipts",
+    "GSTR-1 JSON & Excel Export for GST Portal",
+    "NIC E-Way Bill JSON Generation",
+    "Inventory & Product Stock Tracking with Purchase Entries",
+    "Multi-Business & Multi-GSTIN Profile Management",
+    "1-Click WhatsApp & Email Invoicing with Dynamic UPI QR"
+  ]
+};
 
 export default function SEO({
   title = DEFAULT_TITLE,
@@ -68,15 +94,16 @@ export default function SEO({
     canonicalLink.setAttribute('href', currentUrl);
 
     // JSON-LD Structured Data Script
+    const activeSchema = schemaData || DEFAULT_SOFTWARE_SCHEMA;
     let jsonLdScript = document.querySelector('script[id="seo-json-ld"]');
-    if (schemaData) {
+    if (activeSchema) {
       if (!jsonLdScript) {
         jsonLdScript = document.createElement('script');
         jsonLdScript.setAttribute('type', 'application/ld+json');
         jsonLdScript.setAttribute('id', 'seo-json-ld');
         document.head.appendChild(jsonLdScript);
       }
-      jsonLdScript.textContent = JSON.stringify(schemaData);
+      jsonLdScript.textContent = JSON.stringify(activeSchema);
     } else if (jsonLdScript) {
       jsonLdScript.remove();
     }

@@ -12,12 +12,31 @@ import {
   Save, 
   AlertCircle, 
   CheckCircle2,
-  Info
+  Info,
+  Plus,
+  Check,
+  Trash2,
+  Edit3,
+  Layers,
+  ArrowRight,
+  Briefcase
 } from 'lucide-react';
+import { 
+  getBusinessProfilesList, 
+  getActiveBusinessId, 
+  setActiveBusiness, 
+  saveBusinessProfileToRegistry,
+  deleteBusinessProfileFromRegistry
+} from '../utils/tenant';
 
 export default function BusinessProfile() {
+  const [activeTab, setActiveTab] = useState('PROFILE'); // 'PROFILE' | 'COMPANIES'
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // Business List
+  const [businessList, setBusinessList] = useState(getBusinessProfilesList());
+  const [activeBizId, setActiveBizId] = useState(getActiveBusinessId());
 
   // Business Details
   const [businessName, setBusinessName] = useState('');
@@ -48,44 +67,57 @@ export default function BusinessProfile() {
   const [logoUrl, setLogoUrl] = useState('');
   const [defaultTerms, setDefaultTerms] = useState('1. Goods once sold will not be taken back.\n2. Payment due within 15 days of invoice date.');
 
+  // Add New Business Modal State
+  const [isAddBizModalOpen, setIsAddBizModalOpen] = useState(false);
+  const [newBizName, setNewBizName] = useState('');
+  const [newLegalName, setNewLegalName] = useState('');
+  const [newGstin, setNewGstin] = useState('');
+  const [newStateCode, setNewStateCode] = useState('27');
+  const [newStateName, setNewStateName] = useState('Maharashtra');
+  const [newCity, setNewCity] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    async function fetchProfile() {
-      try {
-        setLoading(true);
-        const res = await api.get('/profile');
-        if (res.data.success && res.data.data) {
-          const p = res.data.data;
-          setBusinessName(p.businessName || '');
-          setLegalName(p.legalName || '');
-          setGstin(p.gstin || '');
-          setStateCode(p.stateCode || '27');
-          setStateName(p.stateName || 'Maharashtra');
-          setPhone(p.phone || '');
-          setEmail(p.email || '');
-          setAddressLine1(p.addressLine1 || '');
-          setAddressLine2(p.addressLine2 || '');
-          setCity(p.city || '');
-          setPincode(p.pincode || '');
-          setBankName(p.bankName || '');
-          setAccountName(p.accountName || '');
-          setAccountNumber(p.accountNumber || '');
-          setIfscCode(p.ifscCode || '');
-          setBranchName(p.branchName || '');
-          setUpiId(p.upiId || '');
-          setLogoUrl(p.logoUrl || '');
-          if (p.defaultTerms) setDefaultTerms(p.defaultTerms);
-        }
-      } catch (err) {
-        console.error('Error fetching profile:', err);
-      } finally {
-        setLoading(false);
+  const loadProfile = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get('/profile');
+      if (res.data.success && res.data.data) {
+        const p = res.data.data;
+        setBusinessName(p.businessName || '');
+        setLegalName(p.legalName || '');
+        setGstin(p.gstin || '');
+        setStateCode(p.stateCode || '27');
+        setStateName(p.stateName || 'Maharashtra');
+        setPhone(p.phone || '');
+        setEmail(p.email || '');
+        setAddressLine1(p.addressLine1 || '');
+        setAddressLine2(p.addressLine2 || '');
+        setCity(p.city || '');
+        setPincode(p.pincode || '');
+        setBankName(p.bankName || '');
+        setAccountName(p.accountName || '');
+        setAccountNumber(p.accountNumber || '');
+        setIfscCode(p.ifscCode || '');
+        setBranchName(p.branchName || '');
+        setUpiId(p.upiId || '');
+        setLogoUrl(p.logoUrl || '');
+        if (p.defaultTerms) setDefaultTerms(p.defaultTerms);
       }
+    } catch (err) {
+      console.error('Error fetching profile:', err);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    fetchProfile();
+  useEffect(() => {
+    loadProfile();
+    setBusinessList(getBusinessProfilesList());
+    setActiveBizId(getActiveBusinessId());
   }, []);
 
   const handleGstinChange = (e) => {
@@ -98,6 +130,20 @@ export default function BusinessProfile() {
       if (foundState) {
         setStateCode(foundState.code);
         setStateName(foundState.name);
+      }
+    }
+  };
+
+  const handleNewGstinChange = (e) => {
+    const val = e.target.value.toUpperCase();
+    setNewGstin(val);
+
+    if (val.length >= 2) {
+      const prefix = val.substring(0, 2);
+      const foundState = INDIAN_GST_STATES.find(s => s.code === prefix);
+      if (foundState) {
+        setNewStateCode(foundState.code);
+        setNewStateName(foundState.name);
       }
     }
   };
@@ -155,6 +201,11 @@ export default function BusinessProfile() {
       const res = await api.put('/profile', payload);
 
       if (res.data.success) {
+        saveBusinessProfileToRegistry({
+          id: activeBizId,
+          ...payload
+        });
+        setBusinessList(getBusinessProfilesList());
         setSuccess('🎉 Business Profile updated successfully!');
       }
     } catch (err) {
@@ -164,288 +215,600 @@ export default function BusinessProfile() {
     }
   };
 
+  const handleCreateNewBusiness = (e) => {
+    e.preventDefault();
+    if (!newBizName.trim()) return;
 
+    const newBiz = saveBusinessProfileToRegistry({
+      businessName: newBizName.trim(),
+      legalName: newLegalName ? newLegalName.trim() : newBizName.trim(),
+      gstin: newGstin ? newGstin.trim().toUpperCase() : '',
+      stateCode: newStateCode,
+      stateName: newStateName,
+      city: newCity.trim(),
+      phone: newPhone.trim(),
+      email: newEmail.trim()
+    });
+
+    setBusinessList(getBusinessProfilesList());
+    setIsAddBizModalOpen(false);
+    setNewBizName('');
+    setNewLegalName('');
+    setNewGstin('');
+    setNewCity('');
+    setNewPhone('');
+    setNewEmail('');
+
+    // Switch to newly created business
+    setActiveBusiness(newBiz.id);
+    setActiveBizId(newBiz.id);
+    window.location.reload();
+  };
+
+  const handleSwitchBiz = (bizId) => {
+    setActiveBusiness(bizId);
+    setActiveBizId(bizId);
+    window.location.reload();
+  };
+
+  const handleDeleteBiz = (bizId, name) => {
+    if (window.confirm(`Are you sure you want to remove business profile "${name}"?`)) {
+      deleteBusinessProfileFromRegistry(bizId);
+      setBusinessList(getBusinessProfilesList());
+      if (activeBizId === bizId) {
+        setActiveBizId('default');
+        window.location.reload();
+      }
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
       <SEO 
-        title="Business Profile & GSTIN Settings - BillVyapar" 
+        title="Business Profile & Companies - BillVyapar" 
         noindex={true} 
       />
       
       {/* Header */}
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-          <Building2 className="w-7 h-7 text-indigo-600" />
-          Business Profile Setup
-        </h1>
-        <p className="text-slate-500 text-sm">
-          Set up your registered trade name, GSTIN, state code, bank details, and invoice terms
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <Building2 className="w-8 h-8 text-indigo-600" />
+            Business Profile &amp; Multi-Company Management
+          </h1>
+          <p className="text-slate-500 text-sm">
+            Manage multiple businesses/GSTINs under one login, bank accounts, and print signatures
+          </p>
+        </div>
+
+        <button
+          onClick={() => setIsAddBizModalOpen(true)}
+          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-colors self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          <span>+ Add New Business</span>
+        </button>
       </div>
 
-      {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {/* Tab Switcher: Profile Editor vs My Companies */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-bold">
+        <button
+          onClick={() => setActiveTab('PROFILE')}
+          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
+            activeTab === 'PROFILE'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <Edit3 className="w-3.5 h-3.5" />
+          <span>Active Profile Settings ({businessName || 'Business'})</span>
+        </button>
 
-      {success && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
+        <button
+          onClick={() => setActiveTab('COMPANIES')}
+          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
+            activeTab === 'COMPANIES'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          <span>My Companies &amp; GSTINs ({businessList.length})</span>
+        </button>
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6 text-xs">
-        
-        {/* Section 1: Business Identity & GSTIN */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Building2 className="w-4 h-4 text-indigo-600" />
-            1. Business Identification & GSTIN
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Trade Business Name *</label>
-              <input
-                type="text"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="e.g. Apex Enterprises"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-                required
-              />
+      {/* Tab 1: Profile Settings Editor */}
+      {activeTab === 'PROFILE' && (
+        <>
+          {error && (
+            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
             </div>
+          )}
 
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Legal Registered Name</label>
-              <input
-                type="text"
-                value={legalName}
-                onChange={(e) => setLegalName(e.target.value)}
-                placeholder="As per GST registration"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
+          {success && (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+              <span>{success}</span>
             </div>
+          )}
 
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">15-Digit GSTIN</label>
-              <input
-                type="text"
-                maxLength={15}
-                value={gstin}
-                onChange={handleGstinChange}
-                placeholder="e.g. 27AAAAA0000A1Z5"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm uppercase font-mono focus:outline-none focus:border-indigo-500"
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            
+            {/* Section 1: Business Identity */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Building2 className="w-4 h-4 text-indigo-600" />
+                Company Identity &amp; GST Information
+              </h3>
 
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">GST State Code & State</label>
-              <select
-                value={stateCode}
-                onChange={(e) => {
-                  const code = e.target.value;
-                  setStateCode(code);
-                  const found = INDIAN_GST_STATES.find(s => s.code === code);
-                  if (found) setStateName(found.name);
-                }}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              >
-                {INDIAN_GST_STATES.map((s) => (
-                  <option key={s.code} value={s.code}>
-                    {s.code} - {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Section 2: Contact & Address */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <MapPin className="w-4 h-4 text-indigo-600" />
-            2. Contact Details & Registered Address
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Mobile Contact Phone</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="10-digit mobile number"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Business Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="contact@mybusiness.com"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-slate-700 font-bold mb-1">Address Line 1</label>
-              <input
-                type="text"
-                value={addressLine1}
-                onChange={(e) => setAddressLine1(e.target.value)}
-                placeholder="Shop / Plot No., Building Name, Street"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">City</label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Mumbai"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Pincode</label>
-              <input
-                type="text"
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-                placeholder="e.g. 400001"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 3: Bank Account for Invoice Footer */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <CreditCard className="w-4 h-4 text-indigo-600" />
-            3. Bank Account Details (Printed on Invoice Footer)
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Bank Name</label>
-              <input
-                type="text"
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
-                placeholder="e.g. HDFC Bank"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Account Number</label>
-              <input
-                type="text"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                placeholder="Account number"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">IFSC Code</label>
-              <input
-                type="text"
-                value={ifscCode}
-                onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
-                placeholder="e.g. HDFC0001234"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm uppercase font-mono focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Branch Name</label>
-              <input
-                type="text"
-                value={branchName}
-                onChange={(e) => setBranchName(e.target.value)}
-                placeholder="e.g. Andheri West"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-slate-700 font-bold mb-1 flex items-center justify-between">
-                <span>UPI VPA / ID (For QR Code)</span>
-                <span className="text-[10px] text-indigo-600 font-bold uppercase">GPay / PhonePe / Paytm</span>
-              </label>
-              <input
-                type="text"
-                value={upiId}
-                onChange={(e) => setUpiId(e.target.value)}
-                placeholder="e.g. 9876543210@paytm or merchant@okicici"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 4: Brand Logo & Terms */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Upload className="w-4 h-4 text-indigo-600" />
-            4. Business Logo & Default Terms
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Upload Brand Logo</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleLogoUpload}
-                className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-              />
-              {logoUrl && (
-                <div className="mt-3 p-2 bg-slate-50 rounded-xl border border-slate-200 inline-block">
-                  <img src={logoUrl} alt="Logo Preview" className="h-12 object-contain" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Trade Business Name *</label>
+                  <input
+                    type="text"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="e.g. Ramesh Supermart"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-indigo-500"
+                    required
+                  />
                 </div>
-              )}
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Legal Registered Name</label>
+                  <input
+                    type="text"
+                    value={legalName}
+                    onChange={(e) => setLegalName(e.target.value)}
+                    placeholder="e.g. Ramesh Trading Private Limited"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">GSTIN (15 Digits)</label>
+                  <input
+                    type="text"
+                    maxLength={15}
+                    value={gstin}
+                    onChange={handleGstinChange}
+                    placeholder="e.g. 27AAAAA0000A1Z5"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono uppercase focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Principal State of Business</label>
+                  <select
+                    value={stateCode}
+                    onChange={(e) => {
+                      setStateCode(e.target.value);
+                      const found = INDIAN_GST_STATES.find(s => s.code === e.target.value);
+                      if (found) setStateName(found.name);
+                    }}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-indigo-500"
+                  >
+                    {INDIAN_GST_STATES.map(s => (
+                      <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-slate-700 font-bold mb-1">Default Terms & Conditions</label>
-              <textarea
-                rows={3}
-                value={defaultTerms}
-                onChange={(e) => setDefaultTerms(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
-              />
+            {/* Section 2: Contact & Address */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                <MapPin className="w-4 h-4 text-indigo-600" />
+                Contact Details &amp; Physical Address
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Mobile Phone</label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="e.g. 9876543210"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Business Email Address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="billing@example.com"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1 text-xs">Address Line 1</label>
+                <input
+                  type="text"
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  placeholder="Shop / Office No, Building Name, Street"
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">City / Town</label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g. Mumbai"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">PIN Code (6 Digits)</label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value)}
+                    placeholder="e.g. 400001"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
             </div>
+
+            {/* Section 3: Bank Account & UPI VPA */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                <CreditCard className="w-4 h-4 text-indigo-600" />
+                Bank Account Details &amp; UPI Payment QR
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Bank Name</label>
+                  <input
+                    type="text"
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                    placeholder="e.g. HDFC Bank"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Account Beneficiary Name</label>
+                  <input
+                    type="text"
+                    value={accountName}
+                    onChange={(e) => setAccountName(e.target.value)}
+                    placeholder="e.g. Ramesh Trading Co"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">Account Number</label>
+                  <input
+                    type="text"
+                    value={accountNumber}
+                    onChange={(e) => setAccountNumber(e.target.value)}
+                    placeholder="e.g. 50200012345678"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1 text-xs">IFSC Code (11 Digits)</label>
+                  <input
+                    type="text"
+                    maxLength={11}
+                    value={ifscCode}
+                    onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
+                    placeholder="e.g. HDFC0001234"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1 text-xs">UPI Virtual Payment Address (VPA) for Auto-QR</label>
+                <input
+                  type="text"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="e.g. yourname@okhdfcbank / 9876543210@paytm"
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">Generating invoices will automatically embed a scan-and-pay UPI QR code linked to this VPA.</p>
+              </div>
+            </div>
+
+            {/* Section 4: Brand Logo & Terms */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                <FileText className="w-4 h-4 text-indigo-600" />
+                Logo &amp; Default Terms
+              </h3>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1 text-xs">Company Logo (For Invoice PDF)</label>
+                <div className="flex items-center gap-4">
+                  {logoUrl ? (
+                    <div className="relative w-20 h-20 rounded-xl border border-slate-200 p-1 bg-slate-50 shrink-0">
+                      <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+                      <button
+                        type="button"
+                        onClick={() => setLogoUrl('')}
+                        className="absolute -top-2 -right-2 p-1 rounded-full bg-red-600 text-white text-[10px]"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer bg-slate-50 text-slate-400 hover:text-indigo-600 transition-colors shrink-0">
+                      <Upload className="w-5 h-5" />
+                      <span className="text-[10px] font-bold mt-1">Upload</span>
+                      <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                    </label>
+                  )}
+                  <p className="text-xs text-slate-500">Upload a PNG or JPG logo (max 2MB). Recommended size: 300x120px.</p>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1 text-xs">Default Terms &amp; Conditions</label>
+                <textarea
+                  rows={3}
+                  value={defaultTerms}
+                  onChange={(e) => setDefaultTerms(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-indigo-500 leading-relaxed resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Submit Actions */}
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
+              </button>
+            </div>
+
+          </form>
+        </>
+      )}
+
+      {/* Tab 2: Multi-Company & GSTINs Master */}
+      {activeTab === 'COMPANIES' && (
+        <div className="space-y-6 animate-fadeIn">
+          <div className="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 text-xs text-indigo-900 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Info className="w-4 h-4 text-indigo-600 shrink-0" />
+              <span>Each business profile operates as an isolated workspace with its own invoices, parties, items, and tax reports.</span>
+            </div>
+            <button
+              onClick={() => setIsAddBizModalOpen(true)}
+              className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shrink-0 hover:bg-indigo-700 transition-colors shadow-xs"
+            >
+              + Add Company
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {businessList.map(biz => {
+              const isCurrent = biz.id === activeBizId;
+              return (
+                <div
+                  key={biz.id}
+                  className={`bg-white rounded-2xl p-5 border transition-all ${
+                    isCurrent 
+                      ? 'border-indigo-600 ring-2 ring-indigo-100 shadow-sm' 
+                      : 'border-slate-200 hover:border-slate-300 shadow-xs'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-slate-900 text-sm truncate block">
+                          {biz.businessName}
+                        </span>
+                        {isCurrent && (
+                          <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-500 font-mono">
+                        {biz.gstin ? `GSTIN: ${biz.gstin}` : 'Unregistered / Retail'}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        State: {biz.stateName || 'Maharashtra'} ({biz.stateCode || '27'}) {biz.city ? `• ${biz.city}` : ''}
+                      </div>
+                    </div>
+
+                    <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold">
+                      <Building2 className="w-5 h-5" />
+                    </div>
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    {isCurrent ? (
+                      <span className="text-emerald-700 font-bold flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" /> Currently Active Workspace
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleSwitchBiz(biz.id)}
+                        className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition-colors flex items-center gap-1"
+                      >
+                        <span>Switch to this Business</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
+                    {!biz.isPrimary && biz.id !== 'default' && (
+                      <button
+                        onClick={() => handleDeleteBiz(biz.id, biz.businessName)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        title="Remove Business Profile"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+      )}
 
-        {/* Submit */}
-        <div className="flex justify-end pt-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            <span>{saving ? 'Saving...' : 'Save Business Profile'}</span>
-          </button>
+      {/* Add New Business Modal */}
+      {isAddBizModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-slate-200 shadow-2xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">Add New Business Profile</h3>
+                  <p className="text-xs text-slate-400">Create another company/GSTIN workspace under your account</p>
+                </div>
+              </div>
+              <button onClick={() => setIsAddBizModalOpen(false)} className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200">
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateNewBusiness} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Trade Business Name *</label>
+                <input
+                  type="text"
+                  value={newBizName}
+                  onChange={(e) => setNewBizName(e.target.value)}
+                  placeholder="e.g. Vyapar Logistics & Trading"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Legal Registered Name</label>
+                <input
+                  type="text"
+                  value={newLegalName}
+                  onChange={(e) => setNewLegalName(e.target.value)}
+                  placeholder="e.g. Vyapar Trading LLP"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">GSTIN (15 Digits)</label>
+                  <input
+                    type="text"
+                    maxLength={15}
+                    value={newGstin}
+                    onChange={handleNewGstinChange}
+                    placeholder="e.g. 24AAAAA0000A1Z5"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">State</label>
+                  <select
+                    value={newStateCode}
+                    onChange={(e) => {
+                      setNewStateCode(e.target.value);
+                      const found = INDIAN_GST_STATES.find(s => s.code === e.target.value);
+                      if (found) setNewStateName(found.name);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none"
+                  >
+                    {INDIAN_GST_STATES.map(s => (
+                      <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">City</label>
+                  <input
+                    type="text"
+                    value={newCity}
+                    onChange={(e) => setNewCity(e.target.value)}
+                    placeholder="e.g. Ahmedabad"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Mobile Phone</label>
+                  <input
+                    type="tel"
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    placeholder="e.g. 9876543210"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="biz@example.com"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAddBizModalOpen(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm"
+                >
+                  Create &amp; Switch Business
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-
-      </form>
+      )}
 
     </div>
   );

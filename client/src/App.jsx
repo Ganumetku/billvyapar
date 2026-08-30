@@ -64,7 +64,31 @@ export default function App() {
                 } 
               />
               <Route 
+                path="/inventory" 
+                element={
+                  <ProtectedRoute>
+                    <Items />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
                 path="/customers" 
+                element={
+                  <ProtectedRoute>
+                    <Customers />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/parties" 
+                element={
+                  <ProtectedRoute>
+                    <Customers />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/clients" 
                 element={
                   <ProtectedRoute>
                     <Customers />

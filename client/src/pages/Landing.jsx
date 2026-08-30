@@ -200,9 +200,9 @@ export default function Landing() {
               <div className="h-12 w-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
                 <Calculator className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">Auto Tax Calculation</h3>
+              <h3 className="text-xl font-bold text-white">6 Document Types &amp; Auto Tax</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Smart place-of-supply logic automatically splits CGST &amp; SGST for local sales, or applies IGST for inter-state billing without errors.
+                Tax Invoices, Bills of Supply, Export Invoices (LUT/IGST), Proforma Invoices, and Credit/Debit Notes with smart CGST/SGST/IGST tax splits.
               </p>
             </article>
 
@@ -210,9 +210,9 @@ export default function Landing() {
               <div className="h-12 w-12 rounded-2xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
                 <Download className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">Instant PDF Downloads</h3>
+              <h3 className="text-xl font-bold text-white">PDF Invoicing &amp; Dynamic UPI QR</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Generate sleek, printable PDF invoices with your custom logo, payment terms, bank details, and scan-to-pay UPI QR codes.
+                Generate clean, printable PDF invoices with your custom logo, payment terms, bank details, and scan-and-pay UPI QR codes for instant settlements.
               </p>
             </article>
 
@@ -220,9 +220,9 @@ export default function Landing() {
               <div className="h-12 w-12 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                 <BarChart3 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">GSTR-1 &amp; GSTR-3B Reports</h3>
+              <h3 className="text-xl font-bold text-white">GSTR-1 JSON Offline Utility Export</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Export comprehensive monthly tax breakdown summaries and CSV reports ready to share with your CA for monthly GST returns.
+                1-click JSON export strictly conforming to the official GST Portal offline schema (B2B Table 4, B2CS Table 7, HSN Table 12, CDNR Table 9B).
               </p>
             </article>
 
@@ -230,9 +230,9 @@ export default function Landing() {
               <div className="h-12 w-12 rounded-2xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
                 <Layers className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">HSN / SAC Code Catalog</h3>
+              <h3 className="text-xl font-bold text-white">NIC E-Way Bill JSON Generator</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Maintain product and service catalogs with standard GST tax rates (0%, 5%, 12%, 18%, 28%) and official HSN/SAC codes.
+                Instant consignment JSON creation matching the official NIC v1.0.0621 schema for 1-click bulk upload at ewaybillgst.gov.in.
               </p>
             </article>
 
@@ -240,19 +240,19 @@ export default function Landing() {
               <div className="h-12 w-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
                 <Building2 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">Customer &amp; Ledger Directory</h3>
+              <h3 className="text-xl font-bold text-white">Multi-Business &amp; Multi-GSTIN</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Track client profiles, state codes, GSTIN numbers, and invoice history in one secure dashboard.
+                Manage multiple companies and GST numbers under a single login with top-nav 1-click switcher and isolated sales ledgers.
               </p>
             </article>
 
             <article className="bg-slate-800/40 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 hover:border-indigo-500/50 transition-colors">
               <div className="h-12 w-12 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
-                <Lock className="w-6 h-6" />
+                <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">Multi-Tenant Cloud Security</h3>
+              <h3 className="text-xl font-bold text-white">Inventory Tracking &amp; WhatsApp Share</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Every business account is isolated with strict cryptographic tenant boundaries and automated cloud data backups.
+                Track stock balances with low stock alerts, purchase entries, live profit margins, and 1-click WhatsApp/Email document sharing.
               </p>
             </article>
 

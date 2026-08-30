@@ -406,12 +406,10 @@ api.interceptors.response.use((response) => {
     } else if (method === 'put' && response.data?.success) {
       const invId = url.split('/').pop();
       const body = JSON.parse(response.config.data || '{}');
-      if (body.status) {
-        const index = localStore.invoices[tenantId].findIndex(i => i.id === invId || i.invoiceNumber === invId);
-        if (index !== -1) {
-          localStore.invoices[tenantId][index].status = body.status;
-          saveLocalStore(localStore);
-        }
+      const index = localStore.invoices[tenantId].findIndex(i => i.id === invId || i.invoiceNumber === invId);
+      if (index !== -1) {
+        localStore.invoices[tenantId][index] = { ...localStore.invoices[tenantId][index], ...body };
+        saveLocalStore(localStore);
       }
     } else if (method === 'delete' && response.data?.success) {
       const idToDelete = url.split('/').pop();
@@ -903,7 +901,7 @@ api.interceptors.response.use((response) => {
         if (method === 'put') {
           const index = userInvoices.findIndex(i => i.id === invId || i.invoiceNumber === invId);
           if (index !== -1) {
-            if (payload.status) userInvoices[index].status = payload.status;
+            userInvoices[index] = { ...userInvoices[index], ...payload };
             localStore.invoices[tenantId] = userInvoices;
             saveLocalStore(localStore);
             return Promise.resolve({ data: { success: true, data: userInvoices[index], message: 'Invoice updated!' } });
@@ -946,6 +944,16 @@ api.interceptors.response.use((response) => {
           localStore.customers[tenantId] = userCustomers;
           saveLocalStore(localStore);
           return Promise.resolve({ data: { success: true, data: newCust, message: 'Customer created successfully!' } });
+        }
+        if (method === 'put') {
+          const index = userCustomers.findIndex(c => c.id === custId);
+          if (index !== -1) {
+            userCustomers[index] = { ...userCustomers[index], ...payload, id: custId };
+            localStore.customers[tenantId] = userCustomers;
+            saveLocalStore(localStore);
+            return Promise.resolve({ data: { success: true, data: userCustomers[index], message: 'Customer updated successfully!' } });
+          }
+          return Promise.resolve({ data: { success: true, data: { id: custId, ...payload } } });
         }
         if (method === 'delete') {
           localStore.customers[tenantId] = userCustomers.filter(c => c.id !== custId);
