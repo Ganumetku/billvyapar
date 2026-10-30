@@ -11,7 +11,11 @@ build/
 # Vercel & Environment files
 .vercel/
 .env
-*.env.local
+.env*
+**/.env
+**/.env*
+!.env.example
+!**/.env.example
 
 # Logs & temp files
 npm-debug.log*

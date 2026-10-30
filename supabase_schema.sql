@@ -1,14 +1,17 @@
--- Supabase Database Schema for BillVyapar GST App
--- Run this in your Supabase SQL Editor to set up all tables & policies!
+-- ==============================================================================
+-- BillVyapar GST Billing - Production PostgreSQL Schema & Row Level Security (RLS)
+-- Run this complete script in your Supabase SQL Editor:
+-- https://app.supabase.com/project/_/sql
+-- ==============================================================================
 
 -- 1. Enable UUID Extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 2. Business Profile Table
-CREATE TABLE IF NOT EXISTS business_profiles (
+-- 2. Business Profile Table (Multi-Tenant, bound to auth.users)
+CREATE TABLE IF NOT EXISTS public.business_profiles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id TEXT NOT NULL UNIQUE,
-    trade_name TEXT NOT NULL,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    trade_name TEXT NOT NULL DEFAULT 'My Business',
     legal_name TEXT,
     gstin TEXT,
     state_code TEXT DEFAULT '27',
@@ -22,17 +25,19 @@ CREATE TABLE IF NOT EXISTS business_profiles (
     account_number TEXT,
     ifsc_code TEXT,
     branch_name TEXT,
+    account_name TEXT,
     upi_id TEXT DEFAULT 'shop@okicici',
     default_terms TEXT,
     logo_url TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT business_profiles_user_id_key UNIQUE (user_id)
 );
 
--- 3. Customers Table
-CREATE TABLE IF NOT EXISTS customers (
+-- 3. Customers / Parties Master Table
+CREATE TABLE IF NOT EXISTS public.customers (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id TEXT NOT NULL,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     gstin TEXT,
     state_code TEXT DEFAULT '27',
@@ -42,32 +47,49 @@ CREATE TABLE IF NOT EXISTS customers (
     address_line1 TEXT,
     city TEXT,
     pincode TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    shipping_address_line1 TEXT,
+    shipping_city TEXT,
+    shipping_state_code TEXT DEFAULT '27',
+    shipping_pincode TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Products / Services Master Table
-CREATE TABLE IF NOT EXISTS items (
+-- 4. Products / Services & Inventory Master Table
+CREATE TABLE IF NOT EXISTS public.items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id TEXT NOT NULL,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     hsn_code TEXT,
     price NUMERIC(12, 2) DEFAULT 0,
+    purchase_price NUMERIC(12, 2) DEFAULT 0,
     gst_rate NUMERIC(5, 2) DEFAULT 18,
     uom TEXT DEFAULT 'Pcs',
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    item_type TEXT DEFAULT 'PRODUCT', -- 'PRODUCT' | 'SERVICE'
+    current_stock NUMERIC(12, 2) DEFAULT 0,
+    opening_stock NUMERIC(12, 2) DEFAULT 0,
+    low_stock_threshold NUMERIC(12, 2) DEFAULT 5,
+    stock_history JSONB DEFAULT '[]'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 5. Invoices Table
-CREATE TABLE IF NOT EXISTS invoices (
+-- 5. Invoices & Notes Table
+CREATE TABLE IF NOT EXISTS public.invoices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id TEXT NOT NULL,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     invoice_number TEXT NOT NULL,
     invoice_date DATE NOT NULL,
     due_date DATE,
+    invoice_type TEXT DEFAULT 'TAX_INVOICE', -- 'TAX_INVOICE' | 'BILL_OF_SUPPLY' | 'EXPORT_INVOICE' | 'PROFORMA_INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE'
+    currency TEXT DEFAULT 'INR',
     customer JSONB NOT NULL,
     business JSONB NOT NULL,
     items JSONB NOT NULL,
     transport JSONB,
+    export_details JSONB,
+    original_invoice_reference JSONB,
+    proforma_details JSONB,
     subtotal NUMERIC(12, 2) DEFAULT 0,
     flat_discount NUMERIC(12, 2) DEFAULT 0,
     total_tax NUMERIC(12, 2) DEFAULT 0,
@@ -76,21 +98,158 @@ CREATE TABLE IF NOT EXISTS invoices (
     total_igst NUMERIC(12, 2) DEFAULT 0,
     round_off NUMERIC(12, 2) DEFAULT 0,
     grand_total NUMERIC(12, 2) DEFAULT 0,
-    status TEXT DEFAULT 'UNPAID',
+    paid_amount NUMERIC(12, 2) DEFAULT 0,
+    balance_due NUMERIC(12, 2) DEFAULT 0,
+    status TEXT DEFAULT 'UNPAID', -- 'UNPAID' | 'PAID' | 'PARTIALLY PAID' | 'OVERDUE'
     is_intra_state BOOLEAN DEFAULT TRUE,
     notes TEXT,
     terms TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Unique constraint: Unique invoice number per tenant/user
+CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_user_number ON public.invoices(user_id, invoice_number);
+
+-- 6. Subscription Status Table
+CREATE TABLE IF NOT EXISTS public.subscriptions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    plan TEXT DEFAULT 'FREE_TRIAL', -- 'FREE_TRIAL' | 'PRO_UNLIMITED'
+    status TEXT DEFAULT 'ACTIVE',
+    is_pro BOOLEAN DEFAULT FALSE,
+    trial_start_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    trial_end_date TIMESTAMP WITH TIME ZONE DEFAULT (NOW() + INTERVAL '15 days'),
+    utr_number TEXT,
+    utr_submitted_at TIMESTAMP WITH TIME ZONE,
+    activated_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT subscriptions_user_id_key UNIQUE (user_id)
+);
+
+-- 7. Support Contact Tickets Table
+CREATE TABLE IF NOT EXISTS public.contact_tickets (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    ticket_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT,
+    category TEXT DEFAULT 'General Support',
+    subject TEXT,
+    message TEXT NOT NULL,
+    status TEXT DEFAULT 'OPEN',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Row Level Security (RLS) Enablement
-ALTER TABLE business_profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE customers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+-- ==============================================================================
+-- ROW LEVEL SECURITY (RLS) POLICIES
+-- Strict Isolation: Users can ONLY read, insert, update, delete THEIR OWN rows.
+-- ==============================================================================
 
--- Allow All Access for Development
-CREATE POLICY "Public full access to business_profiles" ON business_profiles FOR ALL USING (true);
-CREATE POLICY "Public full access to customers" ON customers FOR ALL USING (true);
-CREATE POLICY "Public full access to items" ON items FOR ALL USING (true);
-CREATE POLICY "Public full access to invoices" ON invoices FOR ALL USING (true);
+-- Enable RLS on all tables
+ALTER TABLE public.business_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_tickets ENABLE ROW LEVEL SECURITY;
+
+-- Drop obsolete or permissive policies if they exist
+DROP POLICY IF EXISTS "Public full access to business_profiles" ON public.business_profiles;
+DROP POLICY IF EXISTS "Public full access to customers" ON public.customers;
+DROP POLICY IF EXISTS "Public full access to items" ON public.items;
+DROP POLICY IF EXISTS "Public full access to invoices" ON public.invoices;
+
+-- 1. Business Profiles RLS
+DROP POLICY IF EXISTS "Users can only access their own business profile" ON public.business_profiles;
+CREATE POLICY "Users can only access their own business profile"
+    ON public.business_profiles FOR ALL
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- 2. Customers RLS
+DROP POLICY IF EXISTS "Users can only access their own customers" ON public.customers;
+CREATE POLICY "Users can only access their own customers"
+    ON public.customers FOR ALL
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- 3. Items / Products RLS
+DROP POLICY IF EXISTS "Users can only access their own items" ON public.items;
+CREATE POLICY "Users can only access their own items"
+    ON public.items FOR ALL
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- 4. Invoices RLS
+DROP POLICY IF EXISTS "Users can only access their own invoices" ON public.invoices;
+CREATE POLICY "Users can only access their own invoices"
+    ON public.invoices FOR ALL
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- 5. Subscriptions RLS
+DROP POLICY IF EXISTS "Users can only access their own subscription" ON public.subscriptions;
+CREATE POLICY "Users can only access their own subscription"
+    ON public.subscriptions FOR ALL
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- 6. Contact Tickets RLS
+DROP POLICY IF EXISTS "Anyone can insert support tickets" ON public.contact_tickets;
+CREATE POLICY "Anyone can insert support tickets"
+    ON public.contact_tickets FOR INSERT
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users can view their own support tickets" ON public.contact_tickets;
+CREATE POLICY "Users can view their own support tickets"
+    ON public.contact_tickets FOR SELECT
+    TO authenticated
+    USING (auth.uid() = user_id);
+
+-- ==============================================================================
+-- AUTOMATED USER ONBOARDING TRIGGER
+-- Automatically creates a default business profile and 15-day trial on new signup!
+-- ==============================================================================
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger AS $$
+BEGIN
+    -- Initialize default business profile
+    INSERT INTO public.business_profiles (user_id, trade_name, email, phone, created_at)
+    VALUES (
+        new.id,
+        COALESCE(new.raw_user_meta_data->>'business_name', 'My Business'),
+        new.email,
+        COALESCE(new.raw_user_meta_data->>'phone', ''),
+        NOW()
+    )
+    ON CONFLICT (user_id) DO NOTHING;
+
+    -- Initialize 15-day free trial
+    INSERT INTO public.subscriptions (user_id, plan, status, is_pro, trial_start_date, trial_end_date)
+    VALUES (
+        new.id,
+        'FREE_TRIAL',
+        'ACTIVE',
+        false,
+        NOW(),
+        NOW() + INTERVAL '15 days'
+    )
+    ON CONFLICT (user_id) DO NOTHING;
+
+    RETURN new;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Bind trigger to auth.users
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
