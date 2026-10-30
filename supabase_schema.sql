@@ -7,8 +7,17 @@
 -- 1. Enable UUID Extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 2. Business Profile Table (Multi-Tenant, bound to auth.users)
-CREATE TABLE IF NOT EXISTS public.business_profiles (
+-- 2. Drop existing legacy tables if they have conflicting column types (TEXT vs UUID)
+-- Clean slate to ensure strict UUID references to auth.users(id)
+DROP TABLE IF EXISTS public.contact_tickets CASCADE;
+DROP TABLE IF EXISTS public.invoices CASCADE;
+DROP TABLE IF EXISTS public.items CASCADE;
+DROP TABLE IF EXISTS public.customers CASCADE;
+DROP TABLE IF EXISTS public.subscriptions CASCADE;
+DROP TABLE IF EXISTS public.business_profiles CASCADE;
+
+-- 3. Business Profile Table (Multi-Tenant, bound to auth.users)
+CREATE TABLE public.business_profiles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     trade_name TEXT NOT NULL DEFAULT 'My Business',
@@ -34,8 +43,8 @@ CREATE TABLE IF NOT EXISTS public.business_profiles (
     CONSTRAINT business_profiles_user_id_key UNIQUE (user_id)
 );
 
--- 3. Customers / Parties Master Table
-CREATE TABLE IF NOT EXISTS public.customers (
+-- 4. Customers / Parties Master Table
+CREATE TABLE public.customers (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
@@ -55,8 +64,8 @@ CREATE TABLE IF NOT EXISTS public.customers (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Products / Services & Inventory Master Table
-CREATE TABLE IF NOT EXISTS public.items (
+-- 5. Products / Services & Inventory Master Table
+CREATE TABLE public.items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
@@ -74,8 +83,8 @@ CREATE TABLE IF NOT EXISTS public.items (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 5. Invoices & Notes Table
-CREATE TABLE IF NOT EXISTS public.invoices (
+-- 6. Invoices & Notes Table
+CREATE TABLE public.invoices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     invoice_number TEXT NOT NULL,
@@ -83,10 +92,10 @@ CREATE TABLE IF NOT EXISTS public.invoices (
     due_date DATE,
     invoice_type TEXT DEFAULT 'TAX_INVOICE', -- 'TAX_INVOICE' | 'BILL_OF_SUPPLY' | 'EXPORT_INVOICE' | 'PROFORMA_INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE'
     currency TEXT DEFAULT 'INR',
-    customer JSONB NOT NULL,
-    business JSONB NOT NULL,
-    items JSONB NOT NULL,
-    transport JSONB,
+    customer JSONB NOT NULL DEFAULT '{}'::jsonb,
+    business JSONB NOT NULL DEFAULT '{}'::jsonb,
+    items JSONB NOT NULL DEFAULT '[]'::jsonb,
+    transport JSONB DEFAULT '{}'::jsonb,
     export_details JSONB,
     original_invoice_reference JSONB,
     proforma_details JSONB,
@@ -96,40 +105,40 @@ CREATE TABLE IF NOT EXISTS public.invoices (
     total_cgst NUMERIC(12, 2) DEFAULT 0,
     total_sgst NUMERIC(12, 2) DEFAULT 0,
     total_igst NUMERIC(12, 2) DEFAULT 0,
-    round_off NUMERIC(12, 2) DEFAULT 0,
+    round_off NUMERIC(6, 2) DEFAULT 0,
     grand_total NUMERIC(12, 2) DEFAULT 0,
     paid_amount NUMERIC(12, 2) DEFAULT 0,
     balance_due NUMERIC(12, 2) DEFAULT 0,
     status TEXT DEFAULT 'UNPAID', -- 'UNPAID' | 'PAID' | 'PARTIALLY PAID' | 'OVERDUE'
-    is_intra_state BOOLEAN DEFAULT TRUE,
+    is_intra_state BOOLEAN DEFAULT true,
     notes TEXT,
     terms TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Unique constraint: Unique invoice number per tenant/user
-CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_user_number ON public.invoices(user_id, invoice_number);
+-- Compound Index for fast user invoice queries & invoice number uniqueness per user
+CREATE UNIQUE INDEX idx_invoices_user_number ON public.invoices(user_id, invoice_number);
 
--- 6. Subscription Status Table
-CREATE TABLE IF NOT EXISTS public.subscriptions (
+-- 7. Subscriptions Master Table
+CREATE TABLE public.subscriptions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     plan TEXT DEFAULT 'FREE_TRIAL', -- 'FREE_TRIAL' | 'PRO_UNLIMITED'
     status TEXT DEFAULT 'ACTIVE',
-    is_pro BOOLEAN DEFAULT FALSE,
+    is_pro BOOLEAN DEFAULT false,
     trial_start_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    trial_end_date TIMESTAMP WITH TIME ZONE DEFAULT (NOW() + INTERVAL '15 days'),
+    trial_end_date TIMESTAMP WITH TIME ZONE DEFAULT NOW() + INTERVAL '15 days',
+    current_period_start TIMESTAMP WITH TIME ZONE,
+    current_period_end TIMESTAMP WITH TIME ZONE,
     utr_number TEXT,
-    utr_submitted_at TIMESTAMP WITH TIME ZONE,
-    activated_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     CONSTRAINT subscriptions_user_id_key UNIQUE (user_id)
 );
 
--- 7. Support Contact Tickets Table
-CREATE TABLE IF NOT EXISTS public.contact_tickets (
+-- 8. Contact & Support Tickets Table
+CREATE TABLE public.contact_tickets (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     ticket_id TEXT NOT NULL,
@@ -145,10 +154,9 @@ CREATE TABLE IF NOT EXISTS public.contact_tickets (
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
--- Strict Isolation: Users can ONLY read, insert, update, delete THEIR OWN rows.
+-- Strict Isolation: Explicit cast (auth.uid()::uuid = user_id) protects against type mismatches
 -- ==============================================================================
 
--- Enable RLS on all tables
 ALTER TABLE public.business_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
@@ -156,51 +164,45 @@ ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_tickets ENABLE ROW LEVEL SECURITY;
 
--- Drop obsolete or permissive policies if they exist
-DROP POLICY IF EXISTS "Public full access to business_profiles" ON public.business_profiles;
-DROP POLICY IF EXISTS "Public full access to customers" ON public.customers;
-DROP POLICY IF EXISTS "Public full access to items" ON public.items;
-DROP POLICY IF EXISTS "Public full access to invoices" ON public.invoices;
-
 -- 1. Business Profiles RLS
 DROP POLICY IF EXISTS "Users can only access their own business profile" ON public.business_profiles;
 CREATE POLICY "Users can only access their own business profile"
     ON public.business_profiles FOR ALL
     TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id)
+    WITH CHECK (auth.uid()::uuid = user_id);
 
 -- 2. Customers RLS
 DROP POLICY IF EXISTS "Users can only access their own customers" ON public.customers;
 CREATE POLICY "Users can only access their own customers"
     ON public.customers FOR ALL
     TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id)
+    WITH CHECK (auth.uid()::uuid = user_id);
 
 -- 3. Items / Products RLS
 DROP POLICY IF EXISTS "Users can only access their own items" ON public.items;
 CREATE POLICY "Users can only access their own items"
     ON public.items FOR ALL
     TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id)
+    WITH CHECK (auth.uid()::uuid = user_id);
 
 -- 4. Invoices RLS
 DROP POLICY IF EXISTS "Users can only access their own invoices" ON public.invoices;
 CREATE POLICY "Users can only access their own invoices"
     ON public.invoices FOR ALL
     TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id)
+    WITH CHECK (auth.uid()::uuid = user_id);
 
 -- 5. Subscriptions RLS
 DROP POLICY IF EXISTS "Users can only access their own subscription" ON public.subscriptions;
 CREATE POLICY "Users can only access their own subscription"
     ON public.subscriptions FOR ALL
     TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id)
+    WITH CHECK (auth.uid()::uuid = user_id);
 
 -- 6. Contact Tickets RLS
 DROP POLICY IF EXISTS "Anyone can insert support tickets" ON public.contact_tickets;
@@ -212,7 +214,7 @@ DROP POLICY IF EXISTS "Users can view their own support tickets" ON public.conta
 CREATE POLICY "Users can view their own support tickets"
     ON public.contact_tickets FOR SELECT
     TO authenticated
-    USING (auth.uid() = user_id);
+    USING (auth.uid()::uuid = user_id);
 
 -- ==============================================================================
 -- AUTOMATED USER ONBOARDING TRIGGER
@@ -255,7 +257,7 @@ CREATE TRIGGER on_auth_user_created
     FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
 
 -- ==============================================================================
--- 8. Admin Role Enforcement & Helper Function (Point 1)
+-- 7. Admin Role Enforcement & Helper Function
 -- ==============================================================================
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN AS $$
@@ -271,4 +273,4 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 DROP POLICY IF EXISTS "Admins can view all subscriptions" ON public.subscriptions;
 CREATE POLICY "Admins can view all subscriptions"
     ON public.subscriptions FOR SELECT
-    USING (auth.uid() = user_id OR public.is_admin());
+    USING ((auth.uid()::uuid = user_id) OR public.is_admin());
