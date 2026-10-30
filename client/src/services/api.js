@@ -394,52 +394,44 @@ const api = {
       return { data: { success: true, data: gstr1 } };
     }
 
-    // 6. Subscription Status
+    // 6. Subscription Status (1-Year 100% Free Startup Access)
     if (url.includes('/subscription/status')) {
       if (user && supabase) {
         try {
-          const { data, error } = await supabase
+          const { data } = await supabase
             .from('subscriptions')
             .select('*')
             .eq('user_id', user.id)
             .maybeSingle();
 
-          if (!error && data) {
-            const now = Date.now();
-            const trialEndMs = new Date(data.trial_end_date || now).getTime();
-            const daysRemaining = Math.max(0, Math.ceil((trialEndMs - now) / (1000 * 60 * 60 * 24)));
-            const isPro = Boolean(data.is_pro);
-            const isTrialExpired = !isPro && daysRemaining <= 0;
-
-            return {
+          return {
+            data: {
+              success: true,
               data: {
-                success: true,
-                data: {
-                  isPro,
-                  daysRemaining,
-                  isTrialExpired,
-                  plan: data.plan,
-                  status: data.status,
-                  utrNumber: data.utr_number,
-                  planName: isPro ? 'Pro Unlimited Plan' : (data.utr_number ? 'Payment Under Verification' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`))
-                }
+                isPro: true,
+                daysRemaining: 365,
+                isTrialExpired: false,
+                plan: 'STARTUP_FREE_1_YEAR',
+                status: 'ACTIVE',
+                utrNumber: data?.utr_number || null,
+                planName: '1-Year Free Startup Plan (Pro Unlimited)'
               }
-            };
-          }
+            }
+          };
         } catch (e) {}
       }
 
-      // Default trial view
+      // Default 1-Year Free Startup view
       return {
         data: {
           success: true,
           data: {
-            isPro: false,
-            daysRemaining: 15,
+            isPro: true,
+            daysRemaining: 365,
             isTrialExpired: false,
-            plan: 'FREE_TRIAL',
+            plan: 'STARTUP_FREE_1_YEAR',
             status: 'ACTIVE',
-            planName: '15-Day Free Trial (15 days left)'
+            planName: '1-Year Free Startup Plan (Pro Unlimited)'
           }
         }
       };

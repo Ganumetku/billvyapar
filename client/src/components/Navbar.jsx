@@ -293,6 +293,8 @@ export default function Navbar() {
                   <span>Create Invoice</span>
                 </Link>
 
+                {/* Subscription Model / Upgrade Pro button hidden for 1-Year Free Startup Offer */}
+                {/*
                 <Link
                   to="/subscription"
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold border border-amber-200/80 transition-colors whitespace-nowrap shrink-0"
@@ -300,6 +302,7 @@ export default function Navbar() {
                   <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" />
                   <span>Upgrade Pro</span>
                 </Link>
+                */}
 
                 {isAuthorizedOwner && (
                   <Link

@@ -201,11 +201,15 @@ export default function Subscription() {
       
       {/* Header */}
       <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600" />
+          <span>Startup Launch Initiative • 1-Year Free Access</span>
+        </div>
         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Upgrade Your <span className="text-indigo-600">BillVyapar Plan</span>
+          BillVyapar is <span className="text-emerald-600">100% Free For 1 Year</span>
         </h1>
-        <p className="text-slate-500 text-sm">
-          Enjoy unlimited GST invoice generation, instant PDF downloads, WhatsApp sharing, and GSTR-1 reports.
+        <p className="text-slate-600 text-sm max-w-lg mx-auto">
+          To empower new Indian startups, SMEs, and entrepreneurs, we are offering full Pro Unlimited access completely free for 1 year. No subscription fees, no credit card required.
         </p>
       </div>
 
@@ -216,156 +220,93 @@ export default function Subscription() {
         </div>
       )}
 
-      {/* Trial / Pending Status Banner */}
-      <div className={`p-6 rounded-2xl border ${
-        subStatus?.isPro 
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-900' 
-          : subStatus?.pendingClaim
-          ? 'bg-amber-50 border-2 border-amber-300 text-amber-950'
-          : 'bg-amber-50 border-amber-200 text-amber-900'
-      } flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+      {/* 1-Year Free Status Banner */}
+      <div className="p-6 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          {subStatus?.isPro ? (
-            <ShieldCheck className="w-8 h-8 text-emerald-600 shrink-0" />
-          ) : (
-            <Clock className="w-8 h-8 text-amber-600 shrink-0" />
-          )}
+          <ShieldCheck className="w-9 h-9 text-emerald-600 shrink-0" />
           <div>
             <h2 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <span>Current Plan: {subStatus?.planName}</span>
-              {subStatus?.pendingClaim && (
-                <span className="font-mono text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded border border-amber-300">
-                  UTR: {subStatus.pendingClaim.utrNumber}
-                </span>
-              )}
+              <span>Current Plan: 1-Year Free Startup Access (Pro Unlimited)</span>
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              {subStatus?.isPro 
-                ? 'Your Pro Plan is active. Unlimited invoices & exports enabled.' 
-                : subStatus?.pendingClaim
-                ? `⏳ Your ₹49 UPI payment UTR is under verification by Owner (usually approved within 1 hour). All your features & data remain active.`
-                : `Your 15-day trial has ${subStatus?.daysRemaining} days remaining.`}
+              Your account has full unlimited access to all features for 365 days. Enjoy unlimited invoice generation, GSTR-1 reports, WhatsApp sharing, and inventory management.
             </p>
           </div>
         </div>
 
-        {subStatus?.isPro ? (
-          <span className="text-xs px-3.5 py-1 rounded-full bg-emerald-600 text-white font-bold">
-            PRO ACTIVE
-          </span>
-        ) : subStatus?.pendingClaim ? (
-          <span className="text-xs px-3.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold border border-amber-300">
-            APPROVAL PENDING (within 1 hr)
-          </span>
-        ) : null}
+        <span className="text-xs px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-bold tracking-wide shrink-0">
+          ✓ PRO UNLIMITED ACTIVE
+        </span>
       </div>
 
-      {/* Subscription Pricing Cards */}
+      {/* Free 1-Year Pro Features Overview Card */}
+      <div className="max-w-2xl mx-auto w-full bg-white rounded-3xl p-8 border-2 border-emerald-500 shadow-lg space-y-6 text-slate-900 relative overflow-hidden">
+        <div className="absolute top-0 right-0 px-4 py-1.5 bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider rounded-bl-2xl">
+          1-Year Free Startup Gift
+        </div>
+
+        <div className="space-y-3">
+          <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1.5">
+            <Crown className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span>Full Pro Tier Features Unlocked</span>
+          </div>
+          <h3 className="text-2xl font-extrabold text-slate-900">
+            ₹0 <span className="text-sm text-slate-500 font-normal">/ Full Year Free Access</span>
+          </h3>
+          <p className="text-xs text-slate-500">
+            Everything you need to run your business billing compliant with GST 2.0 regulations.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 font-semibold border-t border-slate-100 pt-4">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Unlimited GST Invoices &amp; Customers</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Multi-Page PDF Invoicing &amp; Dynamic UPI QR</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Purchase Bills &amp; Stock Auto-Sync</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>GSTR-1 JSON &amp; Excel Reports for GST Portal</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Multi-Company / Multi-GSTIN Management</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>DPDP Act 2023 Enterprise Data Protection</span>
+          </div>
+        </div>
+
+        <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
+          <button
+            onClick={() => navigate('/invoices/new')}
+            className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+          >
+            <span>+ Create New Tax Invoice</span>
+          </button>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full sm:w-auto py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+          >
+            <span>Go to Dashboard</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Subscription Pricing Cards (Hidden / Commented out for 1-Year Free Startup Launch) */}
+      {/* 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        
-        {/* Free Trial Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between text-slate-900">
-          <div className="space-y-4">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Basic Trial</span>
-            <h3 className="text-2xl font-bold text-slate-900">15-Day Free Trial</h3>
-            <div className="text-3xl font-extrabold text-slate-900">
-              ₹0 <span className="text-xs text-slate-500 font-normal">/ 15 days</span>
-            </div>
-
-            <ul className="space-y-3 text-xs text-slate-600">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Full access to Invoice Creation</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Product &amp; Customer Masters</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>PDF Download &amp; WhatsApp Share</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="pt-4">
-            <button
-              disabled
-              className="w-full py-3 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed"
-            >
-              Default Plan Included
-            </button>
-          </div>
-        </div>
-
-        {/* Pro Plan Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-600 shadow-md space-y-6 flex flex-col justify-between relative overflow-hidden text-slate-900">
-          <div className="absolute top-0 right-0 px-4 py-1 bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider rounded-bl-xl">
-            MOST POPULAR
-          </div>
-
-          <div className="space-y-4">
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Unlimited Pro</span>
-            <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              Pro Monthly <Crown className="w-5 h-5 text-amber-500 fill-amber-500" />
-            </h3>
-            <div className="text-4xl font-extrabold text-slate-900">
-              ₹49 <span className="text-xs text-slate-500 font-normal">/ month</span>
-            </div>
-
-            <ul className="space-y-3 text-xs text-slate-700 font-medium">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>Unlimited GST Invoices &amp; Customers</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>PDF Downloads &amp; Direct WhatsApp Share</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>GSTR-1 Monthly Reports &amp; CSV Export</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                <span>Priority Indian Business Support</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="pt-4 space-y-2.5">
-            {subStatus?.isPro ? (
-              <button
-                disabled
-                className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-not-allowed"
-              >
-                <ShieldCheck className="w-5 h-5" />
-                <span>You Are On Pro Plan</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={handleOpenPaymentModal}
-                  className="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all"
-                >
-                  <QrCode className="w-5 h-5 text-amber-300" />
-                  <span>Pay ₹49 via UPI QR Code / GPay</span>
-                </button>
-
-                <button
-                  onClick={handleRazorpayPayment}
-                  disabled={processing}
-                  className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-all flex items-center justify-center gap-2"
-                >
-                  <CreditCard className="w-4 h-4 text-slate-500" />
-                  <span>{processing ? 'Processing...' : 'Pay via Cards / Razorpay'}</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
+        ...
       </div>
+      */}
 
       {/* Instant UPI Payment Modal */}
       {isUpiModalOpen && createPortal(

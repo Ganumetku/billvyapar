@@ -30,9 +30,12 @@ export default function Footer() {
             <Link to="/reports" className="hover:text-indigo-600 transition-colors">
               GST Reports
             </Link>
+            {/* Pro Subscription hidden for 1-Year Free Startup Offer */}
+            {/* 
             <Link to="/subscription" className="hover:text-amber-600 transition-colors">
               Pro Subscription
             </Link>
+            */}
             <Link to="/contact" className="hover:text-indigo-600 transition-colors">
               Contact Support
             </Link>

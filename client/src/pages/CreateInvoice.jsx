@@ -555,6 +555,7 @@ export default function CreateInvoice() {
     );
   }
 
+  /* Subscription Lock disabled: 1-Year Free Startup Offer active
   if (subStatus && subStatus.isTrialExpired && !subStatus.isPro) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6 text-slate-900">
@@ -587,6 +588,7 @@ export default function CreateInvoice() {
       </div>
     );
   }
+  */
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
