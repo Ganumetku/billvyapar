@@ -26,7 +26,8 @@ import {
   FileText
 } from 'lucide-react';
 
-const GST_RATES = [0, 5, 12, 18, 28];
+import { GST_RATES } from '../utils/gstCalculator';
+
 const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.Ft', 'Pack'];
 
 function getCachedItems() {

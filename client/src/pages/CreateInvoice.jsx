@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
+import { calculateInvoiceTotals, GST_RATES } from '../utils/gstCalculator';
 import { 
   FilePlus, 
   User, 
@@ -33,8 +34,6 @@ import {
   RotateCcw,
   Tag
 } from 'lucide-react';
-
-const GST_RATES = [0, 5, 12, 18, 28];
 const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.Ft', 'Pack'];
 const CURRENCIES = [
   { code: 'INR', symbol: '₹', label: 'INR (Indian Rupee)' },
@@ -348,66 +347,35 @@ export default function CreateInvoice() {
     });
   };
 
-  // Real-Time Tax Split & Calculation based on Invoice Type
+  // Real-Time Tax Split & Calculation based on Invoice Type using Centralized Engine
   const businessStateCode = businessProfile?.stateCode || '27';
-  const isIntraState = String(businessStateCode) === String(customerStateCode);
-  const isBillOfSupply = invoiceType === 'BILL_OF_SUPPLY';
-  const isExport = invoiceType === 'EXPORT_INVOICE';
-  const isExportWithLUT = isExport && exportType === 'LUT';
-
-  let rawSubtotal = 0;
-  let totalCgst = 0;
-  let totalSgst = 0;
-  let totalIgst = 0;
-
-  const calculatedItems = items.map(item => {
-    const qty = parseFloat(item.quantity) || 0;
-    const rate = parseFloat(item.rate) || 0;
-    const discPct = parseFloat(item.discountPercent) || 0;
-    const gstRate = (isBillOfSupply || isExportWithLUT) ? 0 : (parseFloat(item.gstRate) || 0);
-
-    const baseGross = qty * rate;
-    const discAmount = Math.round((baseGross * (discPct / 100)) * 100) / 100;
-    const taxableValue = Math.max(0, Math.round((baseGross - discAmount) * 100) / 100);
-    rawSubtotal += taxableValue;
-
-    const totalTaxForLine = Math.round(taxableValue * (gstRate / 100) * 100) / 100;
-    let cgst = 0;
-    let sgst = 0;
-    let igst = 0;
-
-    if (!isBillOfSupply && !isExportWithLUT) {
-      if (isIntraState && !isExport) {
-        cgst = Math.round((totalTaxForLine / 2) * 100) / 100;
-        sgst = Math.round((totalTaxForLine / 2) * 100) / 100;
-        totalCgst += cgst;
-        totalSgst += sgst;
-      } else {
-        igst = totalTaxForLine;
-        totalIgst += igst;
-      }
-    }
-
-    const itemTotal = taxableValue + totalTaxForLine;
-
-    return {
-      ...item,
-      discountPercent: discPct,
-      discountAmount: discAmount,
-      taxableValue,
-      cgst,
-      sgst,
-      igst,
-      itemTotal
-    };
+  const calculationResult = calculateInvoiceTotals({
+    items,
+    businessStateCode,
+    customerStateCode,
+    invoiceType,
+    exportType,
+    flatDiscount,
+    flatDiscountType: 'flat',
+    taxInclusive: false
   });
 
-  const flatDiscVal = parseFloat(flatDiscount) || 0;
-  const subtotal = Math.max(0, rawSubtotal - flatDiscVal);
-  const totalTax = (isBillOfSupply || isExportWithLUT) ? 0 : (isIntraState && !isExport ? (totalCgst + totalSgst) : totalIgst);
-  const unroundedGrandTotal = subtotal + totalTax;
-  const grandTotal = Math.round(unroundedGrandTotal);
-  const roundOff = Math.round((grandTotal - unroundedGrandTotal) * 100) / 100;
+  const {
+    calculatedItems,
+    rawSubtotal,
+    flatDiscVal,
+    netTaxableSubtotal: subtotal,
+    totalCgst,
+    totalSgst,
+    totalIgst,
+    totalTax,
+    roundOff,
+    grandTotal,
+    isIntraState,
+    isBillOfSupply,
+    isExport,
+    isExportWithLUT
+  } = calculationResult;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -576,7 +544,7 @@ export default function CreateInvoice() {
             <span>{subStatus.pendingClaim ? 'Check Approval Status' : 'Upgrade to Pro (₹49/Mo)'}</span>
           </Link>
           <a
-            href="https://wa.me/918433877355?text=Hello%20Ganesh!%20Please%20approve%20my%20BillVyapar%20Pro%20Subscription."
+            href={`https://wa.me/${import.meta.env.VITE_OWNER_WHATSAPP || '919876543210'}?text=${encodeURIComponent('Hello! Please approve my BillVyapar Pro Subscription.')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-2"
@@ -1182,7 +1150,8 @@ export default function CreateInvoice() {
                         <div className="flex items-center gap-1">
                           <input
                             type="number"
-                            min="1"
+                            min="0.001"
+                            step="any"
                             value={item.quantity}
                             onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
                             className="w-14 px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-bold text-center focus:outline-none"
@@ -1324,7 +1293,8 @@ export default function CreateInvoice() {
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">Quantity</label>
                       <input
                         type="number"
-                        min="1"
+                        min="0.001"
+                        step="any"
                         value={item.quantity}
                         onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-bold text-center focus:outline-none focus:border-indigo-500"

@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
+    "puppeteer-core": "^25.16.0",
     "vercel": "^58.4.0"
   }
 }

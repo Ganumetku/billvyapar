@@ -1,8 +1,34 @@
+/**
+ * Convert a numeric INR amount to words (Indian numbering system).
+ *
+ * Examples:
+ *   numberToWordsINR(1234.50)   → "Rupees One Thousand Two Hundred and Thirty Four and Fifty Paise Only"
+ *   numberToWordsINR(-500)      → "Minus Rupees Five Hundred Only"
+ *   numberToWordsINR(100.999)   → "Rupees One Hundred and One Only"  (paise rounds to 100, carry over)
+ *   numberToWordsINR(0)         → "Rupees Zero Only"
+ *
+ * @param {number} amount
+ * @returns {string}
+ */
 export function numberToWordsINR(amount) {
   if (isNaN(amount) || amount === null || amount === undefined) return '';
 
-  const num = Math.floor(Math.abs(amount));
-  const decimal = Math.round((Math.abs(amount) - num) * 100);
+  // Handle negative amounts
+  if (amount < 0) {
+    return 'Minus ' + numberToWordsINR(Math.abs(amount));
+  }
+
+  // Fix paise=100 bug: round the total to 2 decimal places first,
+  // then split into rupees and paise safely
+  const rounded = Math.round(amount * 100) / 100;
+  let num = Math.floor(rounded);
+  let decimal = Math.round((rounded - num) * 100);
+
+  // Edge case: floating-point imprecision could make decimal = 100
+  if (decimal >= 100) {
+    num += 1;
+    decimal = 0;
+  }
 
   if (num === 0 && decimal === 0) return 'Rupees Zero Only';
 
