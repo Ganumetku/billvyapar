@@ -21,6 +21,11 @@ import {
   Briefcase
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { 
+  hasLegacyLocalData, 
+  getLegacyLocalStats, 
+  migrateLegacyDataToSupabase 
+} from '../utils/dataMigration';
 
 export default function Dashboard() {
   const { currentUser } = useAuth();
@@ -30,6 +35,27 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [checklistDismissed, setChecklistDismissed] = useState(false);
+
+  // Local-to-Cloud Migration State
+  const [legacyStats, setLegacyStats] = useState(getLegacyLocalStats());
+  const [migrating, setMigrating] = useState(false);
+  const [migrationMessage, setMigrationMessage] = useState('');
+  const [migrationDismissed, setMigrationDismissed] = useState(false);
+
+  const handleRunMigration = async () => {
+    try {
+      setMigrating(true);
+      setMigrationMessage('');
+      const res = await migrateLegacyDataToSupabase(currentUser);
+      setMigrationMessage(`🎉 Successfully migrated ${res.migratedInvoices} invoices, ${res.migratedCustomers} parties, and ${res.migratedItems} items to your Supabase Cloud Database!`);
+      setLegacyStats({ invoices: 0, customers: 0, items: 0 });
+      loadDashboardData();
+    } catch (err) {
+      setMigrationMessage(err.message || 'Migration encountered an error.');
+    } finally {
+      setMigrating(false);
+    }
+  };
 
   const loadDashboardData = async () => {
     try {
@@ -124,6 +150,47 @@ export default function Dashboard() {
           </>
         )}
       </div>
+
+      {/* Local-to-Cloud Migration Card (DAT-01 Data Preservation) */}
+      {currentUser && !migrationDismissed && legacyStats && (legacyStats.invoices > 0 || legacyStats.customers > 0 || legacyStats.items > 0) && (
+        <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-900 text-white rounded-2xl p-6 shadow-xl border border-indigo-700/50 flex flex-col sm:flex-row items-center justify-between gap-5 animate-fadeIn">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-white/10 rounded-2xl text-amber-300 shrink-0">
+              <Sparkles className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-extrabold text-sm sm:text-base text-white">
+                Offline Invoices Detected ({legacyStats.invoices} Invoices, {legacyStats.customers} Parties, {legacyStats.items} Items)
+              </h3>
+              <p className="text-indigo-200 text-xs leading-relaxed">
+                You have offline data saved in this browser. Click below to securely migrate all records to your PostgreSQL cloud database so they are never lost.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+            <button
+              onClick={handleRunMigration}
+              disabled={migrating}
+              className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
+            >
+              {migrating ? 'Syncing to Cloud...' : '🚀 Migrate to Cloud DB'}
+            </button>
+            <button
+              onClick={() => setMigrationDismissed(true)}
+              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {migrationMessage && (
+        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center justify-between gap-3 animate-fadeIn">
+          <span>{migrationMessage}</span>
+          <button onClick={() => setMigrationMessage('')} className="text-indigo-600 hover:text-indigo-800">✕</button>
+        </div>
+      )}
 
       {/* Loading Skeleton */}
       {loading && (

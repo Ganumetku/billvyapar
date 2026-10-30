@@ -33,8 +33,8 @@ import {
 } from 'lucide-react';
 
 const ALLOWED_ADMIN_EMAILS = [
-  'ganeshmetku7832@gmail.com'
-];
+  import.meta.env.VITE_ADMIN_EMAIL || ''
+].filter(Boolean);
 
 export default function Admin() {
   const { currentUser } = useAuth();
@@ -51,7 +51,8 @@ export default function Admin() {
   const [activePreset, setActivePreset] = useState('all');
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
-  const isAuthorizedOwner = userEmail === 'ganeshmetku7832@gmail.com';
+  const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').toLowerCase().trim();
+  const isAuthorizedOwner = Boolean(adminEmail && userEmail === adminEmail);
 
   const loadAdminData = async () => {
     try {

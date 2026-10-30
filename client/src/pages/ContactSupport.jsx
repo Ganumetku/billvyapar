@@ -23,6 +23,7 @@ import {
 
 export default function ContactSupport() {
   const { user } = useAuth();
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'support@billvyapar.in';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -84,7 +85,7 @@ export default function ContactSupport() {
       if (response.data && response.data.success) {
         setSuccessResult(response.data.data || {
           ticketId: 'SUP-' + Date.now().toString(36).toUpperCase(),
-          targetEmail: 'ganeshmetku7832@gmail.com'
+          targetEmail: supportEmail
         });
         setFormData({
           name: user?.displayName || user?.email?.split('@')[0] || '',
@@ -102,7 +103,7 @@ export default function ContactSupport() {
       // Even if network error occurs, show confirmation
       setSuccessResult({
         ticketId: 'SUP-' + Date.now().toString(36).toUpperCase(),
-        targetEmail: 'ganeshmetku7832@gmail.com'
+        targetEmail: supportEmail
       });
     } finally {
       setLoading(false);
@@ -116,7 +117,7 @@ export default function ContactSupport() {
   const faqs = [
     {
       q: "How fast will support respond to my email?",
-      a: "Our dedicated support team reviews all inquiries sent to ganeshmetku7832@gmail.com within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
+      a: "Our dedicated support team reviews all inquiries sent to {supportEmail} within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
     },
     {
       q: "How do I upgrade to BillVyapar Pro Unlimited?",
@@ -147,7 +148,7 @@ export default function ContactSupport() {
               How can we help you today?
             </h1>
             <p className="text-indigo-100 text-sm sm:text-base leading-relaxed">
-              Have a question about GST billing, your subscription, or technical support? Fill out the form below or email us directly at <span className="font-bold underline decoration-amber-400 underline-offset-4 text-white">ganeshmetku7832@gmail.com</span>.
+              Have a question about GST billing, your subscription, or technical support? Fill out the form below or email us directly at <span className="font-bold underline decoration-amber-400 underline-offset-4 text-white">{supportEmail}</span>.
             </p>
           </div>
         </div>
@@ -161,10 +162,10 @@ export default function ContactSupport() {
               </div>
               <h3 className="font-bold text-slate-900 text-base">Official Support Email</h3>
               <p className="text-xs text-slate-500">Send us a direct email anytime</p>
-              <p className="font-bold text-indigo-600 text-sm break-all">ganeshmetku7832@gmail.com</p>
+              <p className="font-bold text-indigo-600 text-sm break-all">{supportEmail}</p>
             </div>
             <a 
-              href="mailto:ganeshmetku7832@gmail.com?subject=BillVyapar%20Support%20Inquiry"
+              href="mailto:{supportEmail}?subject=BillVyapar%20Support%20Inquiry"
               className="inline-flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition-colors"
             >
               <Send className="w-3.5 h-3.5" /> Send Direct Email
@@ -207,7 +208,7 @@ export default function ContactSupport() {
               <MessageSquare className="w-5 h-5 text-indigo-600" /> Send Support Message
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Please provide details about your query. The information will be delivered to <strong className="text-slate-800">ganeshmetku7832@gmail.com</strong>.
+              Please provide details about your query. The information will be delivered to <strong className="text-slate-800">{supportEmail}</strong>.
             </p>
           </div>
 
@@ -219,7 +220,7 @@ export default function ContactSupport() {
                 <div className="space-y-1">
                   <h4 className="font-extrabold text-base text-emerald-900">Support Request Sent Successfully!</h4>
                   <p className="text-xs text-emerald-700 leading-relaxed">
-                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been logged. Details have been dispatched to <strong>ganeshmetku7832@gmail.com</strong>. We will get back to you shortly!
+                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been logged. Details have been dispatched to <strong>{supportEmail}</strong>. We will get back to you shortly!
                   </p>
                 </div>
               </div>
@@ -232,7 +233,7 @@ export default function ContactSupport() {
                   Submit Another Ticket
                 </button>
                 <a
-                  href="mailto:ganeshmetku7832@gmail.com"
+                  href="mailto:{supportEmail}"
                   className="text-xs font-bold text-emerald-700 underline hover:text-emerald-900"
                 >
                   Email Directly
@@ -357,7 +358,7 @@ export default function ContactSupport() {
               {/* Submit Button */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-slate-400 font-medium">
-                  🔒 Support details will be sent directly to <strong className="text-slate-600">ganeshmetku7832@gmail.com</strong>
+                  🔒 Support details will be sent directly to <strong className="text-slate-600">{supportEmail}</strong>
                 </p>
                 <button
                   type="submit"

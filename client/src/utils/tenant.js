@@ -1,29 +1,24 @@
 /**
- * Shared Multi-Business Tenant & Workspace Isolation Utility for BillVyapar
- * Supports multiple business profiles/GSTINs under a single user account.
+ * Multi-Business Tenant & Workspace Isolation Utility for BillVyapar
+ * Uses Supabase authenticated user UUID for strict tenant isolation.
  */
+import { supabase } from '../services/supabase';
 
 export function getBaseTenantId() {
   try {
-    const activeSession = localStorage.getItem('gst_app_active_session');
-    if (activeSession) {
-      const parsed = JSON.parse(activeSession);
-      if (parsed.email) {
-        const cleanEmail = parsed.email.toLowerCase().trim();
-        return 'user_' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
-      }
-      if (parsed.uid) {
-        const cleanUid = parsed.uid.replace(/^user_/, '');
-        return 'user_' + cleanUid;
-      }
+    // 1. Get Supabase session from localStorage key
+    const rawSession = localStorage.getItem('sb-czpkmvmqbreggumckrnm-auth-token') || 
+                       Object.keys(localStorage).find(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    if (rawSession) {
+      const parsed = typeof rawSession === 'string' && rawSession.startsWith('{') ? JSON.parse(rawSession) : JSON.parse(localStorage.getItem(rawSession) || '{}');
+      if (parsed?.user?.id) return parsed.user.id;
     }
-    const demoToken = localStorage.getItem('demo_token');
-    if (demoToken) {
-      const clean = demoToken.replace(/^token_/, '').replace(/^user_/, '');
-      return 'user_' + clean;
+    // 2. Direct Supabase auth client user
+    if (supabase && supabase.auth) {
+      const session = supabase.auth.getSession ? null : null; // sync getter fallback
     }
   } catch (e) {}
-  return 'default_tenant';
+  return 'default_workspace';
 }
 
 export function getActiveBusinessId() {
@@ -61,81 +56,47 @@ export function getBusinessProfilesList() {
         return parsed;
       }
     }
+  } catch (e) {}
 
-    // Default to the main business profile if list not created yet
-    const cloudRaw = localStorage.getItem('billvyapar_cloud_db_v2');
-    let mainProfile = null;
-    if (cloudRaw) {
-      const store = JSON.parse(cloudRaw);
-      mainProfile = store.profiles?.[base] || store.profiles?.['default_tenant'] || null;
-    }
-
-    const defaultBiz = {
+  return [
+    {
       id: 'default',
-      businessName: mainProfile?.businessName || 'Primary Business',
-      legalName: mainProfile?.legalName || '',
-      gstin: mainProfile?.gstin || '',
-      stateCode: mainProfile?.stateCode || '27',
-      stateName: mainProfile?.stateName || 'Maharashtra',
-      city: mainProfile?.city || '',
-      phone: mainProfile?.phone || '',
-      email: mainProfile?.email || '',
+      businessName: 'Primary Business',
+      gstin: '',
       isPrimary: true
-    };
-
-    localStorage.setItem(key, JSON.stringify([defaultBiz]));
-    return [defaultBiz];
-  } catch (e) {
-    return [{ id: 'default', businessName: 'Primary Business', gstin: '', isPrimary: true }];
-  }
+    }
+  ];
 }
 
-export function saveBusinessProfileToRegistry(businessData) {
+export function saveBusinessProfilesList(list) {
   try {
     const base = getBaseTenantId();
     const key = `billvyapar_businesses_${base}`;
-    const list = getBusinessProfilesList();
-    const bizId = businessData.id || `biz_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    localStorage.setItem(key, JSON.stringify(list));
+    window.dispatchEvent(new CustomEvent('billvyapar_business_list_updated', { detail: { businesses: list } }));
+  } catch (e) {}
+}
 
-    const newRecord = {
-      ...businessData,
-      id: bizId,
-      updatedAt: new Date().toISOString()
-    };
-
-    const existingIndex = list.findIndex(b => b.id === bizId);
-    let updatedList;
-    if (existingIndex !== -1) {
-      updatedList = list.map(b => b.id === bizId ? { ...b, ...newRecord } : b);
-    } else {
-      updatedList = [...list, newRecord];
-    }
-
-    localStorage.setItem(key, JSON.stringify(updatedList));
-    window.dispatchEvent(new CustomEvent('billvyapar_business_list_updated', { detail: { businesses: updatedList } }));
-    return newRecord;
-  } catch (e) {
-    console.error('Error saving business profile to registry:', e);
-    return businessData;
+export function saveBusinessProfileToRegistry(profile) {
+  const list = getBusinessProfilesList();
+  const existingIdx = list.findIndex(b => b.id === profile.id);
+  let saved = { ...profile };
+  if (existingIdx >= 0) {
+    list[existingIdx] = { ...list[existingIdx], ...profile };
+    saved = list[existingIdx];
+  } else {
+    if (!saved.id) saved.id = 'biz_' + Date.now();
+    list.push(saved);
   }
+  saveBusinessProfilesList(list);
+  return saved;
 }
 
 export function deleteBusinessProfileFromRegistry(bizId) {
-  try {
-    if (bizId === 'default') return false;
-    const base = getBaseTenantId();
-    const key = `billvyapar_businesses_${base}`;
-    const list = getBusinessProfilesList();
-    const filtered = list.filter(b => b.id !== bizId);
-    localStorage.setItem(key, JSON.stringify(filtered));
-
-    if (getActiveBusinessId() === bizId) {
-      setActiveBusiness('default');
-    }
-
-    window.dispatchEvent(new CustomEvent('billvyapar_business_list_updated', { detail: { businesses: filtered } }));
-    return true;
-  } catch (e) {
-    return false;
+  let list = getBusinessProfilesList();
+  list = list.filter(b => b.id !== bizId);
+  if (list.length === 0) {
+    list = [{ id: 'default', businessName: 'Primary Business', gstin: '', isPrimary: true }];
   }
+  saveBusinessProfilesList(list);
 }

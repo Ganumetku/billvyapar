@@ -3,10 +3,61 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = (supabaseUrl && supabaseAnonKey) 
-  ? createClient(supabaseUrl, supabaseAnonKey) 
+// Check if credentials are valid and not placeholders
+export const isSupabaseConfigured = () => {
+  return Boolean(
+    supabaseUrl &&
+    supabaseAnonKey &&
+    supabaseUrl.startsWith('https://') &&
+    !supabaseUrl.includes('your-project-id') &&
+    !supabaseAnonKey.includes('your-actual-anon-key')
+  );
+};
+
+export const supabase = isSupabaseConfigured()
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    })
   : null;
 
-export const isSupabaseConfigured = () => {
-  return Boolean(supabaseUrl && supabaseAnonKey && supabase);
-};
+// Global Sync Status State for UI Badge (UX-01)
+// 'SYNCED' | 'SAVED_LOCALLY' | 'OFFLINE' | 'SETUP_REQUIRED'
+let currentSyncStatus = isSupabaseConfigured() ? 'SYNCED' : 'SETUP_REQUIRED';
+const syncListeners = new Set();
+
+export function getSyncStatus() {
+  return currentSyncStatus;
+}
+
+export function setSyncStatus(status) {
+  if (currentSyncStatus !== status) {
+    currentSyncStatus = status;
+    syncListeners.forEach(listener => {
+      try {
+        listener(status);
+      } catch (e) {}
+    });
+  }
+}
+
+export function subscribeSyncStatus(listener) {
+  syncListeners.add(listener);
+  listener(currentSyncStatus);
+  return () => syncListeners.delete(listener);
+}
+
+// Window online/offline event listeners
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    if (isSupabaseConfigured()) {
+      setSyncStatus('SYNCED');
+    }
+  });
+  window.addEventListener('offline', () => {
+    setSyncStatus('OFFLINE');
+  });
+}

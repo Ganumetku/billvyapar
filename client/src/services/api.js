@@ -1,176 +1,139 @@
-import axios from 'axios';
-import { auth } from '../config/firebase';
-import { supabase, isSupabaseConfigured } from './supabase';
-import { getTenantId } from '../utils/tenant';
+import { supabase, isSupabaseConfigured, setSyncStatus } from './supabase';
 
-const api = axios.create({
-  baseURL: '/api',
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+/**
+ * Direct Supabase API Client Layer for BillVyapar GST
+ * Replaces crashing Vercel monolith with zero-latency PostgreSQL direct queries and Row Level Security.
+ */
 
-// Helper for local persistent store mirror
-function getLocalStore() {
+// Local fallback store for offline resilience (NO PASSWORDS OR SENSITIVE SECRETS)
+function getOfflineStore() {
   try {
-    const raw = localStorage.getItem('billvyapar_cloud_db_v2');
-    const store = raw ? JSON.parse(raw) : { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {} };
-
-    const tenantId = getTenantId();
-    const doublePrefixed = 'user_' + tenantId;
-
-    ['invoices', 'customers', 'items', 'profiles'].forEach(entity => {
-      if (!store[entity]) store[entity] = {};
-
-      const currentData = store[entity][tenantId];
-      const isEmptyCurrent = Array.isArray(currentData) ? currentData.length === 0 : !currentData;
-
-      if (isEmptyCurrent) {
-        if (store[entity][doublePrefixed] && (Array.isArray(store[entity][doublePrefixed]) ? store[entity][doublePrefixed].length > 0 : Boolean(store[entity][doublePrefixed]))) {
-          store[entity][tenantId] = store[entity][doublePrefixed];
-        } else if (tenantId !== 'default_tenant' && store[entity]['default_tenant'] && (Array.isArray(store[entity]['default_tenant']) ? store[entity]['default_tenant'].length > 0 : Boolean(store[entity]['default_tenant']))) {
-          store[entity][tenantId] = store[entity]['default_tenant'];
-        }
-      }
-    });
-
-    return store;
+    const raw = localStorage.getItem('billvyapar_offline_cache_v3');
+    return raw ? JSON.parse(raw) : { profile: null, items: [], customers: [], invoices: [], subscription: null };
   } catch (e) {
-    return { profiles: {}, items: {}, customers: {}, invoices: {}, counters: {} };
+    return { profile: null, items: [], customers: [], invoices: [], subscription: null };
   }
 }
 
-// Background Supabase Sync Helper
-async function syncToSupabase(table, action, data, tenantId) {
-  if (!isSupabaseConfigured() || !supabase) return;
+function saveOfflineStore(store) {
   try {
-    if (table === 'invoices') {
-      if (action === 'upsert' && data) {
-        await supabase.from('invoices').upsert({
-          user_id: tenantId,
-          invoice_number: data.invoiceNumber || 'INV-001',
-          invoice_date: data.invoiceDate || new Date().toISOString().split('T')[0],
-          due_date: data.dueDate || null,
-          customer: data.customer || {},
-          business: data.business || {},
-          items: data.items || [],
-          transport: data.transport || {},
-          subtotal: parseFloat(data.subtotal) || 0,
-          flat_discount: parseFloat(data.flatDiscount) || 0,
-          total_tax: parseFloat(data.totalTax) || 0,
-          total_cgst: parseFloat(data.totalCgst) || 0,
-          total_sgst: parseFloat(data.totalSgst) || 0,
-          total_igst: parseFloat(data.totalIgst) || 0,
-          round_off: parseFloat(data.roundOff) || 0,
-          grand_total: parseFloat(data.grandTotal) || 0,
-          status: data.status || 'UNPAID',
-          is_intra_state: data.isIntraState !== undefined ? data.isIntraState : true,
-          notes: data.notes || '',
-          terms: data.terms || ''
-        });
-      } else if (action === 'delete' && data) {
-        await supabase.from('invoices').delete().eq('invoice_number', data);
-      }
-    } else if (table === 'customers') {
-      if (action === 'upsert' && data) {
-        await supabase.from('customers').upsert({
-          user_id: tenantId,
-          name: data.name,
-          gstin: data.gstin || '',
-          state_code: data.stateCode || '27',
-          state_name: data.stateName || 'Maharashtra',
-          phone: data.phone || '',
-          email: data.email || '',
-          address_line1: data.addressLine1 || '',
-          city: data.city || '',
-          pincode: data.pincode || ''
-        });
-      } else if (action === 'delete' && data) {
-        await supabase.from('customers').delete().eq('id', data);
-      }
-    } else if (table === 'items') {
-      if (action === 'upsert' && data) {
-        await supabase.from('items').upsert({
-          user_id: tenantId,
-          name: data.name,
-          hsn_code: data.hsnCode || '',
-          price: parseFloat(data.price) || 0,
-          gst_rate: parseFloat(data.gstRate) || 18,
-          uom: data.uom || 'Pcs'
-        });
-      } else if (action === 'delete' && data) {
-        await supabase.from('items').delete().eq('id', data);
-      }
-    } else if (table === 'business_profiles') {
-      if (action === 'upsert' && data) {
-        await supabase.from('business_profiles').upsert({
-          user_id: tenantId,
-          trade_name: data.tradeName || data.businessName || 'Business',
-          legal_name: data.legalName || '',
-          gstin: data.gstin || '',
-          state_code: data.stateCode || '27',
-          state_name: data.stateName || 'Maharashtra',
-          phone: data.phone || '',
-          email: data.email || '',
-          address_line1: data.addressLine1 || '',
-          city: data.city || '',
-          pincode: data.pincode || '',
-          bank_name: data.bankName || '',
-          account_number: data.accountNumber || '',
-          ifsc_code: data.ifscCode || '',
-          branch_name: data.branchName || '',
-          upi_id: data.upiId || 'shop@okicici',
-          default_terms: data.defaultTerms || '',
-          logo_url: data.logoUrl || ''
-        });
-      }
-    }
-  } catch (err) {
-    console.warn('Supabase async sync notice:', err);
-  }
-}
-
-function saveLocalStore(store) {
-  try {
-    localStorage.setItem('billvyapar_cloud_db_v2', JSON.stringify(store));
-  } catch (e) {
-    console.warn('LocalStorage save warning:', e);
-  }
-}
-
-function getActiveUserSession() {
-  try {
-    const raw = localStorage.getItem('gst_app_active_session');
-    if (raw) return JSON.parse(raw);
+    localStorage.setItem('billvyapar_offline_cache_v3', JSON.stringify(store));
   } catch (e) {}
-  return null;
 }
 
-function getTenantIdFromToken() {
-  return getTenantId();
-}
-
-function getInvoiceGrandTotal(inv) {
-  if (!inv) return 0;
-  if (inv.grandTotal !== undefined && inv.grandTotal !== null && !isNaN(inv.grandTotal) && Number(inv.grandTotal) > 0) {
-    return Number(inv.grandTotal);
+async function getAuthenticatedUser() {
+  if (!isSupabaseConfigured() || !supabase) return null;
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return null;
+    return user;
+  } catch (e) {
+    return null;
   }
-  let sum = 0;
-  if (inv.items && Array.isArray(inv.items)) {
-    inv.items.forEach(item => {
-      const qty = parseFloat(item.quantity) || 0;
-      const rate = parseFloat(item.rate) || 0;
-      const gstRate = parseFloat(item.gstRate) || 0;
-      const taxable = item.taxableValue !== undefined ? parseFloat(item.taxableValue) : (qty * rate);
-      const tax = item.itemTotal !== undefined ? (parseFloat(item.itemTotal) - taxable) : (taxable * (gstRate / 100));
-      const total = item.itemTotal !== undefined ? parseFloat(item.itemTotal) : (taxable + tax);
-      sum += total;
-    });
-  }
-  return Math.round(sum);
 }
 
-function calculateStatsFromInvoices(invoices = []) {
+// Data Mappers: Supabase snake_case <-> Frontend camelCase
+function mapCustomerFromDb(c) {
+  if (!c) return null;
+  return {
+    id: c.id,
+    name: c.name,
+    gstin: c.gstin || '',
+    stateCode: c.state_code || '27',
+    stateName: c.state_name || 'Maharashtra',
+    phone: c.phone || '',
+    email: c.email || '',
+    addressLine1: c.address_line1 || '',
+    city: c.city || '',
+    pincode: c.pincode || '',
+    shippingAddressLine1: c.shipping_address_line1 || c.address_line1 || '',
+    shippingCity: c.shipping_city || c.city || '',
+    shippingStateCode: c.shipping_state_code || c.state_code || '27',
+    shippingPincode: c.shipping_pincode || c.pincode || '',
+    createdAt: c.created_at
+  };
+}
+
+function mapItemFromDb(i) {
+  if (!i) return null;
+  return {
+    id: i.id,
+    name: i.name,
+    hsnCode: i.hsn_code || '',
+    price: parseFloat(i.price) || 0,
+    purchasePrice: parseFloat(i.purchase_price) || 0,
+    gstRate: parseFloat(i.gst_rate) !== undefined ? parseFloat(i.gst_rate) : 18,
+    uom: i.uom || 'Pcs',
+    itemType: i.item_type || 'PRODUCT',
+    currentStock: parseFloat(i.current_stock) || 0,
+    openingStock: parseFloat(i.opening_stock) || 0,
+    lowStockThreshold: parseFloat(i.low_stock_threshold) || 5,
+    stockHistory: i.stock_history || [],
+    createdAt: i.created_at
+  };
+}
+
+function mapInvoiceFromDb(inv) {
+  if (!inv) return null;
+  return {
+    id: inv.id,
+    invoiceNumber: inv.invoice_number,
+    invoiceDate: inv.invoice_date,
+    dueDate: inv.due_date,
+    invoiceType: inv.invoice_type || 'TAX_INVOICE',
+    currency: inv.currency || 'INR',
+    customer: inv.customer || {},
+    business: inv.business || {},
+    items: inv.items || [],
+    transport: inv.transport || {},
+    exportDetails: inv.export_details || null,
+    originalInvoiceReference: inv.original_invoice_reference || null,
+    proformaDetails: inv.proforma_details || null,
+    subtotal: parseFloat(inv.subtotal) || 0,
+    flatDiscount: parseFloat(inv.flat_discount) || 0,
+    totalTax: parseFloat(inv.total_tax) || 0,
+    totalCgst: parseFloat(inv.total_cgst) || 0,
+    totalSgst: parseFloat(inv.total_sgst) || 0,
+    totalIgst: parseFloat(inv.total_igst) || 0,
+    roundOff: parseFloat(inv.round_off) || 0,
+    grandTotal: parseFloat(inv.grand_total) || 0,
+    paidAmount: parseFloat(inv.paid_amount) || 0,
+    balanceDue: parseFloat(inv.balance_due) || 0,
+    status: inv.status || 'UNPAID',
+    isIntraState: inv.is_intra_state !== undefined ? inv.is_intra_state : true,
+    notes: inv.notes || '',
+    terms: inv.terms || '',
+    createdAt: inv.created_at
+  };
+}
+
+function mapProfileFromDb(p) {
+  if (!p) return null;
+  return {
+    id: p.id,
+    businessName: p.trade_name || 'My Business',
+    tradeName: p.trade_name || 'My Business',
+    legalName: p.legal_name || '',
+    gstin: p.gstin || '',
+    stateCode: p.state_code || '27',
+    stateName: p.state_name || 'Maharashtra',
+    phone: p.phone || '',
+    email: p.email || '',
+    addressLine1: p.address_line1 || '',
+    city: p.city || '',
+    pincode: p.pincode || '',
+    bankName: p.bank_name || '',
+    accountNumber: p.account_number || '',
+    ifscCode: p.ifsc_code || '',
+    branchName: p.branch_name || '',
+    accountName: p.account_name || '',
+    upiId: p.upi_id || 'shop@okicici',
+    defaultTerms: p.default_terms || 'Goods once sold will not be taken back.',
+    logoUrl: p.logo_url || ''
+  };
+}
+
+function computeDashboardStats(invoices = []) {
   let totalRevenue = 0;
   let totalGstCollected = 0;
   let totalIgst = 0;
@@ -180,24 +143,16 @@ function calculateStatsFromInvoices(invoices = []) {
   let unpaidCount = 0;
 
   invoices.forEach(inv => {
-    const grandTotal = getInvoiceGrandTotal(inv);
+    const total = parseFloat(inv.grandTotal) || 0;
     const status = inv.status || 'UNPAID';
-    totalRevenue += grandTotal;
-
-    if (inv.items && Array.isArray(inv.items)) {
-      inv.items.forEach(item => {
-        const cgst = parseFloat(item.cgst) || 0;
-        const sgst = parseFloat(item.sgst) || 0;
-        const igst = parseFloat(item.igst) || 0;
-        totalCgst += cgst;
-        totalSgst += sgst;
-        totalIgst += igst;
-        totalGstCollected += (cgst + sgst + igst);
-      });
-    }
+    totalRevenue += total;
+    totalCgst += parseFloat(inv.totalCgst) || 0;
+    totalSgst += parseFloat(inv.totalSgst) || 0;
+    totalIgst += parseFloat(inv.totalIgst) || 0;
+    totalGstCollected += parseFloat(inv.totalTax) || 0;
 
     if (status !== 'PAID') {
-      unpaidAmount += grandTotal;
+      unpaidAmount += total;
       unpaidCount += 1;
     }
   });
@@ -214,7 +169,7 @@ function calculateStatsFromInvoices(invoices = []) {
   };
 }
 
-function calculateGstr1FromInvoices(invoices = [], selectedMonth = '') {
+function computeGstr1(invoices = [], selectedMonth = '') {
   let totalTaxableValue = 0;
   let totalTax = 0;
   let totalIgst = 0;
@@ -230,7 +185,7 @@ function calculateGstr1FromInvoices(invoices = [], selectedMonth = '') {
   });
 
   filtered.forEach(inv => {
-    const grandTotal = getInvoiceGrandTotal(inv);
+    const grandTotal = parseFloat(inv.grandTotal) || 0;
     totalRevenue += grandTotal;
     if (inv.status !== 'PAID') unpaidAmount += grandTotal;
 
@@ -277,723 +232,621 @@ function calculateGstr1FromInvoices(invoices = [], selectedMonth = '') {
   };
 }
 
-// Request Interceptor to attach Authorization Token
-api.interceptors.request.use(async (config) => {
-  try {
-    if (auth && auth.currentUser) {
-      const token = await auth.currentUser.getIdToken();
-      config.headers.Authorization = `Bearer ${token}`;
-    } else {
-      const demoToken = localStorage.getItem('demo_token');
-      if (demoToken) {
-        config.headers.Authorization = `Bearer ${demoToken}`;
-      } else {
-        delete config.headers.Authorization;
-      }
-    }
-  } catch (error) {
-    console.error("Token attachment error:", error);
-  }
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+/**
+ * Universal Direct API Handler matching axios signature
+ */
+const api = {
+  async get(url) {
+    const user = await getAuthenticatedUser();
+    const offlineStore = getOfflineStore();
 
-// Response Interceptor for Fail-Safe Persistent Data Backup & Hydration on Serverless/Vercel
-api.interceptors.response.use((response) => {
-  const url = response.config.url || '';
-  const method = (response.config.method || 'get').toLowerCase();
-  const tenantId = getTenantIdFromToken();
-  const localStore = getLocalStore();
-
-  if (!localStore.profiles[tenantId]) localStore.profiles[tenantId] = null;
-  if (!localStore.items[tenantId]) localStore.items[tenantId] = [];
-  if (!localStore.customers[tenantId]) localStore.customers[tenantId] = [];
-  if (!localStore.invoices[tenantId]) localStore.invoices[tenantId] = [];
-  if (!localStore.counters[tenantId]) localStore.counters[tenantId] = 0;
-
-  // Intercept & Hydrate Reports / Dashboard Stats
-  if (url.includes('/reports/dashboard-stats')) {
-    const userInvoices = localStore.invoices[tenantId] || [];
-    if (userInvoices.length > 0 || !response.data?.data?.totalInvoices) {
-      const calculatedStats = calculateStatsFromInvoices(userInvoices);
-      response.data = { success: true, data: calculatedStats };
-    }
-  }
-
-  if (url.includes('/reports/gstr1')) {
-    const userInvoices = localStore.invoices[tenantId] || [];
-    const urlObj = new URL('http://dummy.com' + url);
-    const monthParam = urlObj.searchParams.get('month') || '';
-    if (userInvoices.length > 0 || !response.data?.data?.totalInvoices) {
-      const calculatedGstr1 = calculateGstr1FromInvoices(userInvoices, monthParam);
-      response.data = { success: true, data: calculatedGstr1 };
-    }
-  }
-
-  // Intercept & Mirror Profile
-  if (url.includes('/profile')) {
-    if (method === 'put' && response.data?.success && response.data?.data) {
-      localStore.profiles[tenantId] = response.data.data;
-      saveLocalStore(localStore);
-    } else if (method === 'get') {
-      if (!response.data?.data && localStore.profiles[tenantId]) {
-        response.data = { success: true, data: localStore.profiles[tenantId] };
-      } else if (response.data?.data) {
-        localStore.profiles[tenantId] = response.data.data;
-        saveLocalStore(localStore);
-      }
-    }
-  }
-
-  // Intercept & Mirror Items
-  if (url.includes('/items')) {
-    if (method === 'post' && response.data?.success && response.data?.data) {
-      localStore.items[tenantId].unshift(response.data.data);
-      saveLocalStore(localStore);
-    } else if (method === 'put' && response.data?.success && response.data?.data) {
-      const index = localStore.items[tenantId].findIndex(i => i.id === response.data.data.id);
-      if (index !== -1) localStore.items[tenantId][index] = response.data.data;
-      saveLocalStore(localStore);
-    } else if (method === 'delete' && response.data?.success) {
-      const idToDelete = url.split('/').pop();
-      localStore.items[tenantId] = localStore.items[tenantId].filter(i => i.id !== idToDelete);
-      saveLocalStore(localStore);
-    } else if (method === 'get') {
-      if ((!response.data?.data || response.data.data.length === 0) && localStore.items[tenantId].length > 0) {
-        response.data = { success: true, data: localStore.items[tenantId] };
-      } else if (response.data?.data && response.data.data.length > 0) {
-        localStore.items[tenantId] = response.data.data;
-        saveLocalStore(localStore);
-      }
-    }
-  }
-
-  // Intercept & Mirror Customers
-  if (url.includes('/customers')) {
-    if (method === 'post' && response.data?.success && response.data?.data) {
-      localStore.customers[tenantId].unshift(response.data.data);
-      saveLocalStore(localStore);
-    } else if (method === 'put' && response.data?.success && response.data?.data) {
-      const index = localStore.customers[tenantId].findIndex(c => c.id === response.data.data.id);
-      if (index !== -1) localStore.customers[tenantId][index] = response.data.data;
-      saveLocalStore(localStore);
-    } else if (method === 'delete' && response.data?.success) {
-      const idToDelete = url.split('/').pop();
-      localStore.customers[tenantId] = localStore.customers[tenantId].filter(c => c.id !== idToDelete);
-      saveLocalStore(localStore);
-    } else if (method === 'get') {
-      if ((!response.data?.data || response.data.data.length === 0) && localStore.customers[tenantId].length > 0) {
-        response.data = { success: true, data: localStore.customers[tenantId] };
-      } else if (response.data?.data && response.data.data.length > 0) {
-        localStore.customers[tenantId] = response.data.data;
-        saveLocalStore(localStore);
-      }
-    }
-  }
-
-  // Intercept & Mirror Invoices
-  if (url.includes('/invoices')) {
-    if (url.includes('/next-number')) {
-      const currentCount = localStore.invoices[tenantId].length + 1;
-      const year = new Date().getFullYear();
-      const padded = String(currentCount).padStart(4, '0');
-      const nextNum = `INV-${year}-${padded}`;
-      response.data = { success: true, nextInvoiceNumber: nextNum, count: currentCount };
-    } else if (method === 'post' && response.data?.success && response.data?.data) {
-      localStore.invoices[tenantId].unshift(response.data.data);
-      saveLocalStore(localStore);
-    } else if (method === 'put' && response.data?.success) {
-      const invId = url.split('/').pop();
-      const body = JSON.parse(response.config.data || '{}');
-      const index = localStore.invoices[tenantId].findIndex(i => i.id === invId || i.invoiceNumber === invId);
-      if (index !== -1) {
-        localStore.invoices[tenantId][index] = { ...localStore.invoices[tenantId][index], ...body };
-        saveLocalStore(localStore);
-      }
-    } else if (method === 'delete' && response.data?.success) {
-      const idToDelete = url.split('/').pop();
-      localStore.invoices[tenantId] = localStore.invoices[tenantId].filter(i => i.id !== idToDelete && i.invoiceNumber !== idToDelete);
-      saveLocalStore(localStore);
-    } else if (method === 'get') {
-      if ((!response.data?.data || response.data.data.length === 0) && localStore.invoices[tenantId].length > 0) {
-        response.data = { success: true, data: localStore.invoices[tenantId] };
-      } else if (response.data?.data && response.data.data.length > 0) {
-        localStore.invoices[tenantId] = response.data.data;
-        saveLocalStore(localStore);
-      }
-    }
-  }
-
-  return response;
-}, async (error) => {
-  // Fail-Safe Offline/Serverless Fallback for Vercel
-  const config = error.config || {};
-  const url = config.url || '';
-  const method = (config.method || 'get').toLowerCase();
-  const tenantId = getTenantIdFromToken();
-  const localStore = getLocalStore();
-
-  if (!localStore.profiles[tenantId]) localStore.profiles[tenantId] = null;
-  if (!localStore.items[tenantId]) localStore.items[tenantId] = [];
-  if (!localStore.customers[tenantId]) localStore.customers[tenantId] = [];
-  if (!localStore.invoices[tenantId]) localStore.invoices[tenantId] = [];
-
-  const userProfiles = localStore.profiles[tenantId];
-  const userItems = localStore.items[tenantId];
-  const userCustomers = localStore.customers[tenantId];
-  const userInvoices = localStore.invoices[tenantId];
-
-  if (url.includes('/subscription/status')) {
-    if (!localStore.subscriptions) localStore.subscriptions = {};
-    let sub = localStore.subscriptions[tenantId];
-    if (!sub) {
-      const now = new Date();
-      sub = {
-        plan: 'FREE_TRIAL',
-        status: 'ACTIVE',
-        trialStartDate: now.toISOString(),
-        trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
-        isPro: false
-      };
-      localStore.subscriptions[tenantId] = sub;
-      saveLocalStore(localStore);
-    }
-    const nowMs = Date.now();
-    const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
-    const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
-    const isTrialExpired = !sub.isPro && daysRemaining <= 0;
-    const isPro = Boolean(sub.isPro);
-    const pendingClaim = (localStore.paymentClaims || []).find(c => c.userId === tenantId && c.status === 'PENDING');
-
-    return Promise.resolve({
-      data: {
-        success: true,
-        data: {
-          ...sub,
-          isPro,
-          daysRemaining,
-          isTrialExpired,
-          pendingClaim: pendingClaim || null,
-          planName: isPro ? 'Pro Unlimited Plan' : (pendingClaim ? 'Payment Under Verification' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`))
-        }
-      }
-    });
-  }
-
-  if (url.includes('/subscription/submit-utr')) {
-    const payload = JSON.parse(config.data || '{}');
-    const sessionUser = getActiveUserSession();
-    const userEmail = (sessionUser?.email || localStore.lastUserEmail || '').toLowerCase().trim();
-    const targetTenantId = userEmail ? ('user_' + btoa(userEmail).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)) : tenantId;
-    
-    const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
-    const dbUser = userEmail ? usersDb[userEmail] : null;
-    const userProfiles = localStore.profiles[targetTenantId];
-    const businessName = dbUser?.businessName || userProfiles?.business_name || 'Business Owner';
-
-    const claim = {
-      id: 'utr_' + Date.now(),
-      userId: targetTenantId,
-      email: userEmail || 'user@billvyapar.app',
-      businessName: businessName,
-      utrNumber: payload.utrNumber,
-      amount: payload.amount || 49,
-      submittedAt: new Date().toISOString(),
-      status: 'PENDING'
-    };
-
-    if (!localStore.paymentClaims) localStore.paymentClaims = [];
-    localStore.paymentClaims = localStore.paymentClaims.filter(c => 
-      c.userId !== targetTenantId && (c.email || '').toLowerCase() !== userEmail && c.status !== 'PENDING'
-    );
-    localStore.paymentClaims.unshift(claim);
-    saveLocalStore(localStore);
-
-    // Save to shared localStorage key (works on same domain / multi-tab / same device)
-    try {
-      const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
-      const updatedShared = [claim, ...existingShared.filter(c => 
-        c.userId !== targetTenantId && (c.email || '').toLowerCase() !== userEmail && c.status !== 'PENDING'
-      )];
-      localStorage.setItem('gst_app_global_claims_v2', JSON.stringify(updatedShared));
-    } catch (e) {}
-
-    // Async sync to Supabase cloud DB (Real-time Cloud Sync for ALL Devices & Browsers!)
-    if (isSupabaseConfigured() && supabase && userEmail) {
-      try {
-        const { data: updatedRows } = await supabase
-          .from('business_profiles')
-          .update({
-            account_number: payload.utrNumber,
-            bank_name: 'PENDING_UTR',
-            default_terms: JSON.stringify(claim)
-          })
-          .eq('email', userEmail)
-          .select('*');
-
-        if (!updatedRows || updatedRows.length === 0) {
-          await supabase.from('business_profiles').insert({
-            user_id: targetTenantId,
-            email: userEmail,
-            trade_name: businessName,
-            account_number: payload.utrNumber,
-            bank_name: 'PENDING_UTR',
-            default_terms: JSON.stringify(claim)
-          });
-        }
-      } catch (err) {
-        console.warn('Supabase claim sync warning:', err);
-      }
-    }
-
-    return Promise.resolve({
-      data: {
-        success: true,
-        data: claim,
-        message: '🎉 UTR Submitted! Pending Owner Verification.'
-      }
-    });
-  }
-
-  if (url.includes('/admin/claims/approve')) {
-    const payload = JSON.parse(config.data || '{}');
-    const claimId = payload.claimId;
-    if (!localStore.paymentClaims) localStore.paymentClaims = [];
-    
-    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId || (c.email && c.email.toLowerCase() === (payload.email || '').toLowerCase()));
-    if (claim) {
-      claim.status = 'APPROVED';
-      claim.approvedAt = new Date().toISOString();
-    }
-
-    // Activate Pro Plan for this user
-    const targetUid = payload.userId || (claim ? claim.userId : null);
-    const targetEmail = payload.email || claim?.email;
-
-    if (targetUid) {
-      if (!localStore.subscriptions) localStore.subscriptions = {};
-      localStore.subscriptions[targetUid] = {
-        plan: 'PRO_UNLIMITED',
-        status: 'ACTIVE',
-        isPro: true,
-        activatedAt: new Date().toISOString()
-      };
-    }
-    saveLocalStore(localStore);
-
-    // Update shared claims store
-    try {
-      const existingShared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
-      existingShared.forEach(c => {
-        if (c.id === claimId || c.userId === payload.userId || (c.email && c.email.toLowerCase() === (targetEmail || '').toLowerCase())) {
-          c.status = 'APPROVED';
-          c.approvedAt = new Date().toISOString();
-        }
-      });
-      localStorage.setItem('gst_app_global_claims_v2', JSON.stringify(existingShared));
-    } catch (e) {}
-
-    // Update Supabase Cloud DB
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        if (targetEmail) {
-          await supabase
+    // 1. Business Profile
+    if (url.includes('/profile')) {
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
             .from('business_profiles')
-            .update({
-              ifsc_code: 'APPROVED',
-              bank_name: 'PRO_ACTIVE'
-            })
-            .eq('email', targetEmail.toLowerCase().trim());
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            const profile = mapProfileFromDb(data);
+            offlineStore.profile = profile;
+            saveOfflineStore(offlineStore);
+            return { data: { success: true, data: profile } };
+          }
+        } catch (e) {
+          console.warn('Profile fetch fallback:', e);
         }
-      } catch (err) {
-        console.warn('Supabase approve sync warning:', err);
       }
+      setSyncStatus(isSupabaseConfigured() ? 'SAVED_LOCALLY' : 'SETUP_REQUIRED');
+      return { data: { success: true, data: offlineStore.profile } };
     }
 
-    return Promise.resolve({ data: { success: true, message: '🎉 Payment Approved & Pro Plan Activated!' } });
-  }
+    // 2. Customers
+    if (url.includes('/customers')) {
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('customers')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
 
-  if (url.includes('/admin/claims/reject')) {
-    const payload = JSON.parse(config.data || '{}');
-    const claimId = payload.claimId;
-    if (!localStore.paymentClaims) localStore.paymentClaims = [];
-    
-    const claim = localStore.paymentClaims.find(c => c.id === claimId || c.userId === payload.userId);
-    if (claim) {
-      claim.status = 'REJECTED';
-      claim.rejectedAt = new Date().toISOString();
-      saveLocalStore(localStore);
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            const mapped = data.map(mapCustomerFromDb);
+            offlineStore.customers = mapped;
+            saveOfflineStore(offlineStore);
+            return { data: { success: true, data: mapped } };
+          }
+        } catch (e) {
+          console.warn('Customers fetch fallback:', e);
+        }
+      }
+      setSyncStatus(isSupabaseConfigured() ? 'SAVED_LOCALLY' : 'SETUP_REQUIRED');
+      return { data: { success: true, data: offlineStore.customers || [] } };
     }
 
-    return Promise.resolve({ data: { success: true, message: 'Payment claim rejected.' } });
-  }
+    // 3. Items / Products
+    if (url.includes('/items')) {
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('items')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
 
-  if (url.includes('/admin/claims')) {
-    const localStore = getLocalStore();
-    if (!localStore.paymentClaims) localStore.paymentClaims = [];
-    
-    let allClaimsMap = {};
-    
-    // 1. Local claims
-    localStore.paymentClaims.forEach(c => {
-      if (c && (c.email || c.userId)) {
-        const key = (c.email || c.userId).toLowerCase().trim();
-        allClaimsMap[key] = c;
-      }
-    });
-
-    // 2. Shared localStorage claims
-    try {
-      const shared = JSON.parse(localStorage.getItem('gst_app_global_claims_v2') || '[]');
-      shared.forEach(c => {
-        if (c && (c.email || c.userId)) {
-          const key = (c.email || c.userId).toLowerCase().trim();
-          allClaimsMap[key] = c;
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            const mapped = data.map(mapItemFromDb);
+            offlineStore.items = mapped;
+            saveOfflineStore(offlineStore);
+            return { data: { success: true, data: mapped } };
+          }
+        } catch (e) {
+          console.warn('Items fetch fallback:', e);
         }
-      });
-    } catch (e) {}
+      }
+      setSyncStatus(isSupabaseConfigured() ? 'SAVED_LOCALLY' : 'SETUP_REQUIRED');
+      return { data: { success: true, data: offlineStore.items || [] } };
+    }
 
-    // 3. Supabase Cloud DB claims
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        const { data: cloudProfiles } = await supabase.from('business_profiles').select('*');
-        if (cloudProfiles && Array.isArray(cloudProfiles)) {
-          cloudProfiles.forEach(p => {
-            if (p.account_number && p.account_number.length >= 6) {
-              let claimData = null;
-              try {
-                if (p.default_terms && p.default_terms.startsWith('{')) {
-                  claimData = JSON.parse(p.default_terms);
+    // 4. Invoices
+    if (url.includes('/invoices')) {
+      // Auto-sequence Next Number
+      if (url.includes('/next-number')) {
+        let count = 0;
+        if (user && supabase) {
+          try {
+            const { count: dbCount } = await supabase
+              .from('invoices')
+              .select('id', { count: 'exact', head: true })
+              .eq('user_id', user.id);
+            if (dbCount !== null && dbCount !== undefined) count = dbCount;
+          } catch (e) {}
+        }
+        if (count === 0) count = (offlineStore.invoices || []).length;
+        const nextCount = count + 1;
+        const year = new Date().getFullYear();
+        const nextNumber = `INV-${year}-${String(nextCount).padStart(4, '0')}`;
+        return { data: { success: true, nextInvoiceNumber: nextNumber, count: nextCount } };
+      }
+
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('invoices')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            const mapped = data.map(mapInvoiceFromDb);
+            offlineStore.invoices = mapped;
+            saveOfflineStore(offlineStore);
+            return { data: { success: true, data: mapped } };
+          }
+        } catch (e) {
+          console.warn('Invoices fetch fallback:', e);
+        }
+      }
+      setSyncStatus(isSupabaseConfigured() ? 'SAVED_LOCALLY' : 'SETUP_REQUIRED');
+      return { data: { success: true, data: offlineStore.invoices || [] } };
+    }
+
+    // 5. Reports
+    if (url.includes('/reports/dashboard-stats')) {
+      let invoices = offlineStore.invoices || [];
+      if (user && supabase) {
+        try {
+          const { data } = await supabase.from('invoices').select('*').eq('user_id', user.id);
+          if (data) invoices = data.map(mapInvoiceFromDb);
+        } catch (e) {}
+      }
+      const stats = computeDashboardStats(invoices);
+      return { data: { success: true, data: stats } };
+    }
+
+    if (url.includes('/reports/gstr1')) {
+      let invoices = offlineStore.invoices || [];
+      if (user && supabase) {
+        try {
+          const { data } = await supabase.from('invoices').select('*').eq('user_id', user.id);
+          if (data) invoices = data.map(mapInvoiceFromDb);
+        } catch (e) {}
+      }
+      const urlObj = new URL('http://dummy.com' + url);
+      const month = urlObj.searchParams.get('month') || '';
+      const gstr1 = computeGstr1(invoices, month);
+      return { data: { success: true, data: gstr1 } };
+    }
+
+    // 6. Subscription Status
+    if (url.includes('/subscription/status')) {
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('subscriptions')
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+          if (!error && data) {
+            const now = Date.now();
+            const trialEndMs = new Date(data.trial_end_date || now).getTime();
+            const daysRemaining = Math.max(0, Math.ceil((trialEndMs - now) / (1000 * 60 * 60 * 24)));
+            const isPro = Boolean(data.is_pro);
+            const isTrialExpired = !isPro && daysRemaining <= 0;
+
+            return {
+              data: {
+                success: true,
+                data: {
+                  isPro,
+                  daysRemaining,
+                  isTrialExpired,
+                  plan: data.plan,
+                  status: data.status,
+                  utrNumber: data.utr_number,
+                  planName: isPro ? 'Pro Unlimited Plan' : (data.utr_number ? 'Payment Under Verification' : (isTrialExpired ? 'Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`))
                 }
-              } catch (e) {}
-
-              const email = (p.email || claimData?.email || '').toLowerCase().trim();
-              const uid = p.user_id || claimData?.userId || (email ? ('user_' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)) : 'unknown');
-              const key = email || uid;
-              const isApproved = p.ifsc_code === 'APPROVED' || localStore.subscriptions[uid]?.isPro;
-
-              allClaimsMap[key] = {
-                id: claimData?.id || ('utr_' + uid),
-                userId: uid,
-                email: email || uid,
-                businessName: p.trade_name || claimData?.businessName || 'Business Owner',
-                utrNumber: p.account_number,
-                amount: claimData?.amount || 49,
-                submittedAt: p.updated_at || claimData?.submittedAt || new Date().toISOString(),
-                status: isApproved ? 'APPROVED' : (claimData?.status || 'PENDING')
-              };
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('Supabase claims fetch warning:', err);
-      }
-    }
-
-    const mergedClaims = Object.values(allClaimsMap);
-
-    return Promise.resolve({
-      data: {
-        success: true,
-        data: mergedClaims
-      }
-    });
-  }
-
-  if (url.includes('/subscription/activate')) {
-    if (!localStore.subscriptions) localStore.subscriptions = {};
-    const activatedSub = {
-      plan: 'PRO_UNLIMITED',
-      status: 'ACTIVE',
-      isPro: true,
-      activatedAt: new Date().toISOString()
-    };
-    localStore.subscriptions[tenantId] = activatedSub;
-    saveLocalStore(localStore);
-    return Promise.resolve({
-      data: {
-        success: true,
-        data: activatedSub,
-        message: '🎉 Pro Subscription Activated Successfully!'
-      }
-    });
-  }
-
-  if (url.includes('/admin/users/update-pro')) {
-    const payload = JSON.parse(config.data || '{}');
-    const targetUid = payload.userId || tenantId;
-    if (!localStore.subscriptions[targetUid]) localStore.subscriptions[targetUid] = {};
-    localStore.subscriptions[targetUid].isPro = payload.isPro;
-    saveLocalStore(localStore);
-
-    if (isSupabaseConfigured() && supabase && targetUid) {
-      try {
-        await supabase.from('business_profiles').upsert({
-          user_id: targetUid,
-          ifsc_code: payload.isPro ? 'APPROVED' : 'TRIAL',
-          bank_name: payload.isPro ? 'PRO_ACTIVE' : 'FREE_TRIAL'
-        });
-      } catch (err) {}
-    }
-
-    return Promise.resolve({ data: { success: true, message: 'Pro status updated' } });
-  }
-
-  if (url.includes('/admin/users/extend-trial')) {
-    const payload = JSON.parse(config.data || '{}');
-    const targetUid = payload.userId || tenantId;
-    if (!localStore.subscriptions[targetUid]) localStore.subscriptions[targetUid] = {};
-    const curEnd = new Date(localStore.subscriptions[targetUid].trialEndDate || Date.now());
-    curEnd.setDate(curEnd.getDate() + (payload.days || 15));
-    localStore.subscriptions[targetUid].trialEndDate = curEnd.toISOString();
-    localStore.subscriptions[targetUid].isPro = false;
-    saveLocalStore(localStore);
-    return Promise.resolve({ data: { success: true, message: 'Trial extended' } });
-  }
-
-  if (url.includes('/admin/users')) {
-    const usersDb = JSON.parse(localStorage.getItem('gst_app_users_db') || '{}');
-    const localStore = getLocalStore();
-    if (!localStore.subscriptions) localStore.subscriptions = {};
-
-    let cloudUsersMap = {};
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        const { data: cloudProfiles } = await supabase.from('business_profiles').select('*');
-        if (cloudProfiles && Array.isArray(cloudProfiles)) {
-          cloudProfiles.forEach(p => {
-            if (p.email) {
-              const norm = p.email.toLowerCase().trim();
-              cloudUsersMap[norm] = {
-                uid: p.user_id || ('user_' + btoa(norm).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16)),
-                email: norm,
-                phone: p.phone || '',
-                businessName: p.trade_name || p.legal_name || 'Business Owner',
-                createdAt: p.created_at || new Date().toISOString()
-              };
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('Supabase admin users fetch warning:', err);
-      }
-    }
-
-    const mergedUsersMap = { ...cloudUsersMap };
-    Object.keys(usersDb).forEach(email => {
-      const norm = email.toLowerCase().trim();
-      mergedUsersMap[norm] = {
-        ...mergedUsersMap[norm],
-        ...usersDb[email]
-      };
-    });
-
-    const userEmails = Object.keys(mergedUsersMap);
-    const usersData = [];
-
-    userEmails.forEach(email => {
-      const user = mergedUsersMap[email];
-      const uid = user.uid || ('user_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').substring(0, 16));
-      let sub = localStore.subscriptions[uid];
-      if (!sub) {
-        const now = new Date(user.createdAt || Date.now());
-        sub = {
-          plan: 'FREE_TRIAL',
-          status: 'ACTIVE',
-          trialStartDate: now.toISOString(),
-          trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
-          isPro: false
-        };
-        localStore.subscriptions[uid] = sub;
-      }
-      const nowMs = Date.now();
-      const trialEndMs = new Date(sub.trialEndDate || Date.now()).getTime();
-      const daysRemaining = Math.max(0, Math.ceil((trialEndMs - nowMs) / (1000 * 60 * 60 * 24)));
-      const isTrialExpired = !sub.isPro && daysRemaining <= 0;
-
-      usersData.push({
-        userId: uid,
-        email: email,
-        phone: user.phone || '',
-        businessName: user.businessName || 'Business Owner',
-        createdAt: user.createdAt || sub.trialStartDate || new Date().toISOString(),
-        ...sub,
-        daysRemaining,
-        isTrialExpired
-      });
-    });
-
-    if (usersData.length === 0) {
-      const now = new Date();
-      usersData.push({
-        userId: tenantId,
-        email: 'owner@billvyapar.com',
-        businessName: 'BillVyapar Store',
-        createdAt: now.toISOString(),
-        plan: 'FREE_TRIAL',
-        status: 'ACTIVE',
-        trialStartDate: now.toISOString(),
-        trialEndDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
-        isPro: true,
-        daysRemaining: 15,
-        isTrialExpired: false
-      });
-    }
-
-    saveLocalStore(localStore);
-    return Promise.resolve({ data: { success: true, data: usersData } });
-  }
-
-  // Handling Fallback Reads
-  if (url.includes('/reports/dashboard-stats')) {
-    const stats = calculateStatsFromInvoices(userInvoices);
-    return Promise.resolve({ data: { success: true, data: stats } });
-  }
-
-  if (url.includes('/reports/gstr1')) {
-    const urlObj = new URL('http://dummy.com' + url);
-    const monthParam = urlObj.searchParams.get('month') || '';
-    const gstr1 = calculateGstr1FromInvoices(userInvoices, monthParam);
-    return Promise.resolve({ data: { success: true, data: gstr1 } });
-  }
-
-  if (url.includes('/profile') && method === 'get') {
-    return Promise.resolve({ data: { success: true, data: userProfiles } });
-  }
-  if (url.includes('/items') && method === 'get') {
-    return Promise.resolve({ data: { success: true, data: userItems } });
-  }
-  if (url.includes('/customers') && method === 'get') {
-    return Promise.resolve({ data: { success: true, data: userCustomers } });
-  }
-  if (url.includes('/invoices')) {
-    if (url.includes('/next-number')) {
-      const currentCount = userInvoices.length + 1;
-      const year = new Date().getFullYear();
-      const padded = String(currentCount).padStart(4, '0');
-      const nextNum = `INV-${year}-${padded}`;
-      return Promise.resolve({ data: { success: true, nextInvoiceNumber: nextNum, count: currentCount } });
-    }
-    if (method === 'get') {
-      return Promise.resolve({ data: { success: true, data: userInvoices } });
-    }
-  }
-
-  // Handling Fallback Writes (POST/PUT/DELETE)
-  if (method === 'post' || method === 'put' || method === 'delete') {
-    try {
-      const payload = JSON.parse(config.data || '{}');
-
-      if (url.includes('/invoices')) {
-        const invId = url.split('/').pop();
-        if (method === 'post') {
-          const newInv = {
-            id: 'inv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-            ...payload,
-            createdAt: new Date().toISOString()
-          };
-          userInvoices.unshift(newInv);
-          localStore.invoices[tenantId] = userInvoices;
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, data: newInv, message: 'Invoice created successfully!' } });
-        }
-        if (method === 'put') {
-          const index = userInvoices.findIndex(i => i.id === invId || i.invoiceNumber === invId);
-          if (index !== -1) {
-            userInvoices[index] = { ...userInvoices[index], ...payload };
-            localStore.invoices[tenantId] = userInvoices;
-            saveLocalStore(localStore);
-            return Promise.resolve({ data: { success: true, data: userInvoices[index], message: 'Invoice updated!' } });
+              }
+            };
           }
-        }
-        if (method === 'delete') {
-          localStore.invoices[tenantId] = userInvoices.filter(i => i.id !== invId && i.invoiceNumber !== invId);
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, message: 'Invoice deleted!' } });
-        }
+        } catch (e) {}
       }
 
-      if (url.includes('/profile') && method === 'put') {
-        localStore.profiles[tenantId] = payload;
-        saveLocalStore(localStore);
-        return Promise.resolve({ data: { success: true, data: payload, message: 'Profile updated successfully!' } });
-      }
-
-      if (url.includes('/items')) {
-        const itemId = url.split('/').pop();
-        if (method === 'post') {
-          const newItem = { id: 'item_' + Date.now(), ...payload };
-          userItems.unshift(newItem);
-          localStore.items[tenantId] = userItems;
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, data: newItem, message: 'Item created successfully!' } });
-        }
-        if (method === 'delete') {
-          localStore.items[tenantId] = userItems.filter(i => i.id !== itemId);
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, message: 'Item deleted!' } });
-        }
-      }
-
-      if (url.includes('/customers')) {
-        const custId = url.split('/').pop();
-        if (method === 'post') {
-          const newCust = { id: 'cust_' + Date.now(), ...payload };
-          userCustomers.unshift(newCust);
-          localStore.customers[tenantId] = userCustomers;
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, data: newCust, message: 'Customer created successfully!' } });
-        }
-        if (method === 'put') {
-          const index = userCustomers.findIndex(c => c.id === custId);
-          if (index !== -1) {
-            userCustomers[index] = { ...userCustomers[index], ...payload, id: custId };
-            localStore.customers[tenantId] = userCustomers;
-            saveLocalStore(localStore);
-            return Promise.resolve({ data: { success: true, data: userCustomers[index], message: 'Customer updated successfully!' } });
-          }
-          return Promise.resolve({ data: { success: true, data: { id: custId, ...payload } } });
-        }
-        if (method === 'delete') {
-          localStore.customers[tenantId] = userCustomers.filter(c => c.id !== custId);
-          saveLocalStore(localStore);
-          return Promise.resolve({ data: { success: true, message: 'Customer deleted!' } });
-        }
-      }
-
-      if (url.includes('/contact') && method === 'post') {
-        if (!localStore.contactMessages) localStore.contactMessages = [];
-        const ticketId = 'SUP-' + Date.now().toString(36).toUpperCase();
-        const contactTicket = {
-          ticketId,
-          name: payload.name || 'Anonymous',
-          email: payload.email || '',
-          phone: payload.phone || 'N/A',
-          category: payload.category || 'General Query',
-          subject: payload.subject || '',
-          message: payload.message || '',
-          targetEmail: 'ganeshmetku7832@gmail.com',
-          createdAt: new Date().toISOString(),
-          status: 'OPEN'
-        };
-        localStore.contactMessages.unshift(contactTicket);
-        saveLocalStore(localStore);
-        return Promise.resolve({
+      // Default trial view
+      return {
+        data: {
+          success: true,
           data: {
-            success: true,
-            data: contactTicket,
-            emailSent: false,
-            message: '🎉 Support request submitted successfully! Recorded for ganeshmetku7832@gmail.com.'
+            isPro: false,
+            daysRemaining: 15,
+            isTrialExpired: false,
+            plan: 'FREE_TRIAL',
+            status: 'ACTIVE',
+            planName: '15-Day Free Trial (15 days left)'
           }
-        });
-      }
-    } catch (e) {
-      console.error('Fallback parse error:', e);
+        }
+      };
     }
-  }
 
-  return Promise.resolve({ data: { success: true, message: 'Offline action recorded' } });
-});
+    return { data: { success: true, data: null } };
+  },
+
+  async post(url, payload = {}) {
+    const user = await getAuthenticatedUser();
+    const offlineStore = getOfflineStore();
+
+    // 1. Create Customer
+    if (url.includes('/customers')) {
+      const newCust = {
+        id: 'cust_' + Date.now(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      };
+
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('customers')
+            .insert({
+              user_id: user.id,
+              name: payload.name,
+              gstin: payload.gstin || '',
+              state_code: payload.stateCode || '27',
+              state_name: payload.stateName || 'Maharashtra',
+              phone: payload.phone || '',
+              email: payload.email || '',
+              address_line1: payload.addressLine1 || '',
+              city: payload.city || '',
+              pincode: payload.pincode || '',
+              shipping_address_line1: payload.shippingAddressLine1 || payload.addressLine1 || '',
+              shipping_city: payload.shippingCity || payload.city || '',
+              shipping_state_code: payload.shippingStateCode || payload.stateCode || '27',
+              shipping_pincode: payload.shippingPincode || payload.pincode || ''
+            })
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapCustomerFromDb(data), message: 'Party added successfully!' } };
+          }
+        } catch (e) {
+          console.warn('Customer create fallback:', e);
+        }
+      }
+
+      offlineStore.customers.unshift(newCust);
+      saveOfflineStore(offlineStore);
+      setSyncStatus('SAVED_LOCALLY');
+      return { data: { success: true, data: newCust, message: 'Party saved locally.' } };
+    }
+
+    // 2. Create Item
+    if (url.includes('/items')) {
+      const newItem = {
+        id: 'item_' + Date.now(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      };
+
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('items')
+            .insert({
+              user_id: user.id,
+              name: payload.name,
+              hsn_code: payload.hsnCode || '',
+              price: parseFloat(payload.price) || 0,
+              purchase_price: parseFloat(payload.purchasePrice) || 0,
+              gst_rate: parseFloat(payload.gstRate) !== undefined ? parseFloat(payload.gstRate) : 18,
+              uom: payload.uom || 'Pcs',
+              item_type: payload.itemType || 'PRODUCT',
+              current_stock: parseFloat(payload.currentStock) || 0,
+              opening_stock: parseFloat(payload.openingStock) || 0,
+              low_stock_threshold: parseFloat(payload.lowStockThreshold) || 5
+            })
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapItemFromDb(data), message: 'Item saved to catalog!' } };
+          }
+        } catch (e) {
+          console.warn('Item create fallback:', e);
+        }
+      }
+
+      offlineStore.items.unshift(newItem);
+      saveOfflineStore(offlineStore);
+      setSyncStatus('SAVED_LOCALLY');
+      return { data: { success: true, data: newItem, message: 'Item saved locally.' } };
+    }
+
+    // 3. Create Invoice
+    if (url.includes('/invoices')) {
+      const newInv = {
+        id: 'inv_' + Date.now(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      };
+
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('invoices')
+            .insert({
+              user_id: user.id,
+              invoice_number: payload.invoiceNumber,
+              invoice_date: payload.invoiceDate || new Date().toISOString().split('T')[0],
+              due_date: payload.dueDate || null,
+              invoice_type: payload.invoiceType || 'TAX_INVOICE',
+              currency: payload.currency || 'INR',
+              customer: payload.customer || {},
+              business: payload.business || {},
+              items: payload.items || [],
+              transport: payload.transport || {},
+              export_details: payload.exportDetails || null,
+              original_invoice_reference: payload.originalInvoiceReference || null,
+              proforma_details: payload.proformaDetails || null,
+              subtotal: parseFloat(payload.subtotal) || 0,
+              flat_discount: parseFloat(payload.flatDiscount) || 0,
+              total_tax: parseFloat(payload.totalTax) || 0,
+              total_cgst: parseFloat(payload.totalCgst) || 0,
+              total_sgst: parseFloat(payload.totalSgst) || 0,
+              total_igst: parseFloat(payload.totalIgst) || 0,
+              round_off: parseFloat(payload.roundOff) || 0,
+              grand_total: parseFloat(payload.grandTotal) || 0,
+              paid_amount: parseFloat(payload.paidAmount) || 0,
+              balance_due: parseFloat(payload.balanceDue) || 0,
+              status: payload.status || 'UNPAID',
+              is_intra_state: payload.isIntraState !== undefined ? payload.isIntraState : true,
+              notes: payload.notes || '',
+              terms: payload.terms || ''
+            })
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Tax Invoice created successfully!' } };
+          }
+        } catch (e) {
+          console.warn('Invoice create fallback:', e);
+        }
+      }
+
+      offlineStore.invoices.unshift(newInv);
+      saveOfflineStore(offlineStore);
+      setSyncStatus('SAVED_LOCALLY');
+      return { data: { success: true, data: newInv, message: 'Invoice saved locally.' } };
+    }
+
+    // 4. Submit UTR Payment
+    if (url.includes('/subscription/submit-utr')) {
+      if (user && supabase) {
+        try {
+          await supabase
+            .from('subscriptions')
+            .upsert({
+              user_id: user.id,
+              utr_number: payload.utrNumber,
+              utr_submitted_at: new Date().toISOString(),
+              status: 'PENDING'
+            });
+          setSyncStatus('SYNCED');
+        } catch (e) {}
+      }
+      return { data: { success: true, message: '🎉 UTR Submitted! Pending Verification.' } };
+    }
+
+    // 5. Submit Support Ticket
+    if (url.includes('/contact')) {
+      const ticketId = 'SUP-' + Date.now().toString(36).toUpperCase();
+      if (supabase) {
+        try {
+          await supabase.from('contact_tickets').insert({
+            user_id: user?.id || null,
+            ticket_id: ticketId,
+            name: payload.name || 'Anonymous',
+            email: payload.email || '',
+            phone: payload.phone || '',
+            category: payload.category || 'General Support',
+            subject: payload.subject || '',
+            message: payload.message || '',
+            status: 'OPEN'
+          });
+        } catch (e) {}
+      }
+      return { data: { success: true, message: '🎉 Support ticket submitted successfully! Ticket ID: ' + ticketId } };
+    }
+
+    return { data: { success: true } };
+  },
+
+  async put(url, payload = {}) {
+    const user = await getAuthenticatedUser();
+    const offlineStore = getOfflineStore();
+
+    // 1. Update Profile
+    if (url.includes('/profile')) {
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('business_profiles')
+            .upsert({
+              user_id: user.id,
+              trade_name: payload.businessName || payload.tradeName || 'My Business',
+              legal_name: payload.legalName || '',
+              gstin: payload.gstin || '',
+              state_code: payload.stateCode || '27',
+              state_name: payload.stateName || 'Maharashtra',
+              phone: payload.phone || '',
+              email: payload.email || user.email || '',
+              address_line1: payload.addressLine1 || '',
+              city: payload.city || '',
+              pincode: payload.pincode || '',
+              bank_name: payload.bankName || '',
+              account_number: payload.accountNumber || '',
+              ifsc_code: payload.ifscCode || '',
+              branch_name: payload.branchName || '',
+              account_name: payload.accountName || '',
+              upi_id: payload.upiId || 'shop@okicici',
+              default_terms: payload.defaultTerms || '',
+              logo_url: payload.logoUrl || '',
+              updated_at: new Date().toISOString()
+            })
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            const profile = mapProfileFromDb(data);
+            offlineStore.profile = profile;
+            saveOfflineStore(offlineStore);
+            return { data: { success: true, data: profile, message: 'Profile updated successfully!' } };
+          }
+        } catch (e) {
+          console.warn('Profile update fallback:', e);
+        }
+      }
+
+      offlineStore.profile = payload;
+      saveOfflineStore(offlineStore);
+      setSyncStatus('SAVED_LOCALLY');
+      return { data: { success: true, data: payload, message: 'Profile updated locally.' } };
+    }
+
+    // 2. Update Customer
+    if (url.includes('/customers/')) {
+      const custId = url.split('/').pop();
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('customers')
+            .update({
+              name: payload.name,
+              gstin: payload.gstin || '',
+              state_code: payload.stateCode || '27',
+              state_name: payload.stateName || 'Maharashtra',
+              phone: payload.phone || '',
+              email: payload.email || '',
+              address_line1: payload.addressLine1 || '',
+              city: payload.city || '',
+              pincode: payload.pincode || '',
+              shipping_address_line1: payload.shippingAddressLine1 || payload.addressLine1 || '',
+              shipping_city: payload.shippingCity || payload.city || '',
+              shipping_state_code: payload.shippingStateCode || payload.stateCode || '27',
+              shipping_pincode: payload.shippingPincode || payload.pincode || '',
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', custId)
+            .eq('user_id', user.id)
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapCustomerFromDb(data), message: 'Party updated!' } };
+          }
+        } catch (e) {}
+      }
+
+      const idx = offlineStore.customers.findIndex(c => c.id === custId);
+      if (idx !== -1) {
+        offlineStore.customers[idx] = { ...offlineStore.customers[idx], ...payload };
+        saveOfflineStore(offlineStore);
+      }
+      return { data: { success: true, message: 'Party updated.' } };
+    }
+
+    // 3. Update Item (Stock or details)
+    if (url.includes('/items/')) {
+      const itemId = url.split('/').pop();
+      if (user && supabase) {
+        try {
+          const updateObj = { updated_at: new Date().toISOString() };
+          if (payload.name) updateObj.name = payload.name;
+          if (payload.hsnCode !== undefined) updateObj.hsn_code = payload.hsnCode;
+          if (payload.price !== undefined) updateObj.price = parseFloat(payload.price) || 0;
+          if (payload.purchasePrice !== undefined) updateObj.purchase_price = parseFloat(payload.purchasePrice) || 0;
+          if (payload.gstRate !== undefined) updateObj.gst_rate = parseFloat(payload.gstRate) || 0;
+          if (payload.uom) updateObj.uom = payload.uom;
+          if (payload.currentStock !== undefined) updateObj.current_stock = parseFloat(payload.currentStock) || 0;
+          if (payload.stockHistory) updateObj.stock_history = payload.stockHistory;
+
+          const { data, error } = await supabase
+            .from('items')
+            .update(updateObj)
+            .eq('id', itemId)
+            .eq('user_id', user.id)
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapItemFromDb(data), message: 'Item updated!' } };
+          }
+        } catch (e) {}
+      }
+
+      const idx = offlineStore.items.findIndex(i => i.id === itemId);
+      if (idx !== -1) {
+        offlineStore.items[idx] = { ...offlineStore.items[idx], ...payload };
+        saveOfflineStore(offlineStore);
+      }
+      return { data: { success: true, message: 'Item updated.' } };
+    }
+
+    // 4. Update Invoice
+    if (url.includes('/invoices/')) {
+      const invId = url.split('/').pop();
+      if (user && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('invoices')
+            .update({
+              status: payload.status,
+              paid_amount: parseFloat(payload.paidAmount) || 0,
+              balance_due: parseFloat(payload.balanceDue) || 0,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', invId)
+            .eq('user_id', user.id)
+            .select()
+            .single();
+
+          if (!error && data) {
+            setSyncStatus('SYNCED');
+            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Invoice updated!' } };
+          }
+        } catch (e) {}
+      }
+
+      const idx = offlineStore.invoices.findIndex(i => i.id === invId || i.invoiceNumber === invId);
+      if (idx !== -1) {
+        offlineStore.invoices[idx] = { ...offlineStore.invoices[idx], ...payload };
+        saveOfflineStore(offlineStore);
+      }
+      return { data: { success: true, message: 'Invoice updated.' } };
+    }
+
+    return { data: { success: true } };
+  },
+
+  async delete(url) {
+    const user = await getAuthenticatedUser();
+    const offlineStore = getOfflineStore();
+    const id = url.split('/').pop();
+
+    if (url.includes('/customers/')) {
+      if (user && supabase) {
+        try {
+          await supabase.from('customers').delete().eq('id', id).eq('user_id', user.id);
+          setSyncStatus('SYNCED');
+        } catch (e) {}
+      }
+      offlineStore.customers = offlineStore.customers.filter(c => c.id !== id);
+      saveOfflineStore(offlineStore);
+      return { data: { success: true, message: 'Party deleted.' } };
+    }
+
+    if (url.includes('/items/')) {
+      if (user && supabase) {
+        try {
+          await supabase.from('items').delete().eq('id', id).eq('user_id', user.id);
+          setSyncStatus('SYNCED');
+        } catch (e) {}
+      }
+      offlineStore.items = offlineStore.items.filter(i => i.id !== id);
+      saveOfflineStore(offlineStore);
+      return { data: { success: true, message: 'Item deleted.' } };
+    }
+
+    if (url.includes('/invoices/')) {
+      if (user && supabase) {
+        try {
+          await supabase.from('invoices').delete().eq('id', id).eq('user_id', user.id);
+          setSyncStatus('SYNCED');
+        } catch (e) {}
+      }
+      offlineStore.invoices = offlineStore.invoices.filter(i => i.id !== id && i.invoiceNumber !== id);
+      saveOfflineStore(offlineStore);
+      return { data: { success: true, message: 'Invoice deleted.' } };
+    }
+
+    return { data: { success: true } };
+  }
+};
 
 export default api;
