@@ -232,6 +232,14 @@ function computeGstr1(invoices = [], selectedMonth = '') {
   };
 }
 
+export function getFinancialYear(dateStr) {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  if (isNaN(d.getTime())) return '2026-2027';
+  const y = d.getFullYear();
+  const m = d.getMonth(); // 0-indexed: 0 is Jan, 3 is Apr
+  return m >= 3 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+}
+
 /**
  * Universal Direct API Handler matching axios signature
  */
@@ -535,6 +543,40 @@ const api = {
 
     // 3. Create Invoice
     if (url.includes('/invoices')) {
+      const invDate = payload.invoiceDate || new Date().toISOString().split('T')[0];
+      const targetFy = getFinancialYear(invDate);
+
+      // Duplicate Check (VAL-02): Disallow duplicate invoice number within the same Financial Year
+      let isDuplicate = false;
+      if (user && supabase) {
+        try {
+          const { data: dupCheck } = await supabase
+            .from('invoices')
+            .select('invoice_number, invoice_date')
+            .eq('user_id', user.id)
+            .eq('invoice_number', payload.invoiceNumber);
+          
+          if (dupCheck && dupCheck.length > 0) {
+            isDuplicate = dupCheck.some(inv => getFinancialYear(inv.invoice_date) === targetFy);
+          }
+        } catch (e) {}
+      }
+      
+      if (!isDuplicate && offlineStore.invoices) {
+        isDuplicate = offlineStore.invoices.some(
+          inv => inv.invoiceNumber === payload.invoiceNumber && getFinancialYear(inv.invoiceDate) === targetFy
+        );
+      }
+
+      if (isDuplicate) {
+        return {
+          data: {
+            success: false,
+            error: `Invoice number "${payload.invoiceNumber}" already exists in Financial Year ${targetFy}. Duplicate invoice numbers in the same financial year are prohibited under GST rules.`
+          }
+        };
+      }
+
       const newInv = {
         id: 'inv_' + Date.now(),
         ...payload,
@@ -579,10 +621,48 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Tax Invoice created successfully!' } };
+
+            // Inventory Stock Update (INV-01): PURCHASE_BILL adds stock; Sales invoices deduct stock
+            if (Array.isArray(payload.items) && payload.items.length > 0) {
+              const isPurchase = payload.invoiceType === 'PURCHASE_BILL';
+              const shouldAdjustStock = isPurchase || (payload.reduceStock !== false && payload.invoiceType !== 'PROFORMA_INVOICE');
+              if (shouldAdjustStock) {
+                for (const line of payload.items) {
+                  const qty = parseFloat(line.quantity) || 0;
+                  if (qty <= 0) continue;
+                  try {
+                    const { data: dbItem } = await supabase.from('items').select('id, current_stock').eq('user_id', user.id).eq('name', line.name).single();
+                    if (dbItem) {
+                      const cur = parseFloat(dbItem.current_stock) || 0;
+                      const updated = isPurchase ? (cur + qty) : Math.max(0, cur - qty);
+                      await supabase.from('items').update({ current_stock: updated }).eq('id', dbItem.id).eq('user_id', user.id);
+                    }
+                  } catch (e) {}
+                }
+              }
+            }
+
+            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Invoice created successfully!' } };
           }
         } catch (e) {
           console.warn('Invoice create fallback:', e);
+        }
+      }
+
+      // Offline stock adjustment
+      if (Array.isArray(payload.items) && payload.items.length > 0) {
+        const isPurchase = payload.invoiceType === 'PURCHASE_BILL';
+        const shouldAdjustStock = isPurchase || (payload.reduceStock !== false && payload.invoiceType !== 'PROFORMA_INVOICE');
+        if (shouldAdjustStock) {
+          for (const line of payload.items) {
+            const qty = parseFloat(line.quantity) || 0;
+            if (qty <= 0) continue;
+            const idx = offlineStore.items.findIndex(it => it.id === line.id || it.name === line.name);
+            if (idx >= 0) {
+              const cur = parseFloat(offlineStore.items[idx].currentStock) || 0;
+              offlineStore.items[idx].currentStock = isPurchase ? (cur + qty) : Math.max(0, cur - qty);
+            }
+          }
         }
       }
 
@@ -808,6 +888,29 @@ const api = {
     const user = await getAuthenticatedUser();
     const offlineStore = getOfflineStore();
     const id = url.split('/').pop();
+
+    // Account Deletion & Right to Erasure under DPDP Act 2023 (DPDP-01)
+    if (url.includes('/account') || url.includes('/profile/erase')) {
+      if (user && supabase) {
+        try {
+          await supabase.from('invoices').delete().eq('user_id', user.id);
+          await supabase.from('customers').delete().eq('user_id', user.id);
+          await supabase.from('items').delete().eq('user_id', user.id);
+          await supabase.from('subscriptions').delete().eq('user_id', user.id);
+          await supabase.from('business_profiles').delete().eq('user_id', user.id);
+          await supabase.from('contact_tickets').delete().eq('user_id', user.id);
+          await supabase.auth.signOut();
+        } catch (e) {
+          console.warn('Account deletion error:', e);
+        }
+      }
+      localStorage.removeItem('billvyapar_cloud_db_v2');
+      localStorage.removeItem('billvyapar_offline_cache_v3');
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('billvyapar_') || k.startsWith('sb-')) localStorage.removeItem(k);
+      });
+      return { data: { success: true, message: 'Your account and all associated GST records have been permanently erased.' } };
+    }
 
     if (url.includes('/customers/')) {
       if (user && supabase) {

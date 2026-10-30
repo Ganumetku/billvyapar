@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES, getStateFromGSTIN } from '../utils/gstStateCodes';
+import { validateGSTIN } from '../utils/gstinValidator';
 import { 
   Building2, 
   MapPin, 
@@ -42,8 +43,14 @@ export default function BusinessProfile() {
   const [businessName, setBusinessName] = useState('');
   const [legalName, setLegalName] = useState('');
   const [gstin, setGstin] = useState('');
+  const [gstinWarning, setGstinWarning] = useState('');
   const [stateCode, setStateCode] = useState('27');
   const [stateName, setStateName] = useState('Maharashtra');
+
+  // DPDP Act 2023 Account Erasure (DPDP-01)
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Contact Details
   const [phone, setPhone] = useState('');
@@ -132,6 +139,38 @@ export default function BusinessProfile() {
         setStateName(foundState.name);
       }
     }
+
+    if (val.length === 15) {
+      const code = val.length >= 2 ? val.substring(0, 2) : stateCode;
+      const valRes = validateGSTIN(val, code);
+      if (!valRes.isValid) {
+        setGstinWarning(valRes.error);
+      } else {
+        setGstinWarning('');
+      }
+    } else if (val.length > 0 && val.length < 15) {
+      setGstinWarning(`GSTIN must be 15 characters (${val.length}/15 entered)`);
+    } else {
+      setGstinWarning('');
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText !== 'DELETE') {
+      setError('Please type DELETE in capital letters to confirm account erasure');
+      return;
+    }
+    try {
+      setDeletingAccount(true);
+      const res = await api.delete('/account');
+      if (res.data?.success) {
+        window.location.href = '/login';
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to erase account data');
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   const handleNewGstinChange = (e) => {
@@ -172,6 +211,14 @@ export default function BusinessProfile() {
     if (!businessName || !businessName.trim()) {
       setError('Trade Business Name is required');
       return;
+    }
+
+    if (gstin && gstin.trim()) {
+      const gstinVal = validateGSTIN(gstin.trim(), stateCode);
+      if (!gstinVal.isValid) {
+        setError(`Invalid Business GSTIN: ${gstinVal.error}`);
+        return;
+      }
     }
 
     try {
@@ -370,15 +417,27 @@ export default function BusinessProfile() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1 text-xs">GSTIN (15 Digits)</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-slate-700 font-bold text-xs">GSTIN (15 Digits)</label>
+                    {gstin.length === 15 && !gstinWarning && (
+                      <span className="text-[10px] text-emerald-600 font-bold">✓ Valid GSTIN</span>
+                    )}
+                  </div>
                   <input
                     type="text"
                     maxLength={15}
                     value={gstin}
                     onChange={handleGstinChange}
                     placeholder="e.g. 27AAAAA0000A1Z5"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono uppercase focus:outline-none focus:border-indigo-500"
+                    className={`w-full px-3.5 py-2 rounded-xl bg-slate-50 border text-slate-900 text-sm font-mono uppercase focus:outline-none focus:border-indigo-500 ${
+                      gstinWarning ? 'border-amber-400 bg-amber-50/20' : 'border-slate-200'
+                    }`}
                   />
+                  {gstinWarning && (
+                    <p className="text-[10px] text-amber-600 font-semibold mt-1">
+                      ⚠️ {gstinWarning}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -593,6 +652,29 @@ export default function BusinessProfile() {
             </div>
 
           </form>
+
+          {/* Danger Zone: DPDP Act 2023 Account Erasure (DPDP-01) */}
+          <div className="bg-red-50/70 border border-red-200 rounded-2xl p-6 space-y-3">
+            <h3 className="text-sm font-bold text-red-900 flex items-center gap-2">
+              <Trash2 className="w-4 h-4 text-red-600" />
+              Danger Zone: Account &amp; Data Erasure (DPDP Act 2023)
+            </h3>
+            <p className="text-xs text-red-700 leading-relaxed">
+              Under the Digital Personal Data Protection Act 2023, you have the statutory right to erasure. Clicking below will permanently wipe your account credentials, business profiles, client directory, product catalog, and all issued invoices from our database. This action is irreversible.
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteConfirmText('');
+                  setShowDeleteModal(true);
+                }}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition-colors shadow-xs"
+              >
+                Permanently Delete My Account &amp; Erase All Records
+              </button>
+            </div>
+          </div>
         </>
       )}
 
@@ -806,6 +888,52 @@ export default function BusinessProfile() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* DPDP Act 2023 Account Erasure Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-red-200 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-red-600">
+              <AlertCircle className="w-6 h-6 shrink-0" />
+              <h3 className="text-base font-bold text-slate-900">Erase All Account &amp; Tax Data?</h3>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This will permanently delete your user account and all data associated with it (invoices, customers, items, subscriptions). <strong>This cannot be undone.</strong>
+            </p>
+            <div className="p-3 bg-red-50 rounded-xl border border-red-100 text-xs text-red-800 space-y-1.5">
+              <span className="block font-bold">Please confirm by typing &quot;DELETE&quot; below:</span>
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="DELETE"
+                className="w-full px-3 py-2 bg-white rounded-lg border border-red-200 text-slate-900 text-xs font-mono font-bold tracking-wider focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeleteConfirmText('');
+                }}
+                disabled={deletingAccount}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={deleteConfirmText !== 'DELETE' || deletingAccount}
+                className="px-5 py-2 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition-colors shadow-xs disabled:opacity-50"
+              >
+                {deletingAccount ? 'Erasing...' : 'Confirm Permanent Deletion'}
+              </button>
+            </div>
           </div>
         </div>
       )}

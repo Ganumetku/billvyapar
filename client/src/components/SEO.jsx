@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-const SITE_URL = 'https://billvyapar.vercel.app';
+const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || 'https://billvyapar-gst.vercel.app');
 const DEFAULT_TITLE = 'BillVyapar - Free GST Invoice Generator, Inventory & Billing Software India';
 const DEFAULT_DESCRIPTION = 'Free GST invoice generator & billing software for Indian SMEs and businesses. Instant PDF invoicing, GSTR-1 JSON export, E-Way Bill generator, inventory stock tracking, multi-business management, and UPI payment QR codes.';
 const DEFAULT_KEYWORDS = 'GST invoice generator, free GST billing software India, online invoice maker, GSTR-1 JSON export, E-Way bill JSON, inventory management software, multi-business GST billing, UPI QR code invoice';
@@ -75,7 +75,9 @@ export default function SEO({
     setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'BillVyapar GST Billing');
     setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImage);
 
-    const currentUrl = canonicalUrl || (typeof window !== 'undefined' ? window.location.href : SITE_URL);
+    const currentUrl = canonicalUrl
+      ? (canonicalUrl.replace('https://billvyapar.vercel.app', 'https://billvyapar-gst.vercel.app'))
+      : (typeof window !== 'undefined' ? window.location.href : SITE_URL);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
 
     // Twitter Card Tags

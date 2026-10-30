@@ -145,6 +145,8 @@ export async function generateInvoicePDF(invoice) {
   rightY += 4;
   doc.text(`Place of Supply: ${customer.stateName || business.stateName || 'Maharashtra'} (${customer.stateCode || business.stateCode || '27'})`, 196, rightY, { align: 'right' });
   rightY += 4;
+  doc.text(`Reverse Charge (RCM): ${invoice.reverseCharge ? 'Yes' : 'No'}`, 196, rightY, { align: 'right' });
+  rightY += 4;
 
   // Status Badge in Meta
   if (invoice.status) {
@@ -330,7 +332,16 @@ export async function generateInvoicePDF(invoice) {
     }
   });
 
-  const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? (doc.lastAutoTable.finalY + 5) : 140;
+  let finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? (doc.lastAutoTable.finalY + 5) : 140;
+  const pageHeight = doc.internal.pageSize.getHeight(); // 297 mm for A4
+
+  // Multi-Page Protection (PDF-01):
+  // Check if remaining vertical space is enough for Totals block + Bank card + Signatory (~78mm).
+  // If table spans near bottom, cleanly add a new page for the totals & closing signature block.
+  if (finalY + 78 > pageHeight - 15) {
+    doc.addPage();
+    finalY = 22; // Start fresh at the top of the new page
+  }
 
   // 7. Summary & Totals Block
   const sumWidth = 84;
@@ -478,11 +489,16 @@ export async function generateInvoicePDF(invoice) {
   doc.setTextColor(...secondaryColor);
   doc.text('Authorized Signatory', 196, footerY + 18, { align: 'right' });
 
-  // 10. Bottom Footer Note
-  doc.setFontSize(6.5);
-  doc.setFont('helvetica', 'italic');
-  doc.setTextColor(148, 163, 184);
-  doc.text('This is a computer generated document generated via BillVyapar. Valid without physical signature.', 105, 290, { align: 'center' });
+  // 10. Multi-Page Footer & Numbering ("Page X of Y")
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFontSize(6.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(148, 163, 184);
+    doc.text('This is a computer generated document generated via BillVyapar. Valid without physical signature.', 105, 290, { align: 'center' });
+    doc.text(`Page ${p} of ${totalPages}`, 196, 290, { align: 'right' });
+  }
 
   return doc;
 }

@@ -61,6 +61,17 @@ export default function Reports() {
   const [businessProfile, setBusinessProfile] = useState(null);
   const [loading, setLoading] = useState(initialInvoices.length === 0);
 
+  // Financial Year Selection (REP-01)
+  const getDefaultFy = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const startY = m >= 3 ? y : y - 1;
+    return `${startY}-${startY + 1}`;
+  };
+
+  const [selectedFy, setSelectedFy] = useState(getDefaultFy());
+
   // Period / Date Filters
   const [periodFilter, setPeriodFilter] = useState('THIS_MONTH'); // 'THIS_MONTH' | 'LAST_MONTH' | 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'FY' | 'ALL' | 'CUSTOM'
   const [customStartDate, setCustomStartDate] = useState('');
@@ -100,6 +111,10 @@ export default function Reports() {
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth(); // 0-indexed
 
+    const [fyStartYearStr, fyEndYearStr] = (selectedFy || '2026-2027').split('-');
+    const fyStartYear = parseInt(fyStartYearStr, 10) || currentYear;
+    const fyEndYear = parseInt(fyEndYearStr, 10) || (fyStartYear + 1);
+
     return invoices.filter(inv => {
       if (periodFilter === 'ALL') return true;
 
@@ -116,30 +131,26 @@ export default function Reports() {
         return invDate.getMonth() === lastMonth && invDate.getFullYear() === lastMonthYear;
       }
 
-      // Financial Year Quarters (Apr-Mar)
-      // Q1: Apr-Jun (months 3, 4, 5)
-      // Q2: Jul-Sep (months 6, 7, 8)
-      // Q3: Oct-Dec (months 9, 10, 11)
-      // Q4: Jan-Mar (months 0, 1, 2)
+      // Financial Year Quarters (Apr-Mar) based on selectedFy
       const m = invDate.getMonth();
       const yr = invDate.getFullYear();
 
       if (periodFilter === 'Q1') {
-        return (m >= 3 && m <= 5) && (yr === currentYear);
+        return (m >= 3 && m <= 5) && (yr === fyStartYear);
       }
       if (periodFilter === 'Q2') {
-        return (m >= 6 && m <= 8) && (yr === currentYear);
+        return (m >= 6 && m <= 8) && (yr === fyStartYear);
       }
       if (periodFilter === 'Q3') {
-        return (m >= 9 && m <= 11) && (yr === currentYear);
+        return (m >= 9 && m <= 11) && (yr === fyStartYear);
       }
       if (periodFilter === 'Q4') {
-        return (m >= 0 && m <= 2) && (yr === currentYear || yr === currentYear + 1);
+        return (m >= 0 && m <= 2) && (yr === fyEndYear);
       }
 
       if (periodFilter === 'FY') {
-        const fyStart = new Date(currentMonth >= 3 ? currentYear : currentYear - 1, 3, 1);
-        const fyEnd = new Date(currentMonth >= 3 ? currentYear + 1 : currentYear, 2, 31, 23, 59, 59);
+        const fyStart = new Date(fyStartYear, 3, 1);
+        const fyEnd = new Date(fyEndYear, 2, 31, 23, 59, 59);
         return invDate >= fyStart && invDate <= fyEnd;
       }
 
@@ -151,7 +162,7 @@ export default function Reports() {
 
       return true;
     });
-  }, [invoices, periodFilter, customStartDate, customEndDate]);
+  }, [invoices, periodFilter, selectedFy, customStartDate, customEndDate]);
 
   // Financial & Tax Calculations
   const metrics = useMemo(() => {
@@ -170,13 +181,16 @@ export default function Reports() {
     let b2cCount = 0;
     let cdnrCount = 0;
 
-    // Rate Slabs Aggregation
+    // Rate Slabs Aggregation (including GST 2.0 slabs)
     const slabs = {
       0: { slab: '0%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
+      0.25: { slab: '0.25%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
+      3: { slab: '3%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
       5: { slab: '5%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
       12: { slab: '12%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
       18: { slab: '18%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
-      28: { slab: '28%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 }
+      28: { slab: '28%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 },
+      40: { slab: '40%', taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 }
     };
 
     // HSN Aggregation
@@ -214,7 +228,10 @@ export default function Reports() {
 
       // Line items breakdown
       (inv.items || []).forEach(it => {
-        const rate = Math.round(parseFloat(it.gstRate) || 0);
+        const rate = parseFloat(it.gstRate) || 0;
+        if (!slabs[rate]) {
+          slabs[rate] = { slab: `${rate}%`, taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 };
+        }
         const txval = parseFloat(it.taxableValue) || 0;
         const taxAmt = Math.round(txval * (rate / 100) * 100) / 100;
         const cgst = isInter ? 0 : Math.round((taxAmt / 2) * 100) / 100;
@@ -365,49 +382,74 @@ export default function Reports() {
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <Calendar className="w-4 h-4 text-slate-400" />
-          <span className="font-bold text-slate-700">Filing Period:</span>
+          <span className="font-bold text-slate-700">Financial Year:</span>
           
+          <select
+            value={selectedFy}
+            onChange={(e) => setSelectedFy(e.target.value)}
+            className="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="2026-2027">FY 2026-27</option>
+            <option value="2025-2026">FY 2025-26</option>
+            <option value="2024-2025">FY 2024-25</option>
+            <option value="2023-2024">FY 2023-24</option>
+          </select>
+
+          <div className="h-5 w-[1px] bg-slate-200 mx-1 hidden sm:block"></div>
+
           <button
             onClick={() => setPeriodFilter('THIS_MONTH')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'THIS_MONTH' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'THIS_MONTH' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             This Month
           </button>
           <button
             onClick={() => setPeriodFilter('LAST_MONTH')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'LAST_MONTH' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'LAST_MONTH' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             Last Month
           </button>
           <button
             onClick={() => setPeriodFilter('Q1')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q1' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q1' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             Q1 (Apr-Jun)
           </button>
           <button
             onClick={() => setPeriodFilter('Q2')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q2' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q2' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             Q2 (Jul-Sep)
           </button>
           <button
+            onClick={() => setPeriodFilter('Q3')}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q3' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+          >
+            Q3 (Oct-Dec)
+          </button>
+          <button
+            onClick={() => setPeriodFilter('Q4')}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'Q4' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+          >
+            Q4 (Jan-Mar)
+          </button>
+          <button
             onClick={() => setPeriodFilter('FY')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'FY' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'FY' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             Full FY
           </button>
           <button
             onClick={() => setPeriodFilter('ALL')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             All Time ({invoices.length})
           </button>
           <button
             onClick={() => setPeriodFilter('CUSTOM')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'CUSTOM' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition-colors ${periodFilter === 'CUSTOM' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
-            Custom Range...
+            Custom...
           </button>
         </div>
 

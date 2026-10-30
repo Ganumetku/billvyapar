@@ -4,6 +4,7 @@ import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { calculateInvoiceTotals, GST_RATES, getApplicableGstRates } from '../utils/gstCalculator';
+import { validateGSTIN } from '../utils/gstinValidator';
 import { 
   FilePlus, 
   User, 
@@ -48,6 +49,7 @@ const CURRENCIES = [
 
 const INVOICE_TYPES = [
   { id: 'TAX_INVOICE', label: 'Tax Invoice', desc: 'Standard GST B2B/B2C invoice', icon: '📄', color: 'indigo' },
+  { id: 'PURCHASE_BILL', label: 'Purchase Bill', desc: 'Inward supply from vendor (adds stock to inventory)', icon: '📥', color: 'teal' },
   { id: 'BILL_OF_SUPPLY', label: 'Bill of Supply', desc: 'Composition dealers / exempt goods (0% tax)', icon: '📋', color: 'emerald' },
   { id: 'EXPORT_INVOICE', label: 'Export Invoice', desc: 'Zero-rated LUT / IGST with foreign currency', icon: '🚢', color: 'cyan' },
   { id: 'PROFORMA_INVOICE', label: 'Proforma Invoice', desc: 'Quotation / Commercial estimate', icon: '📑', color: 'purple' },
@@ -83,6 +85,10 @@ export default function CreateInvoice() {
   const [originalInvoiceNo, setOriginalInvoiceNo] = useState('');
   const [originalInvoiceDate, setOriginalInvoiceDate] = useState('');
   const [reasonForNote, setReasonForNote] = useState('Sales Return');
+
+  // Reverse Charge (RCM - Section 9(3)/9(4))
+  const [reverseCharge, setReverseCharge] = useState(false);
+  const [gstinValidationWarning, setGstinValidationWarning] = useState('');
 
   // Proforma Specific Fields
   const [proformaValidityDays, setProformaValidityDays] = useState('30');
@@ -307,6 +313,20 @@ export default function CreateInvoice() {
         }
       }
     }
+
+    if (val.length === 15) {
+      const stateToCheck = val.length >= 2 ? val.substring(0, 2) : customerStateCode;
+      const valRes = validateGSTIN(val, stateToCheck);
+      if (!valRes.isValid) {
+        setGstinValidationWarning(valRes.error);
+      } else {
+        setGstinValidationWarning('');
+      }
+    } else if (val.length > 0 && val.length < 15) {
+      setGstinValidationWarning(`GSTIN must be 15 characters (${val.length}/15 entered)`);
+    } else {
+      setGstinValidationWarning('');
+    }
   };
 
   const handleAddItemRow = () => {
@@ -396,6 +416,14 @@ export default function CreateInvoice() {
     if ((invoiceType === 'CREDIT_NOTE' || invoiceType === 'DEBIT_NOTE') && !originalInvoiceNo.trim()) {
       setError('Original Invoice Number reference is mandatory for Credit/Debit Notes');
       return;
+    }
+
+    if (customerGstin && customerGstin.trim()) {
+      const gstinVal = validateGSTIN(customerGstin.trim(), customerStateCode);
+      if (!gstinVal.isValid) {
+        setError(`Invalid Party GSTIN: ${gstinVal.error}`);
+        return;
+      }
     }
 
     try {
@@ -496,6 +524,7 @@ export default function CreateInvoice() {
         paidAmount: calculatedPaid,
         balanceDue: calculatedBalance,
         status: calculatedStatus,
+        reverseCharge: Boolean(reverseCharge),
         reduceStock,
         notes,
         terms
@@ -503,11 +532,13 @@ export default function CreateInvoice() {
 
       const res = await api.post('/invoices', invoicePayload);
 
-      if (res.data.success) {
+      if (res.data?.success) {
         setSuccess('🎉 Document generated successfully!');
         setTimeout(() => {
           navigate('/invoices');
         }, 1200);
+      } else {
+        setError(res.data?.error || 'Failed to save document. Please verify all details.');
       }
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to save invoice');
@@ -586,7 +617,7 @@ export default function CreateInvoice() {
         </div>
 
         {/* Invoice Meta Bar */}
-        <div className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-xs">
+        <div className="flex flex-wrap items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-xs">
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Doc Number</span>
             <input
@@ -605,6 +636,18 @@ export default function CreateInvoice() {
               onChange={(e) => setInvoiceDate(e.target.value)}
               className="text-slate-700 focus:outline-none bg-transparent text-xs"
             />
+          </div>
+          <div className="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
+          <div className="flex items-center gap-1.5 pl-1">
+            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={reverseCharge}
+                onChange={(e) => setReverseCharge(e.target.checked)}
+                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+              />
+              <span className="text-[11px] font-bold text-slate-700">RCM (Reverse Charge)</span>
+            </label>
           </div>
         </div>
       </div>
@@ -828,7 +871,7 @@ export default function CreateInvoice() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-3">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <User className="w-4 h-4 text-indigo-600" />
-              Bill To (Party / Customer Details)
+              {invoiceType === 'PURCHASE_BILL' ? 'Bill From (Vendor / Supplier Details)' : 'Bill To (Party / Customer Details)'}
             </h3>
 
             {/* Quick Autocomplete Search Dropdown */}
@@ -911,31 +954,49 @@ export default function CreateInvoice() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-slate-700 font-bold mb-1 text-xs">Party Trade Name *</label>
+              <label className="block text-slate-700 font-bold mb-1 text-xs">
+                {invoiceType === 'PURCHASE_BILL' ? 'Vendor / Supplier Name *' : 'Party Trade Name *'}
+              </label>
               <input
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Ramesh Traders"
+                placeholder={invoiceType === 'PURCHASE_BILL' ? 'e.g. ABC Wholesalers Ltd' : 'e.g. Ramesh Traders'}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1 text-xs">Customer GSTIN (15 Digits)</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-slate-700 font-bold text-xs">
+                  {invoiceType === 'PURCHASE_BILL' ? 'Vendor GSTIN (15 Digits)' : 'Customer GSTIN (15 Digits)'}
+                </label>
+                {customerGstin.length === 15 && !gstinValidationWarning && (
+                  <span className="text-[10px] text-emerald-600 font-bold">✓ Valid GSTIN</span>
+                )}
+              </div>
               <input
                 type="text"
                 maxLength={15}
                 value={customerGstin}
                 onChange={handleGstinChange}
                 placeholder="e.g. 27AAAAA0000A1Z5"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+                className={`w-full px-3 py-2 rounded-xl bg-slate-50 border text-slate-900 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500 ${
+                  gstinValidationWarning ? 'border-amber-400 bg-amber-50/20' : 'border-slate-200'
+                }`}
               />
+              {gstinValidationWarning && (
+                <p className="text-[10px] text-amber-600 font-semibold mt-1">
+                  ⚠️ {gstinValidationWarning}
+                </p>
+              )}
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1 text-xs">Place of Supply (State)</label>
+              <label className="block text-slate-700 font-bold mb-1 text-xs">
+                {invoiceType === 'PURCHASE_BILL' ? 'Supplier State (Place of Supply)' : 'Place of Supply (State)'}
+              </label>
               <select
                 value={customerStateCode}
                 onChange={(e) => {
@@ -1374,6 +1435,28 @@ export default function CreateInvoice() {
           </div>
         </div>
 
+        {/* E-Way Bill Advisory Banner (EWB-01) */}
+        {grandTotal >= 50000 && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-xs">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <span className="text-xl">🚚</span>
+              <div>
+                <span className="font-extrabold text-amber-950">E-Way Bill Advisory (Rule 138): </span>
+                Invoice value is <strong className="font-mono">{currency} {grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong> (≥ ₹50,000 threshold). Generating an E-Way Bill on the GST Portal is mandatory before transporting goods.
+              </div>
+            </div>
+            {!showTransportFields && (
+              <button
+                type="button"
+                onClick={() => setShowTransportFields(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex-shrink-0 transition-colors shadow-xs"
+              >
+                + Fill Transport Details
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Section 3: Transport & E-Way Bill Consignment Details */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1491,10 +1574,16 @@ export default function CreateInvoice() {
               onChange={(e) => setReduceStock(e.target.checked)}
               className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
             />
-            <span>📦 Automatically deduct items quantity from Inventory Stock</span>
+            <span>
+              {invoiceType === 'PURCHASE_BILL'
+                ? '📥 Automatically ADD items quantity to Inventory Stock (Inward Supply)'
+                : '📦 Automatically deduct items quantity from Inventory Stock'}
+            </span>
           </label>
           <span className="text-[11px] text-indigo-700 font-semibold">
-            {reduceStock ? '✓ Live stock deduction active upon invoice generation' : 'Stock deduction skipped'}
+            {invoiceType === 'PURCHASE_BILL'
+              ? (reduceStock ? '✓ Stock will be credited upon inward bill creation' : 'Stock addition skipped')
+              : (reduceStock ? '✓ Live stock deduction active upon invoice generation' : 'Stock deduction skipped')}
           </span>
         </div>
 
