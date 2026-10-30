@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { calculateInvoiceTotals, GST_RATES, roundToTwo } from '../gstCalculator.js';
+import { 
+  calculateInvoiceTotals, 
+  GST_RATES, 
+  GST_RATES_LEGACY, 
+  getApplicableGstRates, 
+  roundToTwo 
+} from '../gstCalculator.js';
 
 // ─── Helper: single-item invoice shortcut ────────────────────────────────────
 function calcSingleItem(overrides = {}, invoiceOverrides = {}) {
@@ -39,6 +45,19 @@ describe('GST 2.0 Rate Slabs', () => {
   it('should NOT contain abolished 12% or 28% rates', () => {
     expect(GST_RATES).not.toContain(12);
     expect(GST_RATES).not.toContain(28);
+  });
+
+  it('allows legacy 12% and 28% rates for pre-Sep 2025 backdated invoices', () => {
+    const legacyRates = getApplicableGstRates('2024-08-15');
+    expect(legacyRates).toEqual([0, 5, 12, 18, 28]);
+    expect(legacyRates).toContain(12);
+    expect(legacyRates).toContain(28);
+  });
+
+  it('enforces GST 2.0 slabs for current/future dates', () => {
+    const currentRates = getApplicableGstRates('2026-10-30');
+    expect(currentRates).toEqual([0, 0.25, 3, 5, 18, 40]);
+    expect(currentRates).not.toContain(12);
   });
 });
 
@@ -114,6 +133,7 @@ describe('Flat Discount (Section 15(3))', () => {
     expect(result.netTaxableSubtotal).toBe(8000);
     expect(result.totalTax).toBe(1440); // 8000 * 18%
     expect(result.calculatedItems[0].taxableValue).toBe(8000);
+    expect(result.grandTotal).toBe(9440); // 8000 net + 1440 tax = 9440
   });
 
   it('20% flat discount on ₹10000 → tax on ₹8000', () => {

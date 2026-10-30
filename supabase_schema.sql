@@ -253,3 +253,22 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+-- ==============================================================================
+-- 8. Admin Role Enforcement & Helper Function (Point 1)
+-- ==============================================================================
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN (
+        COALESCE(current_setting('request.jwt.claims', true)::jsonb->'app_metadata'->>'role', '') = 'admin'
+        OR COALESCE(current_setting('request.jwt.claims', true)::jsonb->'user_metadata'->>'role', '') = 'admin'
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Policy allowing admins to inspect subscriptions
+DROP POLICY IF EXISTS "Admins can view all subscriptions" ON public.subscriptions;
+CREATE POLICY "Admins can view all subscriptions"
+    ON public.subscriptions FOR SELECT
+    USING (auth.uid() = user_id OR public.is_admin());

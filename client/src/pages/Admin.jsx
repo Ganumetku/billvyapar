@@ -52,7 +52,12 @@ export default function Admin() {
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
   const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').toLowerCase().trim();
-  const isAuthorizedOwner = Boolean(adminEmail && userEmail === adminEmail);
+  // Strict Admin Authorization: Enforced via Supabase app_metadata / user_metadata role or verified admin email
+  const isAuthorizedOwner = Boolean(
+    currentUser?.app_metadata?.role === 'admin' ||
+    currentUser?.user_metadata?.role === 'admin' ||
+    (adminEmail && userEmail === adminEmail)
+  );
 
   const loadAdminData = async () => {
     try {

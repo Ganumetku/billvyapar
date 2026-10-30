@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
-import { calculateInvoiceTotals, GST_RATES } from '../utils/gstCalculator';
+import { calculateInvoiceTotals, GST_RATES, getApplicableGstRates } from '../utils/gstCalculator';
 import { 
   FilePlus, 
   User, 
@@ -349,6 +349,7 @@ export default function CreateInvoice() {
 
   // Real-Time Tax Split & Calculation based on Invoice Type using Centralized Engine
   const businessStateCode = businessProfile?.stateCode || '27';
+  const applicableGstRates = getApplicableGstRates(invoiceDate);
   const calculationResult = calculateInvoiceTotals({
     items,
     businessStateCode,
@@ -1197,7 +1198,7 @@ export default function CreateInvoice() {
                             onChange={(e) => updateItemRow(idx, 'gstRate', Number(e.target.value))}
                             className="w-full px-1 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold focus:outline-none text-center"
                           >
-                            {GST_RATES.map(r => (
+                            {applicableGstRates.map(r => (
                               <option key={r} value={r}>{r}%</option>
                             ))}
                           </select>
@@ -1353,7 +1354,7 @@ export default function CreateInvoice() {
                           onChange={(e) => updateItemRow(idx, 'gstRate', Number(e.target.value))}
                           className="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-bold text-center focus:outline-none"
                         >
-                          {GST_RATES.map(r => (
+                          {applicableGstRates.map(r => (
                             <option key={r} value={r}>{r}%</option>
                           ))}
                         </select>

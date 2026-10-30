@@ -24,7 +24,10 @@ export function AuthProvider({ children }) {
       displayName: metadata.business_name || metadata.full_name || user.email?.split('@')[0] || 'Business Owner',
       businessName: metadata.business_name || 'My Business',
       phone: metadata.phone || '',
-      createdAt: user.created_at
+      createdAt: user.created_at,
+      app_metadata: user.app_metadata || {},
+      user_metadata: user.user_metadata || {},
+      role: user.app_metadata?.role || user.user_metadata?.role || 'user'
     };
   };
 

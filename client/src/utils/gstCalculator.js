@@ -12,7 +12,7 @@
  * @module gstCalculator
  */
 
-// ─── GST 2.0 Rate Slabs (verified Oct 2026) ────────────────────────────────
+// ─── GST 2.0 Rate Slabs (effective 22 Sep 2025) ─────────────────────────────
 // 0%     — Exempt / Nil
 // 0.25%  — Rough diamonds, semi-polished stones
 // 3%     — Gold, silver, platinum jewelry
@@ -20,7 +20,29 @@
 // 18%    — Standard rate (most goods & services)
 // 40%    — Demerit / luxury (replaced old 28% + compensation cess)
 // ─────────────────────────────────────────────────────────────────────────────
+export const GST_2_0_EFFECTIVE_DATE = '2025-09-22';
 export const GST_RATES = [0, 0.25, 3, 5, 18, 40];
+export const GST_RATES_LEGACY = [0, 5, 12, 18, 28];
+
+/**
+ * Returns legally applicable GST slabs based on the transaction / invoice date.
+ * Transactions prior to 22 Sep 2025 permit legacy 12% and 28% slabs.
+ * Current and future transactions use rationalized GST 2.0 slabs.
+ *
+ * @param {string} invoiceDateStr - ISO date string (YYYY-MM-DD)
+ * @returns {number[]} Array of permitted GST percentage slabs
+ */
+export function getApplicableGstRates(invoiceDateStr) {
+  if (!invoiceDateStr) return GST_RATES;
+  try {
+    const invDate = new Date(invoiceDateStr);
+    const cutoff = new Date(GST_2_0_EFFECTIVE_DATE);
+    if (!isNaN(invDate.getTime()) && invDate < cutoff) {
+      return GST_RATES_LEGACY;
+    }
+  } catch (e) {}
+  return GST_RATES;
+}
 
 /**
  * Round a number to 2 decimal places (standard paise rounding)
