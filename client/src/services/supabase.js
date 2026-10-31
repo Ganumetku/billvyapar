@@ -1,7 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const getNormalizedSupabaseUrl = (url) => {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return trimmed;
+  }
+  // If user passed only the project reference id (e.g. czpkmvmqbreggumckrnm)
+  return `https://${trimmed.replace(/\.supabase\.co.*$/, '')}.supabase.co`;
+};
+
+const supabaseUrl = getNormalizedSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 // Check if credentials are valid and not placeholders
 export const isSupabaseConfigured = () => {
