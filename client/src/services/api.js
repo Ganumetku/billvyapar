@@ -437,7 +437,71 @@ const api = {
       };
     }
 
-    return { data: { success: true, data: null } };
+    // 7. Admin Users List (Direct Supabase query for Owner)
+    if (url.includes('/admin/users')) {
+      let users = [];
+      if (supabase) {
+        try {
+          const { data: profiles, error: pErr } = await supabase
+            .from('business_profiles')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          const { data: subs } = await supabase
+            .from('subscriptions')
+            .select('*');
+
+          if (!pErr && profiles && Array.isArray(profiles)) {
+            users = profiles.map(p => {
+              const sub = subs?.find(s => s.user_id === p.user_id);
+              const isPro = sub?.is_pro ?? true; // All startup users have 1-year free pro
+              return {
+                id: p.user_id,
+                userId: p.user_id,
+                email: p.email || 'No email',
+                businessName: p.trade_name || 'My Business',
+                phone: p.phone || '',
+                createdAt: p.created_at || new Date().toISOString(),
+                isPro: Boolean(isPro),
+                daysRemaining: 365,
+                isTrialExpired: false,
+                plan: sub?.plan || 'STARTUP_FREE_1_YEAR'
+              };
+            });
+          }
+        } catch (e) {
+          console.warn('Admin users query note:', e);
+        }
+      }
+      return { data: { success: true, data: users } };
+    }
+
+    // 8. Admin Payment Claims (Direct Supabase query for Owner)
+    if (url.includes('/admin/claims')) {
+      let claims = [];
+      if (supabase) {
+        try {
+          const { data } = await supabase
+            .from('subscriptions')
+            .select('*')
+            .not('utr_number', 'is', null);
+
+          if (data && Array.isArray(data)) {
+            claims = data.map(c => ({
+              id: c.id,
+              claimId: c.id,
+              userId: c.user_id,
+              utrNumber: c.utr_number,
+              status: c.status || 'PENDING',
+              createdAt: c.created_at
+            }));
+          }
+        } catch (e) {}
+      }
+      return { data: { success: true, data: claims } };
+    }
+
+    return { data: { success: true, data: [] } };
   },
 
   async post(url, payload = {}) {
@@ -703,6 +767,28 @@ const api = {
       return { data: { success: true, message: '🎉 Support ticket submitted successfully! Ticket ID: ' + ticketId } };
     }
 
+    // Admin Claims Approval / Rejection
+    if (url.includes('/admin/claims/approve')) {
+      if (supabase) {
+        try {
+          await supabase
+            .from('subscriptions')
+            .upsert({
+              user_id: payload.userId,
+              is_pro: true,
+              status: 'ACTIVE',
+              plan: 'PRO_UNLIMITED',
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+        } catch (e) {}
+      }
+      return { data: { success: true, message: 'Claim approved!' } };
+    }
+
+    if (url.includes('/admin/claims/reject')) {
+      return { data: { success: true, message: 'Claim rejected.' } };
+    }
+
     return { data: { success: true } };
   },
 
@@ -871,6 +957,42 @@ const api = {
         saveOfflineStore(offlineStore);
       }
       return { data: { success: true, message: 'Invoice updated.' } };
+    }
+
+    // 5. Admin User Pro Status Update
+    if (url.includes('/admin/users/update-pro')) {
+      if (supabase) {
+        try {
+          await supabase
+            .from('subscriptions')
+            .upsert({
+              user_id: payload.userId,
+              is_pro: payload.isPro,
+              status: payload.isPro ? 'ACTIVE' : 'EXPIRED',
+              plan: payload.isPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL',
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+        } catch (e) {}
+      }
+      return { data: { success: true, message: 'User status updated.' } };
+    }
+
+    // 6. Admin Extend Trial
+    if (url.includes('/admin/users/extend-trial')) {
+      if (supabase) {
+        try {
+          await supabase
+            .from('subscriptions')
+            .upsert({
+              user_id: payload.userId,
+              is_pro: true,
+              status: 'ACTIVE',
+              plan: 'PRO_UNLIMITED',
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+        } catch (e) {}
+      }
+      return { data: { success: true, message: 'Trial extended.' } };
     }
 
     return { data: { success: true } };

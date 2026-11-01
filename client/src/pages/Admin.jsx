@@ -66,15 +66,21 @@ export default function Admin() {
     try {
       setLoading(true);
       const res = await api.get('/admin/users');
-      if (res.data?.success) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setUsersList(res.data.data);
+      } else {
+        setUsersList([]);
       }
       const claimsRes = await api.get('/admin/claims');
-      if (claimsRes.data?.success) {
-        setPaymentClaims(claimsRes.data.data || []);
+      if (claimsRes.data?.success && Array.isArray(claimsRes.data.data)) {
+        setPaymentClaims(claimsRes.data.data);
+      } else {
+        setPaymentClaims([]);
       }
     } catch (err) {
       console.error('Admin data error:', err);
+      setUsersList([]);
+      setPaymentClaims([]);
     } finally {
       setLoading(false);
     }
@@ -166,9 +172,12 @@ export default function Admin() {
   };
 
   // Filter Users by Date Range & Search Query
-  const dateFilteredUsers = usersList.filter(u => {
-    if (!u.createdAt) return true;
-    const userDateStr = u.createdAt.split('T')[0];
+  const safeUsersList = Array.isArray(usersList) ? usersList : [];
+  const safeClaimsList = Array.isArray(paymentClaims) ? paymentClaims : [];
+
+  const dateFilteredUsers = safeUsersList.filter(u => {
+    if (!u || !u.createdAt) return true;
+    const userDateStr = String(u.createdAt).split('T')[0];
     return userDateStr >= startDate && userDateStr <= endDate;
   });
 
@@ -176,6 +185,7 @@ export default function Admin() {
   const itemsPerPage = 10;
 
   const finalFilteredUsers = dateFilteredUsers.filter(u => 
+    !u ? false :
     (u.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (u.businessName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (u.userId || u.id || '').toLowerCase().includes(searchQuery.toLowerCase())
@@ -191,9 +201,9 @@ export default function Admin() {
 
   // Revenue & Metrics Calculations for Selected Period
   const totalPeriodSignups = dateFilteredUsers.length;
-  const periodProUsers = dateFilteredUsers.filter(u => u.isPro).length;
-  const periodActiveTrials = dateFilteredUsers.filter(u => !u.isPro && !u.isTrialExpired).length;
-  const periodExpiredTrials = dateFilteredUsers.filter(u => u.isTrialExpired).length;
+  const periodProUsers = dateFilteredUsers.filter(u => u?.isPro).length;
+  const periodActiveTrials = dateFilteredUsers.filter(u => u && !u.isPro && !u.isTrialExpired).length;
+  const periodExpiredTrials = dateFilteredUsers.filter(u => u?.isTrialExpired).length;
   
   // Total Period Revenue (Pro Plan @ ₹49 / month)
   const periodRevenue = periodProUsers * 49;
@@ -238,12 +248,12 @@ export default function Admin() {
         )}
 
         {/* Pending UPI Payment Claims Section (Owner Verification) */}
-        {paymentClaims.filter(c => c.status === 'PENDING').length > 0 && (
+        {safeClaimsList.filter(c => c && c.status === 'PENDING').length > 0 && (
           <div className="bg-amber-50 rounded-2xl p-6 border-2 border-amber-300 shadow-md space-y-4 text-slate-900">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-amber-900 font-extrabold text-base">
                 <QrCode className="w-6 h-6 text-amber-700" />
-                <span>⚡ Pending UPI Payment Claims ({paymentClaims.filter(c => c.status === 'PENDING').length} Action Required)</span>
+                <span>⚡ Pending UPI Payment Claims ({safeClaimsList.filter(c => c && c.status === 'PENDING').length} Action Required)</span>
               </div>
               <span className="text-xs font-bold bg-amber-200 text-amber-900 px-3 py-1 rounded-full">
                 Manual Approval Needed
@@ -266,7 +276,7 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-amber-100 text-xs">
-                  {paymentClaims.filter(c => c.status === 'PENDING').map(claim => (
+                  {safeClaimsList.filter(c => c && c.status === 'PENDING').map(claim => (
                     <tr key={claim.id} className="hover:bg-amber-50/50 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900 flex items-center gap-1.5">
@@ -470,7 +480,7 @@ export default function Admin() {
                       const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : 15;
                       const isExpired = user.isTrialExpired;
                       const serialNo = startIndex + index + 1;
-                      const userClaim = paymentClaims.find(c => {
+                      const userClaim = safeClaimsList.find(c => {
                           if (!c) return false;
                           const cEmail = (c.email || '').toLowerCase().trim();
                           const uEmail = (user.email || '').toLowerCase().trim();
