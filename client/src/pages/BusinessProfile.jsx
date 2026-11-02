@@ -395,6 +395,35 @@ export default function BusinessProfile() {
     window.location.reload();
   };
 
+  const handleEditBiz = (biz) => {
+    if (biz.id !== activeBizId) {
+      setActiveBusiness(biz.id);
+      setActiveBizId(biz.id);
+    }
+    setBusinessName(biz.businessName || '');
+    setLegalName(biz.legalName || '');
+    setGstin(biz.gstin || '');
+    setStateCode(biz.stateCode || '27');
+    setStateName(biz.stateName || 'Maharashtra');
+    setPhone(biz.phone || '');
+    setEmail(biz.email || '');
+    setAddressLine1(biz.addressLine1 || '');
+    setAddressLine2(biz.addressLine2 || '');
+    setCity(biz.city || '');
+    setPincode(biz.pincode || '');
+    setBankName(biz.bankName || '');
+    setAccountName(biz.accountName || '');
+    setAccountNumber(biz.accountNumber || '');
+    setIfscCode(biz.ifscCode || '');
+    setBranchName(biz.branchName || '');
+    setUpiId(biz.upiId || '');
+    setLogoUrl(biz.logoUrl || '');
+    if (biz.defaultTerms) setDefaultTerms(biz.defaultTerms);
+
+    setActiveTab('PROFILE');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleDeleteBiz = (bizId, name) => {
     if (window.confirm(`Are you sure you want to remove business profile "${name}"?`)) {
       deleteBusinessProfileFromRegistry(bizId);
@@ -900,25 +929,36 @@ export default function BusinessProfile() {
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                    {isCurrent ? (
-                      <span className="text-emerald-700 font-bold flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" /> Currently Active Workspace
-                      </span>
-                    ) : (
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      {isCurrent ? (
+                        <span className="text-emerald-700 font-bold flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+                          <Check className="w-3.5 h-3.5" /> Active Workspace
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleSwitchBiz(biz.id)}
+                          className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition-colors flex items-center gap-1"
+                        >
+                          <span>Switch</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+
                       <button
-                        onClick={() => handleSwitchBiz(biz.id)}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition-colors flex items-center gap-1"
+                        onClick={() => handleEditBiz(biz)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-bold transition-colors flex items-center gap-1.5 border border-slate-200"
+                        title="Edit Business Profile details"
                       >
-                        <span>Switch to this Business</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <Edit3 className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>Edit Details</span>
                       </button>
-                    )}
+                    </div>
 
                     {!biz.isPrimary && biz.id !== 'default' && (
                       <button
                         onClick={() => handleDeleteBiz(biz.id, biz.businessName)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors ml-auto"
                         title="Remove Business Profile"
                       >
                         <Trash2 className="w-4 h-4" />
