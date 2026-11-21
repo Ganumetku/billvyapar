@@ -119,14 +119,14 @@ export default function Navbar() {
           <div className="flex items-center gap-3 shrink-0">
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
               <div className="h-8 w-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
-                BV
+                GB
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-slate-900 text-lg tracking-tight whitespace-nowrap">
-                  BillVyapar
+                  GSTBillo
                 </span>
                 <span className="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-indigo-100 whitespace-nowrap">
-                  GST 2.0
+                  BillVyapar
                 </span>
               </div>
             </Link>

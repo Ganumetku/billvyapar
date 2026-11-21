@@ -1,15 +1,16 @@
 import React, { useEffect } from 'react';
 
-const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || 'https://billvyapar-gst.vercel.app');
-const DEFAULT_TITLE = 'BillVyapar - Free GST Invoice Generator, Inventory & Billing Software India';
-const DEFAULT_DESCRIPTION = 'Free GST invoice generator & billing software for Indian SMEs and businesses. Instant PDF invoicing, GSTR-1 JSON export, E-Way Bill generator, inventory stock tracking, multi-business management, and UPI payment QR codes.';
-const DEFAULT_KEYWORDS = 'GST invoice generator, free GST billing software India, online invoice maker, GSTR-1 JSON export, E-Way bill JSON, inventory management software, multi-business GST billing, UPI QR code invoice';
+const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || 'https://gstbillo.com');
+const DEFAULT_TITLE = 'GSTBillo - Free GST Invoice Generator, Inventory & Billing Software India | BillVyapar';
+const DEFAULT_DESCRIPTION = 'Free GST invoice generator & billing software for Indian shopkeepers, SMEs, and freelancers. 20-second fast billing, instant PDF invoices, WhatsApp bill sharing, GSTR-1 JSON export, inventory tracking, and dynamic UPI payment QR codes.';
+const DEFAULT_KEYWORDS = 'GSTBillo, GST invoice generator, free GST billing software India, online invoice maker, bill banane wala app, vyapar app alternative, GSTR-1 JSON export, E-Way bill JSON, inventory management software, UPI QR code invoice';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.svg`;
 
 const DEFAULT_SOFTWARE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "BillVyapar",
+  "name": "GSTBillo",
+  "alternateName": "BillVyapar",
   "operatingSystem": "Web, iOS, Android, Windows, macOS",
   "applicationCategory": "BusinessApplication",
   "offers": {
@@ -20,15 +21,16 @@ const DEFAULT_SOFTWARE_SCHEMA = {
   "aggregateRating": {
     "@type": "AggregateRating",
     "ratingValue": "4.9",
-    "ratingCount": "1280"
+    "ratingCount": "1420"
   },
   "featureList": [
+    "20-Second Fast Billing with Live Invoice Preview",
     "Instant GST PDF Invoices & Receipts",
+    "1-Click WhatsApp & Email Invoicing with Dynamic UPI QR",
     "GSTR-1 JSON & Excel Export for GST Portal",
     "NIC E-Way Bill JSON Generation",
     "Inventory & Product Stock Tracking with Purchase Entries",
-    "Multi-Business & Multi-GSTIN Profile Management",
-    "1-Click WhatsApp & Email Invoicing with Dynamic UPI QR"
+    "Multi-Business & Multi-GSTIN Profile Management"
   ]
 };
 
@@ -72,11 +74,11 @@ export default function SEO({
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', fullTitle);
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
     setMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
-    setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'BillVyapar GST Billing');
+    setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'GSTBillo GST Billing');
     setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImage);
 
     const currentUrl = canonicalUrl
-      ? (canonicalUrl.replace('https://billvyapar.vercel.app', 'https://billvyapar-gst.vercel.app'))
+      ? (canonicalUrl.replace(/https:\/\/(billvyapar\.vercel\.app|billvyapar-gst\.vercel\.app)/g, 'https://gstbillo.com'))
       : (typeof window !== 'undefined' ? window.location.href : SITE_URL);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
 

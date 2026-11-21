@@ -16,4 +16,4 @@ Disallow: /reports/
 Disallow: /profile
 
 # Sitemap directive
-Sitemap: https://billvyapar.vercel.app/sitemap.xml
+Sitemap: https://gstbillo.com/sitemap.xml

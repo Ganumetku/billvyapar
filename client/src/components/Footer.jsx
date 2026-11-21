@@ -10,10 +10,10 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-xs shadow-sm">
-              BV
+              GB
             </div>
             <span className="font-extrabold text-slate-900 text-base tracking-tight">
-              BillVyapar
+              GSTBillo
             </span>
             <span className="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
               <Lock className="w-3 h-3 text-emerald-600" /> Secure & Encrypted
@@ -44,7 +44,7 @@ export default function Footer() {
 
         <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
           <div>
-            © {new Date().getFullYear()} BillVyapar GST Billing. All rights reserved.
+            © {new Date().getFullYear()} GSTBillo (BillVyapar). All rights reserved.
           </div>
           <div className="flex items-center gap-1">
             Made for Indian Businesses & Freelancers <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
