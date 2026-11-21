@@ -10,8 +10,11 @@ const getNormalizedSupabaseUrl = (url) => {
   return `https://${trimmed.replace(/\.supabase\.co.*$/, '')}.supabase.co`;
 };
 
-const supabaseUrl = getNormalizedSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const DEFAULT_SUPABASE_URL = 'https://czpkmvmqbreggumckrnm.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_m0rfl88FxTfi4-TImXuBVw_7BvUZIkk';
+
+const supabaseUrl = getNormalizedSupabaseUrl(import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL);
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY).trim();
 
 // Check if credentials are valid and not placeholders
 export const isSupabaseConfigured = () => {
