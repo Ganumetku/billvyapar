@@ -394,7 +394,7 @@ const api = {
       return { data: { success: true, data: gstr1 } };
     }
 
-    // 6. Subscription Status (1-Year 100% Free Startup Access)
+    // 6. Subscription Status (15-Day Free Trial & Pro Access)
     if (url.includes('/subscription/status')) {
       if (user && supabase) {
         try {
@@ -404,34 +404,41 @@ const api = {
             .eq('user_id', user.id)
             .maybeSingle();
 
+          const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'].includes((user.email || '').toLowerCase().trim());
+          const isPro = isOwner || Boolean(data?.is_pro);
+          const now = Date.now();
+          const trialEnd = data?.trial_end_date ? new Date(data.trial_end_date).getTime() : (now + 15 * 86400000);
+          const daysRemaining = isOwner ? 999 : Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)));
+          const isTrialExpired = !isPro && daysRemaining <= 0;
+
           return {
             data: {
               success: true,
               data: {
-                isPro: true,
-                daysRemaining: 365,
-                isTrialExpired: false,
-                plan: 'STARTUP_FREE_1_YEAR',
-                status: 'ACTIVE',
+                isPro,
+                daysRemaining,
+                isTrialExpired,
+                plan: isOwner ? 'PRO_UNLIMITED' : (data?.plan || (isPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL')),
+                status: isTrialExpired ? 'EXPIRED' : (data?.status || 'ACTIVE'),
                 utrNumber: data?.utr_number || null,
-                planName: '1-Year Free Startup Plan (Pro Unlimited)'
+                planName: isPro ? 'BillVyapar Pro Unlimited' : (isTrialExpired ? 'Free Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
               }
             }
           };
         } catch (e) {}
       }
 
-      // Default 1-Year Free Startup view
+      // Default fallback view
       return {
         data: {
           success: true,
           data: {
-            isPro: true,
-            daysRemaining: 365,
+            isPro: false,
+            daysRemaining: 15,
             isTrialExpired: false,
-            plan: 'STARTUP_FREE_1_YEAR',
+            plan: 'FREE_TRIAL',
             status: 'ACTIVE',
-            planName: '1-Year Free Startup Plan (Pro Unlimited)'
+            planName: '15-Day Free Trial (15 days left)'
           }
         }
       };
@@ -454,7 +461,18 @@ const api = {
           if (!pErr && profiles && Array.isArray(profiles)) {
             users = profiles.map(p => {
               const sub = subs?.find(s => s.user_id === p.user_id);
-              const isPro = sub?.is_pro ?? true; // All startup users have 1-year free pro
+              const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'].includes((p.email || '').toLowerCase().trim());
+              
+              const now = Date.now();
+              const createdAtMs = p.created_at ? new Date(p.created_at).getTime() : now;
+              const trialEnd = sub?.trial_end_date 
+                ? new Date(sub.trial_end_date).getTime() 
+                : (createdAtMs + 15 * 86400000);
+              
+              const daysRemaining = isOwner ? 999 : Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)));
+              const isPro = isOwner ? true : Boolean(sub?.is_pro);
+              const isTrialExpired = !isPro && daysRemaining <= 0;
+
               return {
                 id: p.user_id,
                 userId: p.user_id,
@@ -462,10 +480,10 @@ const api = {
                 businessName: p.trade_name || 'My Business',
                 phone: p.phone || '',
                 createdAt: p.created_at || new Date().toISOString(),
-                isPro: Boolean(isPro),
-                daysRemaining: 365,
-                isTrialExpired: false,
-                plan: sub?.plan || 'STARTUP_FREE_1_YEAR'
+                isPro: isPro,
+                daysRemaining: isOwner ? 999 : daysRemaining,
+                isTrialExpired: isTrialExpired,
+                plan: isOwner ? 'OWNER_UNLIMITED' : (sub?.plan || (isPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL'))
               };
             });
           }
@@ -484,21 +502,67 @@ const api = {
           const { data } = await supabase
             .from('subscriptions')
             .select('*')
-            .not('utr_number', 'is', null);
+            .not('utr_number', 'is', null)
+            .order('updated_at', { ascending: false });
+
+          // Also fetch profiles to decorate claims with customer email/business name
+          const { data: profiles } = await supabase
+            .from('business_profiles')
+            .select('user_id, trade_name, email, phone');
 
           if (data && Array.isArray(data)) {
-            claims = data.map(c => ({
-              id: c.id,
-              claimId: c.id,
-              userId: c.user_id,
-              utrNumber: c.utr_number,
-              status: c.status || 'PENDING',
-              createdAt: c.created_at
-            }));
+            claims = data.map(c => {
+              const userProf = profiles?.find(p => p.user_id === c.user_id);
+              return {
+                id: c.id,
+                claimId: c.id,
+                userId: c.user_id,
+                businessName: userProf?.trade_name || 'Business User',
+                email: userProf?.email || '',
+                phone: userProf?.phone || '',
+                utrNumber: c.utr_number,
+                amount: 49,
+                status: c.status || 'PENDING',
+                submittedAt: c.updated_at || c.created_at,
+                createdAt: c.created_at
+              };
+            });
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn('Admin claims fetch note:', e);
+        }
       }
       return { data: { success: true, data: claims } };
+    }
+
+    // 9. Admin Customer Support Tickets (Help Desk)
+    if (url.includes('/admin/support-tickets')) {
+      let tickets = [];
+      if (supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('contact_tickets')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (!error && data && Array.isArray(data)) {
+            tickets = data.map(t => ({
+              ticketId: t.ticket_id || t.id,
+              name: t.name || 'Customer',
+              email: t.email || '',
+              phone: t.phone || '',
+              category: t.category || 'General Support',
+              subject: t.subject || 'Support Query',
+              message: t.message || '',
+              status: t.status || 'OPEN',
+              createdAt: t.created_at
+            }));
+          }
+        } catch (e) {
+          console.warn('Admin support tickets query note:', e);
+        }
+      }
+      return { data: { success: true, data: tickets } };
     }
 
     return { data: { success: true, data: [] } };
@@ -981,18 +1045,21 @@ const api = {
     if (url.includes('/admin/users/extend-trial')) {
       if (supabase) {
         try {
+          const extensionDays = payload.days || 15;
+          const newEndDate = new Date(Date.now() + extensionDays * 86400000).toISOString();
           await supabase
             .from('subscriptions')
             .upsert({
               user_id: payload.userId,
-              is_pro: true,
+              is_pro: false,
               status: 'ACTIVE',
-              plan: 'PRO_UNLIMITED',
+              plan: 'FREE_TRIAL',
+              trial_end_date: newEndDate,
               updated_at: new Date().toISOString()
             }, { onConflict: 'user_id' });
         } catch (e) {}
       }
-      return { data: { success: true, message: 'Trial extended.' } };
+      return { data: { success: true, message: 'Trial extended by 15 days.' } };
     }
 
     return { data: { success: true } };

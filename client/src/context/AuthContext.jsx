@@ -105,7 +105,7 @@ export function AuthProvider({ children }) {
 
     if (data.user) {
       const formatted = formatUser(data.user);
-      // Ensure initial business profile is upserted
+      // Ensure initial business profile & 15-day trial subscription are upserted
       try {
         await supabase.from('business_profiles').upsert({
           user_id: data.user.id,
@@ -115,6 +115,19 @@ export function AuthProvider({ children }) {
         });
       } catch (e) {
         console.warn('Initial profile sync note:', e);
+      }
+
+      try {
+        await supabase.from('subscriptions').upsert({
+          user_id: data.user.id,
+          plan: 'FREE_TRIAL',
+          status: 'ACTIVE',
+          is_pro: false,
+          trial_start_date: new Date().toISOString(),
+          trial_end_date: new Date(Date.now() + 15 * 86400000).toISOString()
+        }, { onConflict: 'user_id' });
+      } catch (e) {
+        console.warn('Initial subscription sync note:', e);
       }
       setCurrentUser(formatted);
       return formatted;

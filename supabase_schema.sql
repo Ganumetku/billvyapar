@@ -166,11 +166,22 @@ ALTER TABLE public.contact_tickets ENABLE ROW LEVEL SECURITY;
 
 -- 1. Business Profiles RLS
 DROP POLICY IF EXISTS "Users can only access their own business profile" ON public.business_profiles;
-CREATE POLICY "Users can only access their own business profile"
+DROP POLICY IF EXISTS "Users can access own profile or admin can access all" ON public.business_profiles;
+CREATE POLICY "Users can access own profile or admin can access all"
     ON public.business_profiles FOR ALL
     TO authenticated
-    USING (auth.uid()::uuid = user_id)
-    WITH CHECK (auth.uid()::uuid = user_id);
+    USING (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    )
+    WITH CHECK (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    );
 
 -- 2. Customers RLS
 DROP POLICY IF EXISTS "Users can only access their own customers" ON public.customers;
@@ -190,19 +201,42 @@ CREATE POLICY "Users can only access their own items"
 
 -- 4. Invoices RLS
 DROP POLICY IF EXISTS "Users can only access their own invoices" ON public.invoices;
-CREATE POLICY "Users can only access their own invoices"
+DROP POLICY IF EXISTS "Users can access own invoices or admin can access all" ON public.invoices;
+CREATE POLICY "Users can access own invoices or admin can access all"
     ON public.invoices FOR ALL
     TO authenticated
-    USING (auth.uid()::uuid = user_id)
-    WITH CHECK (auth.uid()::uuid = user_id);
+    USING (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    )
+    WITH CHECK (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    );
 
 -- 5. Subscriptions RLS
 DROP POLICY IF EXISTS "Users can only access their own subscription" ON public.subscriptions;
-CREATE POLICY "Users can only access their own subscription"
+DROP POLICY IF EXISTS "Admins can view all subscriptions" ON public.subscriptions;
+DROP POLICY IF EXISTS "Users can access own subscription or admin can access all" ON public.subscriptions;
+CREATE POLICY "Users can access own subscription or admin can access all"
     ON public.subscriptions FOR ALL
     TO authenticated
-    USING (auth.uid()::uuid = user_id)
-    WITH CHECK (auth.uid()::uuid = user_id);
+    USING (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    )
+    WITH CHECK (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    );
 
 -- 6. Contact Tickets RLS
 DROP POLICY IF EXISTS "Anyone can insert support tickets" ON public.contact_tickets;
@@ -211,10 +245,23 @@ CREATE POLICY "Anyone can insert support tickets"
     WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Users can view their own support tickets" ON public.contact_tickets;
-CREATE POLICY "Users can view their own support tickets"
-    ON public.contact_tickets FOR SELECT
+DROP POLICY IF EXISTS "Admins can view all tickets" ON public.contact_tickets;
+DROP POLICY IF EXISTS "Users can view own tickets or admin can view all" ON public.contact_tickets;
+CREATE POLICY "Users can view own tickets or admin can view all"
+    ON public.contact_tickets FOR ALL
     TO authenticated
-    USING (auth.uid()::uuid = user_id);
+    USING (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    )
+    WITH CHECK (
+        (auth.uid()::uuid = user_id)
+        OR (LOWER(auth.jwt()->>'email') IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'))
+        OR (COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin')
+        OR (COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin')
+    );
 
 -- ==============================================================================
 -- AUTOMATED USER ONBOARDING TRIGGER

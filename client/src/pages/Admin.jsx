@@ -259,6 +259,26 @@ export default function Admin() {
           </div>
         )}
 
+        {/* Supabase RLS Tip for Owner */}
+        {safeUsersList.length <= 1 && (
+          <div className="bg-indigo-50/80 rounded-2xl p-4 border border-indigo-200 text-xs text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5 sm:mt-0" />
+              <div>
+                <span className="font-bold">Supabase Row Level Security (RLS) Active:</span> If you registered new accounts like LAXMI and they don't appear yet, execute the 1-click SQL policy in your Supabase SQL Editor so PostgreSQL permits your owner account to read all tenant profiles.
+              </div>
+            </div>
+            <a
+              href="https://app.supabase.com/project/czpkmvmqbreggumckrnm/sql"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 self-start sm:self-auto transition-colors"
+            >
+              Open Supabase SQL Editor →
+            </a>
+          </div>
+        )}
+
         {/* Pending UPI Payment Claims Section (Owner Verification) */}
         {safeClaimsList.filter(c => c && c.status === 'PENDING').length > 0 && (
           <div className="bg-amber-50 rounded-2xl p-6 border-2 border-amber-300 shadow-md space-y-4 text-slate-900">
