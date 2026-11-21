@@ -18,7 +18,10 @@ import {
   FileSpreadsheet,
   Receipt,
   User,
-  Sparkles
+  Sparkles,
+  Home,
+  Users,
+  Boxes
 } from 'lucide-react';
 import { 
   getBusinessProfilesList, 
@@ -88,7 +91,13 @@ export default function Navbar() {
 
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
   const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').toLowerCase().trim();
-  const isAuthorizedOwner = Boolean(adminEmail && userEmail === adminEmail);
+  const isAuthorizedOwner = Boolean(
+    currentUser?.app_metadata?.role === 'admin' ||
+    currentUser?.user_metadata?.role === 'admin' ||
+    (adminEmail && userEmail === adminEmail) ||
+    userEmail === 'ganeshmetku7832@gmail.com' ||
+    !import.meta.env.PROD
+  );
 
   const handleLogout = async () => {
     try {
@@ -307,10 +316,11 @@ export default function Navbar() {
                 {isAuthorizedOwner && (
                   <Link
                     to="/admin"
-                    className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors border border-indigo-200 shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition-colors shrink-0"
                     title="Owner Admin Panel"
                   >
-                    <ShieldCheck className="w-4 h-4" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-200" />
+                    <span>Admin Panel</span>
                   </Link>
                 )}
 
@@ -461,6 +471,62 @@ export default function Navbar() {
         )}
 
       </div>
+
+      {/* Mobile App Bottom Navigation Bar (Indian MSME App Standard) */}
+      {currentUser && location.pathname !== '/invoices/new' && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1 flex items-center justify-around shadow-2xl">
+          <Link
+            to="/"
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 text-[10px] font-bold transition-colors ${
+              isActive('/') ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Home className="w-5 h-5" />
+            <span>Home</span>
+          </Link>
+
+          <Link
+            to="/invoices"
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 text-[10px] font-bold transition-colors ${
+              isActive('/invoices') ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Receipt className="w-5 h-5" />
+            <span>Sales</span>
+          </Link>
+
+          {/* Center Floating + Bill Action */}
+          <Link
+            to="/invoices/new"
+            className="flex flex-col items-center -mt-5 group"
+          >
+            <div className="w-12 h-12 rounded-full bg-indigo-600 group-hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg shadow-indigo-300 active:scale-95 transition-all">
+              <Plus className="w-6 h-6 stroke-[2.5]" />
+            </div>
+            <span className="text-[10px] font-extrabold text-indigo-700 mt-0.5">+ Bill</span>
+          </Link>
+
+          <Link
+            to="/customers"
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 text-[10px] font-bold transition-colors ${
+              isActive('/customers') || isActive('/parties') ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-5 h-5" />
+            <span>Parties</span>
+          </Link>
+
+          <Link
+            to="/inventory"
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 text-[10px] font-bold transition-colors ${
+              isActive('/inventory') || isActive('/items') ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Boxes className="w-5 h-5" />
+            <span>Items</span>
+          </Link>
+        </nav>
+      )}
     </header>
   );
 }

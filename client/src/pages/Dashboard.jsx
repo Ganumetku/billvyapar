@@ -18,9 +18,15 @@ import {
   ShieldCheck,
   Check,
   Boxes,
-  Briefcase
+  Briefcase,
+  Share2,
+  Printer,
+  AlertCircle,
+  Zap,
+  ArrowUpRight,
+  ArrowDownRight
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   hasLegacyLocalData, 
   getLegacyLocalStats, 
@@ -29,9 +35,11 @@ import {
 
 export default function Dashboard() {
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [subStatus, setSubStatus] = useState(null);
   const [businessProfile, setBusinessProfile] = useState(null);
+  const [recentInvoices, setRecentInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [checklistDismissed, setChecklistDismissed] = useState(false);
@@ -61,14 +69,18 @@ export default function Dashboard() {
     try {
       setLoading(true);
       setError('');
-      const [statsRes, subRes, profRes] = await Promise.all([
+      const [statsRes, subRes, profRes, invRes] = await Promise.all([
         api.get('/reports/dashboard-stats'),
         api.get('/subscription/status'),
-        api.get('/profile')
+        api.get('/profile'),
+        api.get('/invoices').catch(() => ({ data: { data: [] } }))
       ]);
       if (statsRes.data?.success) setStats(statsRes.data.data);
       if (subRes.data?.success) setSubStatus(subRes.data.data);
       if (profRes.data?.success) setBusinessProfile(profRes.data.data);
+      if (invRes.data?.success && Array.isArray(invRes.data.data)) {
+        setRecentInvoices(invRes.data.data.slice(0, 5));
+      }
     } catch (err) {
       console.error('Dashboard data error:', err);
       setError('Unable to load dashboard data. Please check your connection.');
@@ -82,67 +94,86 @@ export default function Dashboard() {
   }, []);
 
   const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Business Owner';
-
   const hasBusinessProfile = Boolean(businessProfile && businessProfile.businessName && businessProfile.businessName !== 'My Business');
   const hasInvoices = Boolean(stats && stats.totalInvoices > 0);
 
+  const handleShareWhatsApp = (inv) => {
+    const custName = inv.customer?.name || 'Customer';
+    const total = (inv.grandTotal || 0).toLocaleString('en-IN');
+    const balance = (inv.balanceDue || 0).toLocaleString('en-IN');
+    const bizName = businessProfile?.businessName || 'Our Business';
+    const phone = inv.customer?.phone ? inv.customer.phone.replace(/\D/g, '') : '';
+    const cleanPhone = phone.length === 10 ? `91${phone}` : phone;
+
+    const msg = encodeURIComponent(
+      `Namaste ${custName}! 🙏\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
+      `💰 *Bill Amount:* ₹${total}\n` +
+      (inv.status !== 'PAID' ? `⚠️ *Balance Due:* ₹${balance}\n` : `✅ *Status:* Paid in Full\n`) +
+      `📅 *Date:* ${inv.invoiceDate}\n\n` +
+      `Thank you for doing business with us!`
+    );
+
+    const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    window.open(url, '_blank');
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900 font-sans">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-slate-900 font-sans">
       <SEO 
         title="Dashboard - BillVyapar GST Billing & Inventory" 
         noindex={true} 
       />
       
-      {/* Page Header & Primary Action */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Top Banner & Fast Action Bar */}
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {currentUser ? (
           <>
-            <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <div className="space-y-0.5">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                 Welcome back, {displayName} 👋
               </h1>
-              <p className="text-slate-500 text-sm">
-                Here is your GST billing summary, inventory movements, and revenue overview.
+              <p className="text-slate-500 text-xs sm:text-sm">
+                Here is your store summary, outstanding udhaar, and daily billing overview.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
-                to="/reports"
-                className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-xs transition-colors"
+                to="/customers"
+                className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition-colors"
               >
-                GSTR-1 Reports
+                + Add Party
               </Link>
               <Link
                 to="/invoices/new"
-                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-200 flex items-center gap-2 transition-all"
+                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-200 flex items-center gap-2 transition-all"
               >
-                <Plus className="w-4 h-4" />
-                <span>Create New Invoice</span>
+                <Zap className="w-4 h-4 fill-white" />
+                <span>+ Nayi Sale (Create Bill)</span>
               </Link>
             </div>
           </>
         ) : (
           <>
             <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                 Welcome to BillVyapar GST Billing 👋
               </h1>
-              <p className="text-slate-500 text-sm">
-                Sign in or register a free account to save your invoice directory &amp; manage your inventory.
+              <p className="text-slate-500 text-xs sm:text-sm">
+                Sign in to manage your daily billing, parties khata &amp; stock inventory.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors shadow-xs"
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-xs"
               >
                 Register Free
               </Link>
@@ -194,21 +225,21 @@ export default function Dashboard() {
 
       {/* Loading Skeleton */}
       {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-pulse">
-          <div className="h-32 bg-slate-100 rounded-2xl"></div>
-          <div className="h-32 bg-slate-100 rounded-2xl"></div>
-          <div className="h-32 bg-slate-100 rounded-2xl"></div>
-          <div className="h-32 bg-slate-100 rounded-2xl"></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+          <div className="h-28 bg-slate-100 rounded-2xl"></div>
+          <div className="h-28 bg-slate-100 rounded-2xl"></div>
+          <div className="h-28 bg-slate-100 rounded-2xl"></div>
+          <div className="h-28 bg-slate-100 rounded-2xl"></div>
         </div>
       )}
 
       {/* Error Retry Banner */}
       {error && !loading && (
-        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center justify-between gap-4">
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-between gap-4">
           <span>{error}</span>
           <button
             onClick={loadDashboardData}
-            className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 transition-colors shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition-colors shrink-0"
           >
             Retry
           </button>
@@ -217,15 +248,15 @@ export default function Dashboard() {
 
       {/* First-Time User Onboarding Checklist */}
       {currentUser && !checklistDismissed && (!hasBusinessProfile || !hasInvoices) && !loading && (
-        <div className="bg-gradient-to-br from-indigo-50/80 via-white to-indigo-50/40 rounded-2xl p-6 border border-indigo-100 shadow-card space-y-4">
+        <div className="bg-gradient-to-br from-indigo-50/80 via-white to-indigo-50/40 rounded-2xl p-5 border border-indigo-100 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 text-sm">Getting Started with BillVyapar</h3>
-                <p className="text-slate-500 text-xs">Complete these 4 simple steps to set up your business billing</p>
+                <p className="text-slate-500 text-xs">Complete 4 quick steps to customize your bills and start selling</p>
               </div>
             </div>
             <button
@@ -236,183 +267,274 @@ export default function Dashboard() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-            
-            {/* Step 1 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
             <Link
               to="/profile"
-              className={`p-3.5 rounded-xl border transition-all flex items-center gap-3 ${
-                hasBusinessProfile ? 'bg-emerald-50/60 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 hover:border-brand-300'
+              className={`p-3 rounded-xl border transition-all flex items-center gap-3 ${
+                hasBusinessProfile ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 hover:border-indigo-300'
               }`}
             >
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
+              <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${
                 hasBusinessProfile ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
               }`}>
-                {hasBusinessProfile ? <Check className="w-4 h-4" /> : '1'}
+                {hasBusinessProfile ? <Check className="w-3.5 h-3.5" /> : '1'}
               </div>
               <div className="text-xs">
                 <span className="font-bold block">Business Profile</span>
-                <span className="text-[11px] text-slate-500">{hasBusinessProfile ? '✓ Completed' : 'Add GSTIN & Bank Details'}</span>
+                <span className="text-[10px] text-slate-500">{hasBusinessProfile ? '✓ Completed' : 'Add GSTIN & UPI QR'}</span>
               </div>
             </Link>
 
-            {/* Step 2 */}
             <Link
               to="/customers"
-              className="p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-300 transition-all flex items-center gap-3"
+              className="p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 transition-all flex items-center gap-3"
             >
-              <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
+              <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
                 2
               </div>
               <div className="text-xs">
                 <span className="font-bold block">Add Parties</span>
-                <span className="text-[11px] text-slate-500">Add B2B / B2C Customers</span>
+                <span className="text-[10px] text-slate-500">Grahak &amp; Khata</span>
               </div>
             </Link>
 
-            {/* Step 3 */}
             <Link
               to="/inventory"
-              className="p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-300 transition-all flex items-center gap-3"
+              className="p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 transition-all flex items-center gap-3"
             >
-              <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
+              <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
                 3
               </div>
               <div className="text-xs">
                 <span className="font-bold block">Add Inventory</span>
-                <span className="text-[11px] text-slate-500">Products &amp; HSN Codes</span>
+                <span className="text-[10px] text-slate-500">Products &amp; Rates</span>
               </div>
             </Link>
 
-            {/* Step 4 */}
             <Link
               to="/invoices/new"
-              className={`p-3.5 rounded-xl border transition-all flex items-center gap-3 ${
-                hasInvoices ? 'bg-emerald-50/60 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 hover:border-brand-300'
+              className={`p-3 rounded-xl border transition-all flex items-center gap-3 ${
+                hasInvoices ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 hover:border-indigo-300'
               }`}
             >
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
+              <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${
                 hasInvoices ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
               }`}>
-                {hasInvoices ? <Check className="w-4 h-4" /> : '4'}
+                {hasInvoices ? <Check className="w-3.5 h-3.5" /> : '4'}
               </div>
               <div className="text-xs">
                 <span className="font-bold block">First Invoice</span>
-                <span className="text-[11px] text-slate-500">{hasInvoices ? '✓ Invoice Created' : 'Create & Download PDF'}</span>
+                <span className="text-[10px] text-slate-500">{hasInvoices ? '✓ Invoice Created' : '20-Sec Fast Bill'}</span>
               </div>
             </Link>
-
           </div>
         </div>
       )}
 
-      {/* 4 Clean Metric Cards */}
+      {/* 4 Vyapar-Style High-Impact KPI Cards */}
       {!loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
-          {/* Total Sales Revenue */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Sales Revenue</div>
-            <div className="text-3xl font-extrabold text-slate-900 tracking-tight font-mono">
+          {/* Total Sales (Kul Bikri) */}
+          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1 relative overflow-hidden">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+              <span>Total Sales (Bikri)</span>
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
               ₹{(stats?.totalRevenue || 0).toLocaleString('en-IN')}
             </div>
-            <p className="text-xs text-emerald-600 font-bold flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5" /> Gross Billed Amount
+            <p className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
+              <span>Gross revenue generated</span>
             </p>
           </div>
 
-          {/* Invoices Count */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Invoices Generated</div>
-            <div className="text-3xl font-extrabold text-brand-600 tracking-tight font-mono">
-              {stats?.totalInvoices || 0}
+          {/* Pending Receivables (Paisa Aana Baaki / Udhaar) */}
+          <div className="bg-white rounded-2xl p-5 border border-amber-200/90 shadow-xs space-y-1 relative overflow-hidden bg-gradient-to-b from-amber-50/30 to-white">
+            <div className="flex items-center justify-between text-amber-800 text-xs font-bold uppercase tracking-wider">
+              <span>To Collect (Udhaar)</span>
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
             </div>
-            <p className="text-xs text-slate-500 font-medium">GST Documents Issued</p>
-          </div>
-
-          {/* Total GST Tax Collected */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total GST Collected</div>
-            <div className="text-3xl font-extrabold text-slate-900 tracking-tight font-mono">
-              ₹{(stats?.totalGstCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <p className="text-xs text-slate-500 font-medium">CGST, SGST &amp; IGST Combined</p>
-          </div>
-
-          {/* Pending Receivables */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pending Receivables</div>
-            <div className="text-3xl font-extrabold text-amber-600 tracking-tight font-mono">
+            <div className="text-2xl sm:text-3xl font-black text-amber-700 tracking-tight font-mono">
               ₹{(stats?.unpaidAmount || 0).toLocaleString('en-IN')}
             </div>
-            <p className="text-xs text-amber-700 font-bold">{stats?.unpaidCount || 0} Unpaid Invoice(s)</p>
+            <p className="text-[11px] text-amber-700 font-bold">
+              {stats?.unpaidCount || 0} Pending payment(s)
+            </p>
+          </div>
+
+          {/* Total Invoices Count */}
+          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+              <span>Bills Generated</span>
+              <Receipt className="w-4 h-4 text-indigo-600" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-indigo-600 tracking-tight font-mono">
+              {stats?.totalInvoices || 0}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">GST Documents Issued</p>
+          </div>
+
+          {/* GST Tax Collected */}
+          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+              <span>GST Tax Collected</span>
+              <Building2 className="w-4 h-4 text-slate-400" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
+              ₹{(stats?.totalGstCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">CGST, SGST &amp; IGST Combined</p>
           </div>
 
         </div>
       )}
 
-      {/* Quick Action Navigation */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">Quick Actions</h2>
+      {/* Recent Invoices / Transactions (Bikri ka Hisab) */}
+      {!loading && recentInvoices.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+                Recent Sales &amp; Invoices
+              </h2>
+              <p className="text-slate-500 text-xs">
+                Latest customer bills with 1-click WhatsApp share and print
+              </p>
+            </div>
+            <Link
+              to="/invoices"
+              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+            >
+              <span>View All Invoices</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider">
+                <tr>
+                  <th className="py-2.5 px-3">Bill No</th>
+                  <th className="py-2.5 px-3">Date</th>
+                  <th className="py-2.5 px-3">Party Name</th>
+                  <th className="py-2.5 px-3 text-right">Amount</th>
+                  <th className="py-2.5 px-3 text-center">Status</th>
+                  <th className="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {recentInvoices.map((inv, idx) => (
+                  <tr key={inv.id || idx} className="hover:bg-slate-50/60 transition-colors">
+                    <td className="py-2.5 px-3 font-mono font-bold text-slate-900">
+                      #{inv.invoiceNumber}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-500 font-medium">
+                      {inv.invoiceDate}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-slate-800">
+                      {inv.customer?.name || 'Cash Sale'}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono font-black text-slate-900">
+                      ₹{(inv.grandTotal || 0).toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                        inv.status === 'PAID'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : inv.status === 'PARTIALLY PAID'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {inv.status || 'UNPAID'}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleShareWhatsApp(inv)}
+                          className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+                          title="Share on WhatsApp"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                        </button>
+                        <Link
+                          to="/invoices"
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition-colors"
+                        >
+                          View
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Action Navigation Cards */}
+      <div className="space-y-3">
+        <h2 className="text-base font-extrabold text-slate-900 tracking-tight">Core Modules</h2>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link
             to="/invoices/new"
-            className="bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-card hover:shadow-card-hover transition-all group block"
+            className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-500 shadow-xs hover:shadow-md transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform font-bold">
-              <FileText className="w-5 h-5" />
+            <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform font-bold">
+              <Zap className="w-4 h-4 fill-indigo-600" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-brand-600 flex items-center justify-between">
-              Create Invoice
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
+            <h3 className="font-bold text-slate-900 text-sm group-hover:text-indigo-600 flex items-center justify-between">
+              20-Sec Billing
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Generate 6 document types with automatic tax calculation.</p>
+            <p className="text-xs text-slate-500 mt-1">Split screen with live invoice preview &amp; WhatsApp share.</p>
           </Link>
 
           <Link
             to="/customers"
-            className="bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-card hover:shadow-card-hover transition-all group block"
+            className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-500 shadow-xs hover:shadow-md transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform font-bold">
-              <Users className="w-5 h-5" />
+            <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform font-bold">
+              <Users className="w-4 h-4" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-brand-600 flex items-center justify-between">
+            <h3 className="font-bold text-slate-900 text-sm group-hover:text-indigo-600 flex items-center justify-between">
               Parties Directory
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Manage customer GSTIN directory &amp; party ledger.</p>
+            <p className="text-xs text-slate-500 mt-1">Manage customer GSTIN directory, address &amp; party ledger.</p>
           </Link>
 
           <Link
             to="/inventory"
-            className="bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-card hover:shadow-card-hover transition-all group block"
+            className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-500 shadow-xs hover:shadow-md transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform font-bold">
-              <Boxes className="w-5 h-5" />
+            <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform font-bold">
+              <Boxes className="w-4 h-4" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-brand-600 flex items-center justify-between">
-              Inventory &amp; Stock
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
+            <h3 className="font-bold text-slate-900 text-sm group-hover:text-indigo-600 flex items-center justify-between">
+              Items &amp; Inventory
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
-            <p className="text-xs text-slate-500 mt-1">Track products, purchase entries &amp; low stock alerts.</p>
+            <p className="text-xs text-slate-500 mt-1">Products, HSN codes, unit rates &amp; stock alert tracking.</p>
           </Link>
 
           <Link
             to="/reports"
-            className="bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-brand-500 shadow-card hover:shadow-card-hover transition-all group block"
+            className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-500 shadow-xs hover:shadow-md transition-all group block"
           >
-            <div className="h-10 w-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform font-bold">
-              <BarChart3 className="w-5 h-5" />
+            <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform font-bold">
+              <BarChart3 className="w-4 h-4" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base group-hover:text-brand-600 flex items-center justify-between">
+            <h3 className="font-bold text-slate-900 text-sm group-hover:text-indigo-600 flex items-center justify-between">
               GSTR-1 JSON Reports
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
             </h3>
             <p className="text-xs text-slate-500 mt-1">1-click JSON export for GST Portal offline utility.</p>
           </Link>
-
         </div>
       </div>
 

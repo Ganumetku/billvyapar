@@ -20,12 +20,13 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
 import Footer from './components/Footer';
+import WhatsAppSupportWidget from './components/WhatsAppSupportWidget';
 
 export default function App() {
   return (
     <Router>
       <AuthProvider>
-        <div className="min-h-screen bg-[#F8F9FA] text-slate-900 flex flex-col font-sans">
+        <div className="min-h-screen bg-[#F8F9FA] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
           <Navbar />
           <main className="flex-1">
             <Routes>
@@ -122,6 +123,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
+          <WhatsAppSupportWidget />
           <Footer />
         </div>
       </AuthProvider>

@@ -79,6 +79,48 @@ router.post('/create-order', verifyToken, async (req, res) => {
   }
 });
 
+// POST /api/subscription/submit-utr - Submit manual UPI payment reference (UTR)
+router.post('/submit-utr', verifyToken, async (req, res) => {
+  try {
+    const tenantId = req.tenantId;
+    const { utrNumber, amount = 49 } = req.body;
+
+    if (!utrNumber || !utrNumber.trim()) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid 12-digit UTR reference number' });
+    }
+
+    const db = readDb();
+    if (!db.paymentClaims) db.paymentClaims = [];
+
+    const prof = (db.profiles && db.profiles[tenantId]) || {};
+    const claimId = 'claim_' + Date.now().toString(36);
+
+    const newClaim = {
+      id: claimId,
+      userId: tenantId,
+      email: prof.email || req.user?.email || `${tenantId}@business.in`,
+      businessName: prof.businessName || 'Business Owner',
+      phone: prof.phone || '',
+      utrNumber: utrNumber.trim(),
+      amount: parseFloat(amount) || 49,
+      status: 'PENDING',
+      submittedAt: new Date().toISOString()
+    };
+
+    db.paymentClaims.unshift(newClaim);
+    writeDb(db);
+
+    return res.json({
+      success: true,
+      data: newClaim,
+      message: '🎉 UTR Payment reference submitted! Admin will verify and activate your Pro plan shortly.'
+    });
+  } catch (error) {
+    console.error('Error submitting UTR claim:', error);
+    res.status(500).json({ success: false, error: 'Failed to submit payment claim' });
+  }
+});
+
 // POST /api/subscription/verify - Verify Razorpay payment and activate Pro
 router.put('/activate', verifyToken, async (req, res) => {
   try {
