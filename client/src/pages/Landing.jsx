@@ -264,16 +264,16 @@ export default function Landing() {
                 {/* UPI QR Payment Block */}
                 <div className="bg-slate-50 p-2.5 rounded border border-slate-200 flex items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-500">Scan &amp; Pay via UPI</div>
-                    <div className="text-[11px] font-mono text-slate-700">UPI: ganesh@okhdfcbank</div>
-                    <div className="text-[10px] text-slate-400">PhonePe • GPay • Paytm</div>
+                    <div className="text-[10px] font-bold uppercase text-slate-600">Scan &amp; Pay via UPI</div>
+                    <div className="text-[11px] font-mono text-slate-800">UPI: ganesh@okhdfcbank</div>
+                    <div className="text-[10px] text-slate-600">PhonePe • GPay • Paytm</div>
                   </div>
                   <div className="w-12 h-12 bg-white border border-slate-300 rounded flex items-center justify-center p-1 shrink-0">
                     <QrCode className="w-9 h-9 text-slate-800" />
                   </div>
                 </div>
 
-                <div className="text-center text-[10px] text-slate-400 pt-1">
+                <div className="text-center text-[10px] text-slate-600 pt-1">
                   Computer generated bill • Valid without signature
                 </div>
 
@@ -421,7 +421,7 @@ export default function Landing() {
                   <tr>
                     <td className="p-2 font-mono">1</td>
                     <td className="p-2 font-medium text-slate-900">Premium Basmati Rice (5kg Bag)</td>
-                    <td className="p-2 text-slate-500">1006</td>
+                    <td className="p-2 text-slate-600">1006</td>
                     <td className="p-2 text-center">10 Pcs</td>
                     <td className="p-2 text-right">₹400.00</td>
                     <td className="p-2 text-right">₹4,000.00</td>
@@ -431,7 +431,7 @@ export default function Landing() {
                   <tr>
                     <td className="p-2 font-mono">2</td>
                     <td className="p-2 font-medium text-slate-900">Refined Sunflower Oil (15L Tin)</td>
-                    <td className="p-2 text-slate-500">1512</td>
+                    <td className="p-2 text-slate-600">1512</td>
                     <td className="p-2 text-center">2 Pcs</td>
                     <td className="p-2 text-right">₹1,800.00</td>
                     <td className="p-2 text-right">₹3,600.00</td>
@@ -476,11 +476,11 @@ export default function Landing() {
 
               {/* Bottom Signatory */}
               <div className="flex items-end justify-between border-t border-slate-200 pt-4">
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-slate-600">
                   This is a computer generated invoice generated via GSTBillo (https://gstbillo.com).
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-slate-500">For Ganesh Enterprises Pvt Ltd</div>
+                  <div className="text-[10px] text-slate-600">For Ganesh Enterprises Pvt Ltd</div>
                   <div className="h-8"></div>
                   <div className="font-semibold text-slate-800 text-[11px]">Authorized Signatory</div>
                 </div>
@@ -660,7 +660,7 @@ export default function Landing() {
                   {activeFaq === idx ? (
                     <ChevronUp className="w-4 h-4 text-blue-700 shrink-0 ml-2" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0 ml-2" />
                   )}
                 </button>
                 {activeFaq === idx && (

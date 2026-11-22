@@ -149,13 +149,13 @@ export default function Navbar() {
                       {activeBiz.gstin ? activeBiz.gstin : 'No GSTIN'}
                     </span>
                   </div>
-                  <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3 h-3 text-slate-600 shrink-0" />
                 </button>
 
                 {/* Dropdown Menu */}
                 {bizDropdownOpen && (
                   <div className="absolute z-50 top-full left-0 mt-1.5 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 divide-y divide-slate-100 text-xs animate-fadeIn">
-                    <div className="px-3 py-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <div className="px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                       Switch Active Business
                     </div>
 
@@ -396,7 +396,7 @@ export default function Navbar() {
             {currentUser ? (
               <>
                 <div className="p-3 bg-slate-50 rounded-xl mb-3 border border-slate-200 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                     Active Business Workspace:
                   </div>
                   <div className="flex items-center justify-between">
