@@ -1,0 +1,305 @@
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+import { StaticRouter } from 'react-router-dom/server.mjs';
+
+import Landing from './pages/Landing';
+import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
+import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
+import GstInvoiceFormat from './pages/GstInvoiceFormat';
+import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfUse from './pages/TermsOfUse';
+import ContactSupport from './pages/ContactSupport';
+import Footer from './components/Footer';
+
+// Define the public routes to pre-render along with their SEO metadata
+export const routesConfig = {
+  '/': {
+    title: 'GSTBillo - Free GST Bill Maker & Invoice Generator',
+    description: 'GST bill kaise banaye? GSTBillo par 20 second me free GST & Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative.',
+    canonical: 'https://gstbillo.com/',
+    component: Landing,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "GSTBillo",
+          "alternateName": "GST Bill Maker & Free Invoice Generator",
+          "url": "https://gstbillo.com",
+          "image": "https://gstbillo.com/og-image.png",
+          "operatingSystem": "Web, iOS, Android, Windows, macOS",
+          "applicationCategory": "BusinessApplication",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "INR"
+          },
+          "featureList": [
+            "20-Second Fast Billing with Live Invoice Preview",
+            "GST Bill Maker with Instant WhatsApp Share",
+            "Auto CGST, SGST & IGST Tax Calculator",
+            "Dynamic UPI Payment QR Code on Bills",
+            "Thermal POS 2-inch & 3-inch Print Support",
+            "Zero Watermark on Bills"
+          ]
+        },
+        {
+          "@type": "Organization",
+          "name": "GSTBillo",
+          "url": "https://gstbillo.com",
+          "logo": "https://gstbillo.com/og-image.png",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "developertechx@gmail.com",
+            "contactType": "customer support",
+            "areaServed": "IN"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://gstbillo.com/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Bina account banaye bill bana sakte hain?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Haa. Aapko pehle sign up ya mobile number verify karne ki zaroorat nahi hai. Seedha 'Naya Bill Banayein' par click karke turant bill bana sakte hain aur PDF download kar sakte hain."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Agar mere paas GST number nahi hai toh kya Non-GST bill ban sakta hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bilkul. Agar aapka GST registration nahi hai ya aap composition scheme me hain, toh aap 'Bill of Supply' ya simple 'Estimate bill' chunein. Isme bina GST calculate kiye seedha raseed ban jaati hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kya PDF bill par GSTBillo ka watermark aata hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nahi. Bill par koi background watermark, bada advertisement ya watermark logo nahi lagta. Aapka bill bilkul clean aur professional format me nikalta hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Customer ke WhatsApp par bill kaise bhejte hain?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bill banane ke baad 'Save & WhatsApp' dabayein. Agar aapne customer ka 10-digit mobile number dala hai, toh seedha unki WhatsApp chat khul jayegi jisme bill ka hisab aur invoice link pehle se likha hoga."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Bill par UPI QR code kaise aayega?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aap apne dukaan ka UPI ID (jaise PhonePe, Google Pay ya Paytm UPI VPA) likhein. Bill ke niche payment QR code apne aap ban jata hai. Customer apne phone se scan karke seedha aapke bank account me payment kar sakta hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Mera data kahan save hota hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Jab tak aap account nahi banate, aapka data aapke phone ya computer ke browser storage me rehta hai. Jab aap apna free account register karte hain, tab aapka data secure encrypted cloud database me sync ho jata hai taaki phone badalne par bhi records safe rahein."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  '/gst-bill-kaise-banaye': {
+    title: 'GST Bill Kaise Banaye? 20 Second Me Online Free Bill Maker | GSTBillo',
+    description: 'GST bill kaise banaye mobile se? Step-by-step Hindi guide. GSTIN, HSN code, CGST/SGST ke saath 20 second me free bill banayein aur WhatsApp par bhejein.',
+    canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
+    component: GstBillKaiseBanaye,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "HowTo",
+          "name": "GST Bill Kaise Banaye Online - Step by Step Guide",
+          "description": "Indian dukandaaron aur small businesses ke liye mobile aur computer se GST bill banane ka saral tarika.",
+          "step": [
+            { "@type": "HowToStep", "position": 1, "name": "Apni Dukaan ya Business ki Details Dalein", "text": "Apna business name, GST number (GSTIN), dukan ka pata aur phone number bharein." },
+            { "@type": "HowToStep", "position": 2, "name": "Customer / Party ki Jankari Dalein", "text": "B2B customer ke liye unka GSTIN dalein, B2C ke liye sirf naam aur mobile number." },
+            { "@type": "HowToStep", "position": 3, "name": "Item Name, HSN Code aur Tax Rate Chunein", "text": "Product ka naam, quantity, rate aur applicable GST slab (0%, 5%, 12%, 18%, 28%) dalein." },
+            { "@type": "HowToStep", "position": 4, "name": "Tax Calculation Check Karein", "text": "Same state ke liye CGST+SGST aur alag state ke liye IGST auto-calculate hota hai." },
+            { "@type": "HowToStep", "position": 5, "name": "WhatsApp par Bhejein ya Print Karein", "text": "Turant PDF download karein, thermal printer se print karein ya WhatsApp par bhejein." }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "GST Bill Kaise Banaye", "item": "https://gstbillo.com/gst-bill-kaise-banaye" }
+          ]
+        }
+      ]
+    }
+  },
+  '/vyapar-alternative-free': {
+    title: 'Free Vyapar Alternative - Free GST Bill Maker & Invoice App | GSTBillo',
+    description: 'Looking for a free Vyapar alternative? GSTBillo offers fast GST & Non-GST billing, WhatsApp sharing, UPI QR codes, and thermal printing without subscriptions.',
+    canonical: 'https://gstbillo.com/vyapar-alternative-free',
+    component: VyaparAlternativeFree,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "GSTBillo - Free Vyapar Alternative",
+          "url": "https://gstbillo.com/vyapar-alternative-free",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Vyapar Alternative Free", "item": "https://gstbillo.com/vyapar-alternative-free" }
+          ]
+        }
+      ]
+    }
+  },
+  '/gst-invoice-format': {
+    title: 'GST Invoice Format in Excel, Word & PDF (16 Mandatory Fields) | GSTBillo',
+    description: 'Download free GST invoice format in Excel, Word & PDF. Learn all 16 mandatory fields required under Indian GST law and create tax compliant bills online.',
+    canonical: 'https://gstbillo.com/gst-invoice-format',
+    component: GstInvoiceFormat,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "GST Invoice Format in India: 16 Mandatory Rules & Online Generator",
+          "url": "https://gstbillo.com/gst-invoice-format"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "GST Invoice Format", "item": "https://gstbillo.com/gst-invoice-format" }
+          ]
+        }
+      ]
+    }
+  },
+  '/free-billing-software-for-shop': {
+    title: 'Free Billing Software for Retail Shop & Dukaan | GSTBillo',
+    description: 'Best free billing software for retail shops in India. Fast barcode billing, thermal printer support, UPI QR payment, and WhatsApp invoice sharing.',
+    canonical: 'https://gstbillo.com/free-billing-software-for-shop',
+    component: FreeBillingSoftwareForShop,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "GSTBillo - Free Billing Software for Shop",
+          "url": "https://gstbillo.com/free-billing-software-for-shop",
+          "applicationCategory": "BusinessApplication"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Free Billing Software for Shop", "item": "https://gstbillo.com/free-billing-software-for-shop" }
+          ]
+        }
+      ]
+    }
+  },
+  '/privacy-policy': {
+    title: 'Privacy Policy | GSTBillo Free GST Billing',
+    description: 'Privacy policy and user data storage protection standards for GSTBillo free GST invoice generator.',
+    canonical: 'https://gstbillo.com/privacy-policy',
+    component: PrivacyPolicy
+  },
+  '/terms-of-use': {
+    title: 'Terms of Use | GSTBillo Free GST Billing',
+    description: 'Terms and conditions for using GSTBillo free GST billing and invoice generator platform.',
+    canonical: 'https://gstbillo.com/terms-of-use',
+    component: TermsOfUse
+  },
+  '/support': {
+    title: 'Contact Support & Help | GSTBillo',
+    description: 'Customer support, email and WhatsApp help for GSTBillo free invoice generator. Contact developertechx@gmail.com.',
+    canonical: 'https://gstbillo.com/support',
+    component: ContactSupport
+  }
+};
+
+// Top SSR Navigation Bar
+function SSRNavbar() {
+  return (
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="h-7 w-7 rounded bg-blue-700 flex items-center justify-center text-white font-bold text-xs">
+            GB
+          </div>
+          <span className="font-extrabold text-slate-900 text-lg tracking-tight">
+            GSTBillo
+          </span>
+          <span className="text-[11px] bg-blue-50 text-blue-700 font-semibold px-1.5 py-0.5 rounded border border-blue-200">
+            Free
+          </span>
+        </div>
+        <nav className="hidden md:flex items-center space-x-6 text-xs font-medium text-slate-600">
+          <a href="/gst-bill-kaise-banaye" className="hover:text-blue-700">Guide</a>
+          <a href="/vyapar-alternative-free" className="hover:text-blue-700">Vyapar Alternative</a>
+          <a href="/gst-invoice-format" className="hover:text-blue-700">Format Rules</a>
+          <a href="/free-billing-software-for-shop" className="hover:text-blue-700">Shop Billing</a>
+          <a href="/support" className="hover:text-blue-700">Support</a>
+        </nav>
+        <div className="flex items-center gap-3">
+          <a
+            href="/invoices/new"
+            className="bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs px-3.5 py-2 rounded transition-colors"
+          >
+            Naya Bill Banayein
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function renderRoute(url) {
+  const config = routesConfig[url] || routesConfig['/'];
+  const Component = config.component;
+
+  const html = ReactDOMServer.renderToString(
+    <StaticRouter location={url}>
+      <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
+        <SSRNavbar />
+        <main className="flex-1">
+          <Component />
+        </main>
+        <Footer />
+      </div>
+    </StaticRouter>
+  );
+
+  return {
+    html,
+    metadata: config
+  };
+}

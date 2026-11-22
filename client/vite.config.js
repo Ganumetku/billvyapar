@@ -1,8 +1,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
+  build: {
+    rollupOptions: isSsrBuild ? {} : {
+      output: {
+        manualChunks: {
+          'pdf-vendor': ['jspdf', 'jspdf-autotable'],
+          'supabase-vendor': ['@supabase/supabase-js'],
+          'lucide-icons': ['lucide-react']
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     proxy: {
@@ -12,4 +23,4 @@ export default defineConfig({
       }
     }
   }
-});
+}));

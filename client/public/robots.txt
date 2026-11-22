@@ -2,6 +2,11 @@
 User-agent: *
 Allow: /
 Allow: /invoices/new
+Allow: /invoice-generator
+Allow: /gst-bill-kaise-banaye
+Allow: /vyapar-alternative-free
+Allow: /gst-invoice-format
+Allow: /free-billing-software-for-shop
 Allow: /signup
 Allow: /login
 Allow: /privacy-policy
@@ -11,7 +16,6 @@ Allow: /contact
 
 # Disallow private user workspace & backend APIs
 Disallow: /api/
-Disallow: /invoices/
 Disallow: /customers/
 Disallow: /items/
 Disallow: /reports/

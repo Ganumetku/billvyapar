@@ -1,26 +1,34 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import Footer from './components/Footer';
+import WhatsAppSupportWidget from './components/WhatsAppSupportWidget';
+
+// Public SEO Landing Pages (Eagerly imported for instant navigation & SSR)
 import Landing from './pages/Landing';
-import Signup from './pages/Signup';
-import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import Dashboard from './pages/Dashboard';
-import BusinessProfile from './pages/BusinessProfile';
-import Items from './pages/Items';
-import Customers from './pages/Customers';
-import Invoices from './pages/Invoices';
-import CreateInvoice from './pages/CreateInvoice';
-import Reports from './pages/Reports';
-import Subscription from './pages/Subscription';
-import Admin from './pages/Admin';
+import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
+import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
+import GstInvoiceFormat from './pages/GstInvoiceFormat';
+import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
-import Footer from './components/Footer';
-import WhatsAppSupportWidget from './components/WhatsAppSupportWidget';
+
+// Code-split heavy interactive and protected workspace pages
+const CreateInvoice = lazy(() => import('./pages/CreateInvoice'));
+const Invoices = lazy(() => import('./pages/Invoices'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const BusinessProfile = lazy(() => import('./pages/BusinessProfile'));
+const Items = lazy(() => import('./pages/Items'));
+const Customers = lazy(() => import('./pages/Customers'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Subscription = lazy(() => import('./pages/Subscription'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Login = lazy(() => import('./pages/Login'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 
 function HomeRoute() {
   const { currentUser } = useAuth();
@@ -31,95 +39,115 @@ export default function App() {
   return (
     <Router>
       <AuthProvider>
-        <div className="min-h-screen bg-[#F8F9FA] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
+        <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
           <Navbar />
           <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomeRoute />} />
-              <Route path="/landing" element={<Landing />} />
-              <Route 
-                path="/profile" 
-                element={
-                  <ProtectedRoute>
-                    <BusinessProfile />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/invoices" 
-                element={
-                  <ProtectedRoute>
-                    <Invoices />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route path="/invoices/new" element={<CreateInvoice />} />
-              <Route 
-                path="/items" 
-                element={
-                  <ProtectedRoute>
-                    <Items />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/inventory" 
-                element={
-                  <ProtectedRoute>
-                    <Items />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/customers" 
-                element={
-                  <ProtectedRoute>
-                    <Customers />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/parties" 
-                element={
-                  <ProtectedRoute>
-                    <Customers />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/clients" 
-                element={
-                  <ProtectedRoute>
-                    <Customers />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/reports" 
-                element={
-                  <ProtectedRoute>
-                    <Reports />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route path="/subscription" element={<Subscription />} />
-              <Route 
-                path="/admin" 
-                element={
-                  <ProtectedRoute>
-                    <Admin />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms-of-use" element={<TermsOfUse />} />
-              <Route path="/contact" element={<ContactSupport />} />
-              <Route path="/support" element={<ContactSupport />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<div className="min-h-[60vh] bg-[#fafafa] flex items-center justify-center text-slate-400 text-sm">Loading...</div>}>
+              <Routes>
+                {/* Homepage for logged-out visitors is Landing; for logged-in users is Dashboard */}
+                <Route path="/" element={<HomeRoute />} />
+                <Route path="/landing" element={<Landing />} />
+
+                {/* High-Intent Keyword Landing Pages */}
+                <Route path="/gst-bill-kaise-banaye" element={<GstBillKaiseBanaye />} />
+                <Route path="/vyapar-alternative-free" element={<VyaparAlternativeFree />} />
+                <Route path="/gst-invoice-format" element={<GstInvoiceFormat />} />
+                <Route path="/free-billing-software-for-shop" element={<FreeBillingSoftwareForShop />} />
+
+                {/* Instant Guest Billing Routes */}
+                <Route path="/invoices/new" element={<CreateInvoice />} />
+                <Route path="/invoice-generator" element={<CreateInvoice />} />
+
+                {/* Public Policy & Support Pages */}
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms-of-use" element={<TermsOfUse />} />
+                <Route path="/contact" element={<ContactSupport />} />
+                <Route path="/support" element={<ContactSupport />} />
+
+                {/* Auth Routes */}
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+
+                {/* Protected Workspace Routes */}
+                <Route 
+                  path="/profile" 
+                  element={
+                    <ProtectedRoute>
+                      <BusinessProfile />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/invoices" 
+                  element={
+                    <ProtectedRoute>
+                      <Invoices />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/items" 
+                  element={
+                    <ProtectedRoute>
+                      <Items />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/inventory" 
+                  element={
+                    <ProtectedRoute>
+                      <Items />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/customers" 
+                  element={
+                    <ProtectedRoute>
+                      <Customers />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/parties" 
+                  element={
+                    <ProtectedRoute>
+                      <Customers />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/clients" 
+                  element={
+                    <ProtectedRoute>
+                      <Customers />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/reports" 
+                  element={
+                    <ProtectedRoute>
+                      <Reports />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route path="/subscription" element={<Subscription />} />
+                <Route 
+                  path="/admin" 
+                  element={
+                    <ProtectedRoute>
+                      <Admin />
+                    </ProtectedRoute>
+                  } 
+                />
+
+                {/* Catch-all redirect */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </main>
           <WhatsAppSupportWidget />
           <Footer />

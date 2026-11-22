@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 
 export default function ContactSupport() {
-  const { user } = useAuth();
+  const auth = useAuth() || {};
+  const user = auth.user || auth.currentUser;
   const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'developertechx@gmail.com';
 
   const [formData, setFormData] = useState({

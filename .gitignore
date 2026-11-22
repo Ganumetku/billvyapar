@@ -23,4 +23,5 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 .vercel
+lighthouse-*.json
 server/src/data/backups/
