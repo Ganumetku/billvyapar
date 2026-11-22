@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import LiveInvoicePreview from '../components/LiveInvoicePreview';
+import { generateInvoicePDF } from '../utils/pdfGenerator';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { 
   FilePlus, 
@@ -34,7 +36,9 @@ import {
   Sparkles,
   Zap,
   Eye,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Download,
+  ShieldCheck
 } from 'lucide-react';
 
 const GST_RATES = [0, 5, 12, 18, 28];
@@ -52,12 +56,19 @@ const INVOICE_TYPES = [
 export default function CreateInvoice() {
   const navigate = useNavigate();
   const location = useLocation();
+  const auth = useAuth() || {};
+  const currentUser = auth.currentUser || auth.user;
 
   const duplicateFrom = location.state?.duplicateFrom;
   const preselectedCustomer = location.state?.preselectedCustomer;
 
   // View Mode for Mobile (Form vs Live Preview)
   const [activeTab, setActiveTab] = useState('form'); // 'form' | 'preview'
+
+  // Guest Billing State & Account Prompt Modal
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
+  const [lastCreatedInvoice, setLastCreatedInvoice] = useState(null);
+  const [showShopDetails, setShowShopDetails] = useState(!currentUser);
 
   // Loading & Reference Data
   const [loading, setLoading] = useState(true);
@@ -172,6 +183,18 @@ export default function CreateInvoice() {
     setIsPartySearchOpen(false);
   };
 
+  const handleUpdateGuestProfile = (field, value) => {
+    const updated = {
+      ...(businessProfile || {}),
+      [field]: value
+    };
+    if (field === 'businessName') updated.tradeName = value;
+    setBusinessProfile(updated);
+    try {
+      localStorage.setItem('gstbillo_guest_profile', JSON.stringify(updated));
+    } catch (e) {}
+  };
+
   useEffect(() => {
     async function loadInitialData() {
       try {
@@ -185,12 +208,38 @@ export default function CreateInvoice() {
         ]);
 
         if (subRes.data?.success) setSubStatus(subRes.data.data);
-        if (profileRes.data?.success && profileRes.data?.data) {
+        if (profileRes.data?.success && profileRes.data?.data && profileRes.data.data.businessName) {
           const prof = profileRes.data.data;
           setBusinessProfile(prof);
           setCustomerStateCode(prof.stateCode || '27');
           setCustomerStateName(prof.stateName || 'Maharashtra');
           setTerms(prof.defaultTerms || 'Goods once sold will not be taken back.');
+        } else {
+          // Fallback to guest profile from localStorage or friendly default
+          let guestProf = null;
+          try {
+            const raw = localStorage.getItem('gstbillo_guest_profile');
+            if (raw) guestProf = JSON.parse(raw);
+          } catch (e) {}
+          if (!guestProf) {
+            guestProf = {
+              businessName: 'My Store',
+              tradeName: 'My Store',
+              phone: '',
+              gstin: '',
+              addressLine1: '',
+              city: 'Mumbai',
+              stateCode: '27',
+              stateName: 'Maharashtra',
+              pincode: '',
+              upiId: '',
+              defaultTerms: 'Goods once sold will not be taken back.'
+            };
+          }
+          setBusinessProfile(guestProf);
+          setCustomerStateCode(guestProf.stateCode || '27');
+          setCustomerStateName(guestProf.stateName || 'Maharashtra');
+          setTerms(guestProf.defaultTerms || 'Goods once sold will not be taken back.');
         }
 
         if (custRes.data?.success) setSavedCustomers(custRes.data.data || []);
@@ -409,12 +458,27 @@ export default function CreateInvoice() {
         }
       }
 
+      const effectiveBusiness = businessProfile || {
+        businessName: 'My Store',
+        tradeName: 'My Store',
+        phone: '',
+        gstin: '',
+        addressLine1: '',
+        city: 'Mumbai',
+        stateCode: '27',
+        stateName: 'Maharashtra',
+        pincode: '',
+        upiId: '',
+        defaultTerms: 'Goods once sold will not be taken back.'
+      };
+
       const invoicePayload = {
         invoiceNumber,
         invoiceDate,
         dueDate,
         invoiceType,
         currency,
+        business: effectiveBusiness,
         customer: {
           id: selectedCustomerId || '',
           name: effectiveCustomerName,
@@ -470,25 +534,37 @@ export default function CreateInvoice() {
 
       if (res.data?.success) {
         setSuccess('🎉 Bill generated successfully!');
+        setLastCreatedInvoice(invoicePayload);
 
-        if (actionAfterSave === 'whatsapp') {
-          // Open WhatsApp with friendly pre-filled message
-          const targetPhone = customerPhone.replace(/\D/g, '');
-          const cleanPhone = targetPhone.length === 10 ? `91${targetPhone}` : targetPhone;
-          const bizName = businessProfile?.businessName || 'Our Store';
-          const msg = encodeURIComponent(
-            `Namaste ${effectiveCustomerName}! 🙏\n\nYour invoice #${invoiceNumber} from *${bizName}* is ready.\n\n` +
-            `💰 *Bill Amount:* ₹${grandTotal.toLocaleString('en-IN')}\n` +
-            (calculatedBalance > 0 ? `⚠️ *Balance Due:* ₹${calculatedBalance.toLocaleString('en-IN')}\n` : `✅ *Status:* Paid in Full\n`) +
-            `📅 *Date:* ${invoiceDate}\n\n` +
-            `Thank you for doing business with us!`
-          );
-          const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
-          window.open(whatsappUrl, '_blank');
-          navigate('/invoices');
+        if (actionAfterSave === 'download_pdf') {
+          try {
+            const doc = await generateInvoicePDF(invoicePayload);
+            doc.save(`${invoiceType}_${invoiceNumber}.pdf`);
+          } catch (pdfErr) {
+            console.error('PDF error:', pdfErr);
+          }
+        } else if (actionAfterSave === 'whatsapp') {
+          await handleWhatsAppDirect(invoicePayload);
         } else if (actionAfterSave === 'print') {
-          navigate('/invoices');
-        } else {
+          try {
+            const doc = await generateInvoicePDF(invoicePayload);
+            const blobUrl = doc.output('bloburl');
+            const printWin = window.open(blobUrl, '_blank');
+            if (printWin) {
+              printWin.focus();
+            } else {
+              doc.save(`${invoiceType}_${invoiceNumber}.pdf`);
+            }
+          } catch (printErr) {
+            console.error('Print error:', printErr);
+          }
+        }
+
+        // For guest users, NEVER redirect to /invoices (which requires login).
+        // Instead, show the friendly guest account prompt modal so their bill and download remain accessible.
+        if (!currentUser) {
+          setShowGuestPrompt(true);
+        } else if (actionAfterSave === 'redirect' || actionAfterSave === 'save') {
           setTimeout(() => {
             navigate('/invoices');
           }, 800);
@@ -499,6 +575,77 @@ export default function CreateInvoice() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDownloadDirect = async (inv) => {
+    try {
+      const doc = await generateInvoicePDF(inv);
+      doc.save(`${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`);
+    } catch (err) {
+      console.error('PDF Download Error:', err);
+      alert('Failed to generate PDF: ' + (err?.message || 'Unknown error'));
+    }
+  };
+
+  const handleWhatsAppDirect = async (inv) => {
+    try {
+      const doc = await generateInvoicePDF(inv);
+      const pdfBlob = doc.output('blob');
+      const fileName = `${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`;
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          title: `Bill #${inv.invoiceNumber}`,
+          text: `Invoice #${inv.invoiceNumber} from ${inv.business?.businessName || 'Our Store'}`,
+          files: [pdfFile]
+        });
+        return;
+      }
+    } catch (err) {
+      console.warn('Web share skipped/failed:', err);
+    }
+
+    try {
+      const doc = await generateInvoicePDF(inv);
+      doc.save(`${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`);
+    } catch (e) {}
+
+    const targetPhone = (inv.customer?.phone || '').replace(/\D/g, '');
+    const cleanPhone = targetPhone.length === 10 ? `91${targetPhone}` : targetPhone;
+    const bizName = inv.business?.businessName || 'Our Store';
+    const totalVal = (inv.grandTotal || 0).toLocaleString('en-IN');
+    const balance = (inv.balanceDue || 0).toLocaleString('en-IN');
+    const msg = encodeURIComponent(
+      `Namaste ${inv.customer?.name || 'Customer'}! 🙏\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
+      `💰 *Bill Amount:* ₹${totalVal}\n` +
+      (inv.balanceDue > 0 ? `⚠️ *Balance Due:* ₹${balance}\n` : `✅ *Status:* Paid in Full\n`) +
+      `📅 *Date:* ${inv.invoiceDate}\n\n` +
+      `Thank you for doing business with us!`
+    );
+    const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
+  const handleResetForNewBill = async () => {
+    setSelectedCustomerId('');
+    setCustomerName('');
+    setCustomerGstin('');
+    setCustomerPhone('');
+    setCustomerEmail('');
+    setCustomerAddress('');
+    setCustomerCity('');
+    setCustomerPincode('');
+    setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
+    setFlatDiscount(0);
+    setNotes('');
+    try {
+      const res = await api.get('/invoices/next-number');
+      if (res.data?.success) setInvoiceNumber(res.data.nextInvoiceNumber);
+    } catch (e) {}
+    setShowGuestPrompt(false);
+    setSuccess('');
+    setError('');
   };
 
   if (loading) {
@@ -523,9 +670,9 @@ export default function CreateInvoice() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate('/invoices')}
+            onClick={() => (currentUser ? navigate('/invoices') : navigate('/'))}
             className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
-            title="Back to Invoices"
+            title={currentUser ? "Back to Invoices" : "Back to Home"}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -617,6 +764,103 @@ export default function CreateInvoice() {
               <span>{success}</span>
             </div>
           )}
+
+          {/* Shop / Business Details Card (Essential for Guest Billing) */}
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-sm text-slate-900">
+                    Your Shop / Business Details
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Prints on top of your invoice and generates UPI payment QR code
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowShopDetails(!showShopDetails)}
+                className="text-xs text-blue-700 hover:text-blue-800 font-semibold flex items-center gap-1"
+              >
+                <span>{showShopDetails ? 'Hide' : 'Edit'}</span>
+                {showShopDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+
+            {showShopDetails && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Shop / Business Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={businessProfile?.businessName || ''}
+                    onChange={(e) => handleUpdateGuestProfile('businessName', e.target.value)}
+                    placeholder="e.g. Maa Laxmi General Store"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Shop Phone
+                  </label>
+                  <input
+                    type="tel"
+                    value={businessProfile?.phone || ''}
+                    onChange={(e) => handleUpdateGuestProfile('phone', e.target.value)}
+                    placeholder="e.g. 9876543210"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    GSTIN (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={businessProfile?.gstin || ''}
+                    onChange={(e) => handleUpdateGuestProfile('gstin', e.target.value.toUpperCase())}
+                    placeholder="Leave empty if Non-GST"
+                    maxLength={15}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    UPI ID for QR Code
+                  </label>
+                  <input
+                    type="text"
+                    value={businessProfile?.upiId || ''}
+                    onChange={(e) => handleUpdateGuestProfile('upiId', e.target.value)}
+                    placeholder="e.g. 9876543210@paytm"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    City &amp; State
+                  </label>
+                  <input
+                    type="text"
+                    value={businessProfile?.city || ''}
+                    onChange={(e) => handleUpdateGuestProfile('city', e.target.value)}
+                    placeholder="e.g. Mumbai, Maharashtra"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Section 1: Customer / Party Selection */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
@@ -1184,8 +1428,17 @@ export default function CreateInvoice() {
             <button
               type="button"
               disabled={saving}
+              onClick={() => handleSaveInvoice('download_pdf')}
+              className="flex-1 py-3 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download PDF</span>
+            </button>
+            <button
+              type="button"
+              disabled={saving}
               onClick={() => handleSaveInvoice('whatsapp')}
-              className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
             >
               <Share2 className="w-4 h-4" />
               <span>Save &amp; WhatsApp</span>
@@ -1194,7 +1447,7 @@ export default function CreateInvoice() {
               type="button"
               disabled={saving}
               onClick={() => handleSaveInvoice('print')}
-              className="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
             >
               <Printer className="w-4 h-4" />
               <span>Save &amp; Print</span>
@@ -1249,58 +1502,88 @@ export default function CreateInvoice() {
           />
 
           {/* Desktop Primary Action Buttons */}
-          <div className="hidden lg:grid grid-cols-2 gap-2.5 pt-2">
+          <div className="hidden lg:grid grid-cols-3 gap-2 pt-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSaveInvoice('download_pdf')}
+              className="py-3 px-2 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download PDF</span>
+            </button>
+
             <button
               type="button"
               disabled={saving}
               onClick={() => handleSaveInvoice('whatsapp')}
-              className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+              className="py-3 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5"
             >
               <Share2 className="w-4 h-4" />
-              <span>Save &amp; WhatsApp Bill</span>
+              <span>Save &amp; WhatsApp</span>
             </button>
 
             <button
               type="button"
               disabled={saving}
               onClick={() => handleSaveInvoice('print')}
-              className="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+              className="py-3 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
-              <span>Save &amp; Print (A4 / POS)</span>
+              <span>Save &amp; Print</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSaveInvoice('redirect')}
-            className="w-full hidden lg:flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Invoice (Redirect to List)</span>
-          </button>
+          <div className="hidden lg:flex items-center gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSaveInvoice('save')}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Save to Device</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetForNewBill}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors"
+            >
+              + New Bill
+            </button>
+          </div>
         </div>
 
       </div>
 
       {/* Mobile Sticky Bottom Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 flex items-center justify-between gap-3 shadow-2xl">
-        <div className="leading-tight">
-          <div className="text-[10px] text-slate-400 font-bold uppercase">Grand Total</div>
-          <div className="text-base font-black text-indigo-600 font-mono">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-2.5 flex items-center justify-between gap-2 shadow-2xl">
+        <div className="leading-tight shrink-0">
+          <div className="text-[10px] text-slate-500 font-bold uppercase">Grand Total</div>
+          <div className="text-base font-black text-blue-700 font-mono">
             ₹{grandTotal.toLocaleString('en-IN')}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => handleSaveInvoice('download_pdf')}
+            className="py-2.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>PDF</span>
+          </button>
+
           <button
             type="button"
             disabled={saving}
             onClick={() => handleSaveInvoice('whatsapp')}
-            className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5"
+            className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
           >
-            <Share2 className="w-4 h-4" />
+            <Share2 className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
           </button>
 
@@ -1308,13 +1591,89 @@ export default function CreateInvoice() {
             type="button"
             disabled={saving}
             onClick={() => handleSaveInvoice('print')}
-            className="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5"
+            className="py-2.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
           </button>
         </div>
       </div>
+
+      {/* Guest Account Prompt Modal (Friendly, shown only AFTER bill creation) */}
+      {showGuestPrompt && lastCreatedInvoice && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                  ✓
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-base">Bill Generated Successfully!</h3>
+                  <p className="text-xs text-slate-500 font-mono">Invoice #{lastCreatedInvoice.invoiceNumber} • ₹{lastCreatedInvoice.grandTotal?.toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+              <button 
+                type="button"
+                onClick={() => setShowGuestPrompt(false)} 
+                className="text-slate-400 hover:text-slate-600 p-1"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => handleDownloadDirect(lastCreatedInvoice)}
+                className="py-2.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white flex items-center justify-center gap-1.5 shadow-xs min-h-[40px]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleWhatsAppDirect(lastCreatedInvoice)}
+                className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 shadow-xs min-h-[40px]"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>WhatsApp Share</span>
+              </button>
+            </div>
+
+            {/* Friendly Save Account Prompt */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-blue-700" />
+                <span>Save your bills with a free account</span>
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                Your bill is currently saved in this browser. Create a free 30-second account to back up your records safely in the cloud, access them from any phone or PC, and generate monthly reports.
+              </p>
+              <div className="pt-1 flex items-center gap-2">
+                <Link
+                  to="/signup"
+                  className="flex-1 py-2 px-3 rounded-lg bg-slate-900 hover:bg-black text-white font-bold text-center transition-colors min-h-[38px] flex items-center justify-center"
+                >
+                  Create Free Account
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGuestPrompt(false);
+                    handleResetForNewBill();
+                  }}
+                  className="py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition-colors min-h-[38px]"
+                >
+                  + New Bill
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
