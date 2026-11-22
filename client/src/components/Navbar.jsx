@@ -126,7 +126,7 @@ export default function Navbar() {
                   GSTBillo
                 </span>
                 <span className="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-indigo-100 whitespace-nowrap">
-                  BillVyapar
+                  GST Bill Maker
                 </span>
               </div>
             </Link>

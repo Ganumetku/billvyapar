@@ -6,10 +6,10 @@ export default function TermsOfUse() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <SEO 
-        title="Terms of Use - BillVyapar GST Billing Software"
-        description="Terms of service and user agreement for using BillVyapar GST billing platform in India."
-        keywords="BillVyapar terms of use, GST software terms, billing SaaS agreement"
-        canonicalUrl="https://billvyapar-gst.vercel.app/terms-of-use"
+        title="Terms of Use - GSTBillo GST Bill Maker"
+        description="Terms of service and user agreement for using GSTBillo GST billing platform in India."
+        keywords="GSTBillo terms of use, GST software terms, billing SaaS agreement"
+        canonicalUrl="https://gstbillo.com/terms-of-use"
       />
       
       {/* Header */}
@@ -32,7 +32,7 @@ export default function TermsOfUse() {
             1. Service Scope
           </h2>
           <p>
-            BillVyapar is a cloud-based GST billing and invoicing software engineered for Indian businesses, freelancers, traders, manufacturers, and service enterprises to issue GST-compliant tax invoices, credit notes, purchase bills, manage party ledgers, track inventory movements, and export GSTR-1 filings.
+            GSTBillo is a cloud-based GST billing and invoicing software engineered for Indian businesses, freelancers, traders, manufacturers, and service enterprises to issue GST-compliant tax invoices, credit notes, purchase bills, manage party ledgers, track inventory movements, and export GSTR-1 filings.
           </p>
         </section>
 
@@ -56,7 +56,7 @@ export default function TermsOfUse() {
             3. 1-Year Startup Free Plan Access
           </h2>
           <p>
-            Every new registered Indian business receives complimentary 1-Year Full Access to BillVyapar Pro Unlimited features at no cost. This includes unlimited tax invoice generation, instant multi-page PDF downloads, direct WhatsApp sharing, customer and inventory masters, and 1-click GSTR-1 JSON exports.
+            Every new registered Indian business receives complimentary 1-Year Full Access to GSTBillo Pro Unlimited features at no cost. This includes unlimited tax invoice generation, instant multi-page PDF downloads, direct WhatsApp sharing, customer and inventory masters, and 1-click GSTR-1 JSON exports.
           </p>
         </section>
 

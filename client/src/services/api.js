@@ -421,7 +421,7 @@ const api = {
                 plan: isOwner ? 'PRO_UNLIMITED' : (data?.plan || (isPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL')),
                 status: isTrialExpired ? 'EXPIRED' : (data?.status || 'ACTIVE'),
                 utrNumber: data?.utr_number || null,
-                planName: isPro ? 'BillVyapar Pro Unlimited' : (isTrialExpired ? 'Free Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
+                planName: isPro ? 'GSTBillo Pro Unlimited' : (isTrialExpired ? 'Free Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
               }
             }
           };

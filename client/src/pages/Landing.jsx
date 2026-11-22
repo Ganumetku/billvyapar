@@ -29,24 +29,28 @@ export default function Landing() {
 
   const faqs = [
     {
-      question: "Is BillVyapar GST Invoice Generator completely free to use?",
-      answer: "Yes! BillVyapar offers a generous free plan that lets Indian small businesses, freelancers, and GST-registered vendors create, download, and manage GST compliant invoices with HSN/SAC codes without any upfront cost."
+      question: "GST bill kaise banaye online free me?",
+      answer: "GSTBillo par GST bill banana behad aasan hai: 'Create Bill' par click karein, customer ka naam/GSTIN daalein, items aur rate chunein (CGST/SGST apne aap calculate ho jata hai), aur 20 second me 'Save & WhatsApp' ya 'Save & Print' karein."
     },
     {
-      question: "How does BillVyapar calculate CGST, SGST, and IGST tax?",
-      answer: "BillVyapar automatically computes CGST & SGST (50%/50% split) for intra-state billing (within the same state), or IGST (100%) for inter-state transactions based on your business state and customer GST state."
+      question: "Is GSTBillo a 100% free alternative to Vyapar and myBillBook?",
+      answer: "Yes! Unlike other software that charge ₹2,500 to ₹3,500 every year, GSTBillo provides 100% free online GST and Non-GST billing, instant PDF invoices, UPI payment QR codes, and stock tracking with zero hidden charges."
     },
     {
-      question: "Can I download invoices as PDF with custom business logo & QR code?",
-      answer: "Absolutely! Every GST invoice generated on BillVyapar can be downloaded as a clean, professionally formatted PDF including your business logo, GSTIN, bank payment details, terms, and UPI payment QR codes."
+      question: "Can I share GST bills directly on WhatsApp?",
+      answer: "Yes! GSTBillo is built for fast retail and wholesale billing. As soon as you finish a bill, 1-click sends the professional invoice and payment link directly to your customer's WhatsApp."
+    },
+    {
+      question: "How does GSTBillo calculate CGST, SGST, and IGST tax?",
+      answer: "GSTBillo automatically computes CGST & SGST (50%/50% split) for intra-state billing (within the same state), or IGST (100%) for inter-state transactions based on your business state and customer GST state."
+    },
+    {
+      question: "Can I download invoices as PDF with custom business logo & UPI QR code?",
+      answer: "Absolutely! Every invoice generated on GSTBillo can be downloaded as a clean, professionally formatted PDF including your business logo, GSTIN, bank details, terms, and auto-generated dynamic UPI payment QR codes."
     },
     {
       question: "Are my business invoices and customer data secure?",
-      answer: "Yes, BillVyapar uses enterprise multi-tenant isolation, encrypted storage, and strict authentication to ensure your customer lists, sales records, and financial data are never exposed or shared with third parties."
-    },
-    {
-      question: "Can I export GSTR reports for tax filing?",
-      answer: "Yes! BillVyapar allows one-click export of sales registers, tax summaries, and monthly reports formatted specifically to assist your chartered accountant (CA) with GSTR-1 and GSTR-3B filings."
+      answer: "Yes, GSTBillo uses enterprise multi-tenant isolation, encrypted PostgreSQL cloud database storage, and strict authentication to ensure your sales records and customer lists are 100% private and protected."
     }
   ];
 
@@ -55,7 +59,7 @@ export default function Landing() {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "BillVyapar GST Billing & Invoice Software",
+      "name": "GSTBillo - Fast GST Bill Maker",
       "operatingSystem": "Web Browser, Windows, macOS, Android, iOS",
       "applicationCategory": "BusinessApplication",
       "offers": {
@@ -63,7 +67,7 @@ export default function Landing() {
         "price": "0",
         "priceCurrency": "INR"
       },
-      "description": "Free GST invoice generator and billing software designed for Indian SMEs, freelancers, and GST registered traders."
+      "description": "Fast 20-second online GST bill maker & free invoice generator software for Indian shopkeepers, SMEs, and freelancers."
     },
     {
       "@context": "https://schema.org",
@@ -82,10 +86,10 @@ export default function Landing() {
   return (
     <div className="bg-slate-900 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white">
       <SEO 
-        title="BillVyapar - Free GST Invoice Generator & Billing Software India"
-        description="Create instant professional GST tax invoices with HSN/SAC codes, automatic CGST/SGST/IGST calculation, PDF download, and GSTR reporting for Indian businesses."
-        keywords="GST invoice generator, free GST billing software India, online invoice maker, HSN code billing, GSTR-1 tax reports, Indian business billing app"
-        canonicalUrl="https://billvyapar.vercel.app/"
+        title="GST Bill Maker & Free Invoice Generator - GSTBillo | 20-Sec Billing"
+        description="GST bill kaise banaye? Create professional GST invoices in 20 seconds on GSTBillo. Free Vyapar alternative with auto CGST/SGST/IGST, UPI QR code, and instant WhatsApp share."
+        keywords="GST bill maker, free GST bill kaise banaye, online GST invoice generator, bill banane wala software, vyapar alternative free, gst bill with whatsapp share, mobile billing software india, fast gst invoice maker, 20 second billing"
+        canonicalUrl="https://gstbillo.com/"
         schemaData={landingSchema}
       />
 
@@ -98,15 +102,15 @@ export default function Landing() {
             
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider shadow-sm">
               <Sparkles className="w-4 h-4 text-indigo-400" />
-              #1 Free GST Billing Software for Indian Businesses
+              #1 Free GST Bill Maker &amp; Fast Billing for Indian Shopkeepers
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight sm:leading-none">
-              Free GST Invoice Generator &amp; <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400">Smart Billing Software</span>
+              GST Bill Maker &amp; <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400">Free Invoice Generator</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Create professional, GST-compliant invoices in under 60 seconds. Automatic CGST, SGST &amp; IGST tax calculations, HSN/SAC code support, instant PDF downloads, and GSTR-1 report summaries.
+              Dukaan aur vyapar ke liye 20 second me GST &amp; Non-GST bill banayein. Auto CGST/SGST/IGST tax calculation, UPI QR payment code, instant WhatsApp share, aur 100% watermark-free PDF.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
@@ -114,7 +118,7 @@ export default function Landing() {
                 to="/signup" 
                 className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5"
               >
-                <span>Create Free Invoice Now</span>
+                <span>+ Free GST Bill Banayein (20 Sec)</span>
                 <ArrowRight className="w-5 h-5" />
               </Link>
               <Link 
@@ -126,9 +130,9 @@ export default function Landing() {
             </div>
 
             <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-semibold">
-              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> No Credit Card Required</span>
-              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> 100% Indian GST Compliant</span>
-              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Multi-Tenant Data Isolation</span>
+              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> 100% Free - Zero Watermark</span>
+              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Seedha WhatsApp Share</span>
+              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Dukaan &amp; Retail Friendly</span>
             </div>
 
           </div>
@@ -140,10 +144,10 @@ export default function Landing() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-black text-base shadow-sm">
-                    BV
+                    GB
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-white">BillVyapar GST Invoice Engine</h2>
+                    <h2 className="text-lg font-bold text-white">GSTBillo - GST Bill Engine</h2>
                     <p className="text-xs text-slate-400">Sample GST Tax Invoice Format (Inter-state &amp; Intra-state)</p>
                   </div>
                 </div>
@@ -273,7 +277,7 @@ export default function Landing() {
               Got Questions About GST Invoicing?
             </h2>
             <p className="text-slate-400 text-sm">
-              Everything you need to know about creating GST compliant bills with BillVyapar.
+              Everything you need to know about creating GST compliant bills with GSTBillo.
             </p>
           </div>
 

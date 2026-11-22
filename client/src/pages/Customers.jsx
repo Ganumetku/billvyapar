@@ -278,7 +278,7 @@ export default function Customers() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
       <SEO 
-        title="Party & Client Master - BillVyapar" 
+        title="Party &amp; Client Master - GSTBillo" 
         noindex={true} 
       />
       

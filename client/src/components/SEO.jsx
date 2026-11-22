@@ -1,16 +1,16 @@
 import React, { useEffect } from 'react';
 
 const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || 'https://gstbillo.com');
-const DEFAULT_TITLE = 'GSTBillo - Free GST Invoice Generator, Inventory & Billing Software India | BillVyapar';
-const DEFAULT_DESCRIPTION = 'Free GST invoice generator & billing software for Indian shopkeepers, SMEs, and freelancers. 20-second fast billing, instant PDF invoices, WhatsApp bill sharing, GSTR-1 JSON export, inventory tracking, and dynamic UPI payment QR codes.';
-const DEFAULT_KEYWORDS = 'GSTBillo, GST invoice generator, free GST billing software India, online invoice maker, bill banane wala app, vyapar app alternative, GSTR-1 JSON export, E-Way bill JSON, inventory management software, UPI QR code invoice';
+const DEFAULT_TITLE = 'GST Bill Maker & Free Online Invoice Generator - GSTBillo (20-Sec Billing)';
+const DEFAULT_DESCRIPTION = 'GST bill kaise banaye? GSTBillo par 20 second me free GST & Non-GST invoice banayein, live preview dekhein aur WhatsApp par share karein. 100% Free Vyapar alternative with UPI QR.';
+const DEFAULT_KEYWORDS = 'GST bill maker, free GST bill kaise banaye, online GST invoice generator, bill banane wala software, vyapar alternative free, gst bill with whatsapp share, mobile billing software india, fast gst invoice maker, 20 second billing';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.svg`;
 
 const DEFAULT_SOFTWARE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "GSTBillo",
-  "alternateName": "BillVyapar",
+  "alternateName": "GST Bill Maker",
   "operatingSystem": "Web, iOS, Android, Windows, macOS",
   "applicationCategory": "BusinessApplication",
   "offers": {
@@ -25,12 +25,11 @@ const DEFAULT_SOFTWARE_SCHEMA = {
   },
   "featureList": [
     "20-Second Fast Billing with Live Invoice Preview",
-    "Instant GST PDF Invoices & Receipts",
-    "1-Click WhatsApp & Email Invoicing with Dynamic UPI QR",
-    "GSTR-1 JSON & Excel Export for GST Portal",
-    "NIC E-Way Bill JSON Generation",
-    "Inventory & Product Stock Tracking with Purchase Entries",
-    "Multi-Business & Multi-GSTIN Profile Management"
+    "GST Bill Maker with Instant WhatsApp Share",
+    "Auto CGST, SGST & IGST Tax Calculator",
+    "Dynamic UPI Payment QR Code on Bills",
+    "GSTR-1 JSON & Excel Tax Reports Export",
+    "Parties Khata & Inventory Stock Tracking"
   ]
 };
 
@@ -46,7 +45,7 @@ export default function SEO({
 }) {
   useEffect(() => {
     // Update Title
-    const fullTitle = title.includes('BillVyapar') ? title : `${title} | BillVyapar GST Billing`;
+    const fullTitle = title.includes('GSTBillo') ? title : `${title} | GSTBillo - GST Bill Maker`;
     document.title = fullTitle;
 
     // Helper to update or create meta tags

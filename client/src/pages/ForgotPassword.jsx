@@ -37,9 +37,9 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center p-4">
       <SEO 
-        title="Reset Password - BillVyapar GST Billing"
+        title="Reset Password - GSTBillo GST Bill Maker"
         description="Securely reset your password using official email verification."
-        canonicalUrl="https://billvyapar.vercel.app/forgot-password"
+        canonicalUrl="https://gstbillo.com/forgot-password"
         noindex={true}
       />
 

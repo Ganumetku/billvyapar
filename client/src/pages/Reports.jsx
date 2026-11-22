@@ -322,7 +322,7 @@ export default function Reports() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
       <SEO 
-        title="GSTR-1 Reports & Sales Analytics - BillVyapar" 
+        title="GSTR-1 Reports &amp; Sales Analytics - GSTBillo" 
         noindex={true} 
       />
       

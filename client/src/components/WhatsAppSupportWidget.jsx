@@ -6,7 +6,7 @@ export default function WhatsAppSupportWidget() {
   const supportPhone = '918433877355'; // Owner / Support WhatsApp number
 
   const handleOpenWhatsApp = (customMsg = '') => {
-    const defaultMsg = 'Namaste! 🙏 I am using BillVyapar GST Billing app and I need help regarding: ';
+    const defaultMsg = 'Namaste! 🙏 I am using GSTBillo (GST Bill Maker) app and I need help regarding: ';
     const text = encodeURIComponent(customMsg || defaultMsg);
     window.open(`https://wa.me/${supportPhone}?text=${text}`, '_blank');
   };
@@ -19,10 +19,10 @@ export default function WhatsAppSupportWidget() {
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">
-                BV
+                GB
               </div>
               <div>
-                <div className="font-extrabold text-slate-900 text-xs">Customer Support</div>
+                <div className="font-extrabold text-slate-900 text-xs">GSTBillo Support</div>
                 <div className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   Online • Typically replies in 5 mins
@@ -49,7 +49,7 @@ export default function WhatsAppSupportWidget() {
               👉 Invoice kaise banayein?
             </button>
             <button
-              onClick={() => handleOpenWhatsApp('Hello! I want to upgrade to BillVyapar Pro (₹49/mo).')}
+              onClick={() => handleOpenWhatsApp('Hello! I want to upgrade to GSTBillo Pro (₹49/mo).')}
               className="w-full text-left p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium transition-colors"
             >
               💎 Pro Subscription Lena Hai

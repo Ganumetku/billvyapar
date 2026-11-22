@@ -131,7 +131,7 @@ export default function Admin() {
   if (!isAuthorizedOwner) {
     return (
       <div className="min-h-[75vh] bg-[#F8F9FA] flex flex-col items-center justify-center p-6 text-center space-y-4 font-sans text-slate-900">
-        <SEO title="404 - Page Not Found | BillVyapar" noindex={true} />
+        <SEO title="404 - Page Not Found | GSTBillo" noindex={true} />
         <div className="text-7xl font-black text-slate-200 tracking-wider">404</div>
         <h2 className="text-2xl font-bold text-slate-900 tracking-tight">404 - Page Not Found</h2>
         <p className="text-slate-500 text-xs max-w-sm">
@@ -223,7 +223,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-slate-900 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <SEO title="Owner Admin Panel - Date Range Analytics & User Controls | BillVyapar" noindex={true} />
+        <SEO title="Owner Admin Panel - Date Range Analytics & User Controls | GSTBillo" noindex={true} />
 
         {/* Header */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -406,7 +406,7 @@ export default function Admin() {
                         <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
                           {cleanPhone && (
                             <a
-                              href={`https://wa.me/91${cleanPhone.length === 10 ? cleanPhone : cleanPhone}?text=${encodeURIComponent(`Hello ${ticket.name}! Thank you for reaching out to BillVyapar Support regarding "${ticket.subject}". How can I help you today?`)}`}
+                              href={`https://wa.me/91${cleanPhone.length === 10 ? cleanPhone : cleanPhone}?text=${encodeURIComponent(`Hello ${ticket.name}! Thank you for reaching out to GSTBillo Support regarding "${ticket.subject}". How can I help you today?`)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1 shadow-xs"
@@ -416,7 +416,7 @@ export default function Admin() {
                             </a>
                           )}
                           <a
-                            href={`mailto:${ticket.email}?subject=${encodeURIComponent(`Re: [BillVyapar Support] ${ticket.subject}`)}`}
+                            href={`mailto:${ticket.email}?subject=${encodeURIComponent(`Re: [GSTBillo Support] ${ticket.subject}`)}`}
                             className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-1 border border-slate-200"
                           >
                             <Mail className="w-3.5 h-3.5" />
@@ -627,7 +627,7 @@ export default function Admin() {
                                   <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                   <span className="font-bold text-slate-900">{user.phone}</span>
                                   <a
-                                    href={`https://wa.me/91${user.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${user.businessName || 'Sir'}! I noticed you created an account on BillVyapar GST Billing. Do you need any assistance in setting up your GST invoices or Pro subscription?`)}`}
+                                    href={`https://wa.me/91${user.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${user.businessName || 'Sir'}! I noticed you created an account on GSTBillo GST Bill Maker. Do you need any assistance in setting up your GST invoices or Pro subscription?`)}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="ml-1 px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold border border-emerald-200 flex items-center gap-1 transition-colors"

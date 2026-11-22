@@ -496,7 +496,7 @@ export async function generateInvoicePDF(invoice) {
     doc.setFontSize(6.5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(148, 163, 184);
-    doc.text('This is a computer generated document generated via BillVyapar. Valid without physical signature.', 105, 290, { align: 'center' });
+    doc.text('This is a computer generated document generated via GSTBillo (https://gstbillo.com). Valid without physical signature.', 105, 290, { align: 'center' });
     doc.text(`Page ${p} of ${totalPages}`, 196, 290, { align: 'right' });
   }
 

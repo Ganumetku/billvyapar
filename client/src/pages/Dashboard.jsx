@@ -120,7 +120,7 @@ export default function Dashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-slate-900 font-sans">
       <SEO 
-        title="Dashboard - BillVyapar GST Billing & Inventory" 
+        title="Dashboard - GSTBillo Fast GST Bill Maker &amp; Inventory" 
         noindex={true} 
       />
       
@@ -156,24 +156,33 @@ export default function Dashboard() {
         ) : (
           <>
             <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-indigo-100 flex items-center gap-1">
+                  <Zap className="w-3 h-3 text-indigo-600 fill-indigo-600" /> 20-Sec Fast Billing
+                </span>
+                <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-100">
+                  100% Free
+                </span>
+              </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                Welcome to BillVyapar GST Billing 👋
+                GSTBillo - Fast GST Bill &amp; Invoice Maker 👋
               </h1>
               <p className="text-slate-500 text-xs sm:text-sm">
-                Sign in to manage your daily billing, parties khata &amp; stock inventory.
+                Dukan aur Business ka GST &amp; Non-GST bill banayein 20 second me aur seedha customer ko WhatsApp karein.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <Link
-                to="/login"
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+                to="/invoices/new"
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition-colors shadow-xs flex items-center gap-1.5"
               >
-                Sign In
+                <Zap className="w-3.5 h-3.5 fill-white" />
+                <span>+ Naya Bill Banayein</span>
               </Link>
               <Link
                 to="/signup"
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
               >
                 Register Free
               </Link>
@@ -255,7 +264,7 @@ export default function Dashboard() {
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-extrabold text-slate-900 text-sm">Getting Started with BillVyapar</h3>
+                <h3 className="font-extrabold text-slate-900 text-sm">Getting Started with GSTBillo</h3>
                 <p className="text-slate-500 text-xs">Complete 4 quick steps to customize your bills and start selling</p>
               </div>
             </div>

@@ -40,10 +40,10 @@ export default function Login() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <SEO 
-        title="Sign In - BillVyapar GST Billing Software"
-        description="Sign in to your BillVyapar GST billing account to manage invoices, products, customers, and tax returns."
-        keywords="BillVyapar login, GST billing sign in, GST invoice login"
-        canonicalUrl="https://billvyapar.vercel.app/login"
+        title="Sign In - GSTBillo GST Bill Maker"
+        description="Sign in to your GSTBillo account to manage invoices, products, customers, and tax returns."
+        keywords="GSTBillo login, GST bill maker sign in, GST invoice login"
+        canonicalUrl="https://gstbillo.com/login"
       />
 
       <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">
@@ -51,10 +51,10 @@ export default function Login() {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm mx-auto">
-            BV
+            GB
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Welcome Back to BillVyapar
+            Welcome Back to GSTBillo
           </h1>
           <p className="text-slate-500 text-xs">
             Sign in to manage your GST invoices &amp; customer ledger

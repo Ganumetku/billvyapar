@@ -638,7 +638,7 @@ export default function Invoices() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-900 font-sans">
       <SEO 
-        title="Invoices & Documents Ledger - BillVyapar" 
+        title="Invoices &amp; Documents Ledger - GSTBillo" 
         noindex={true} 
       />
       
@@ -1826,7 +1826,7 @@ export default function Invoices() {
             </div>
 
             <div className="bg-slate-50 p-4 rounded-xl font-mono text-[11px] space-y-2 border border-dashed border-slate-300">
-              <div className="text-center font-bold text-xs uppercase">{posReceiptInvoice.business?.businessName || 'BILLVYAPAR'}</div>
+              <div className="text-center font-bold text-xs uppercase">{posReceiptInvoice.business?.businessName || 'GSTBILLO'}</div>
               <div className="text-center text-[10px] text-slate-500">{posReceiptInvoice.business?.gstin ? `GSTIN: ${posReceiptInvoice.business.gstin}` : ''}</div>
               <div className="border-t border-dashed border-slate-300 my-2"></div>
               <div className="flex justify-between">

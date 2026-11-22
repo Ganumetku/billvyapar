@@ -23,7 +23,7 @@ import {
 
 export default function ContactSupport() {
   const { user } = useAuth();
-  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'support@billvyapar.in';
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'support@gstbillo.com';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -120,7 +120,7 @@ export default function ContactSupport() {
       a: "Our dedicated support team reviews all inquiries sent to {supportEmail} within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
     },
     {
-      q: "How do I upgrade to BillVyapar Pro Unlimited?",
+      q: "How do I upgrade to GSTBillo Pro Unlimited?",
       a: "You can visit the Pro Subscription page in the top menu, make a single payment of ₹49 via UPI (Google Pay / PhonePe / Paytm), and enter your 12-digit UTR transaction number for instant activation."
     },
     {
@@ -129,7 +129,7 @@ export default function ContactSupport() {
     },
     {
       q: "Can I generate B2B and B2C GST compliant invoices?",
-      a: "Absolutely. BillVyapar automatically calculates CGST, SGST, IGST, HSN codes, and round-offs based on customer state codes, generating fully compliant GST invoices."
+      a: "Absolutely. GSTBillo automatically calculates CGST, SGST, IGST, HSN codes, and round-offs based on customer state codes, generating fully compliant GST invoices."
     }
   ];
 
@@ -165,7 +165,7 @@ export default function ContactSupport() {
               <p className="font-bold text-indigo-600 text-sm break-all">{supportEmail}</p>
             </div>
             <a 
-              href="mailto:{supportEmail}?subject=BillVyapar%20Support%20Inquiry"
+              href={`mailto:${supportEmail}?subject=GSTBillo%20Support%20Inquiry`}
               className="inline-flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition-colors"
             >
               <Send className="w-3.5 h-3.5" /> Send Direct Email

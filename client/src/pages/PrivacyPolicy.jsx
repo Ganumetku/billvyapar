@@ -6,10 +6,10 @@ export default function PrivacyPolicy() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <SEO 
-        title="Privacy Policy - BillVyapar GST Billing Software"
-        description="Learn how BillVyapar protects Indian business data with Supabase Row-Level Security (RLS), end-to-end multi-tenant isolation, and DPDP Act 2023 compliance."
-        keywords="BillVyapar privacy policy, GST data protection, business billing security, DPDP Act 2023 compliance"
-        canonicalUrl="https://billvyapar-gst.vercel.app/privacy-policy"
+        title="Privacy Policy - GSTBillo GST Bill Maker"
+        description="Learn how GSTBillo protects Indian business data with Supabase Row-Level Security (RLS), end-to-end multi-tenant isolation, and DPDP Act 2023 compliance."
+        keywords="GSTBillo privacy policy, GST data protection, business billing security, DPDP Act 2023 compliance"
+        canonicalUrl="https://gstbillo.com/privacy-policy"
       />
       
       {/* Header */}
@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
             3. Payment Processing &amp; Security
           </h2>
           <p>
-            BillVyapar uses direct digital UPI and verified banking rails. We do not collect, store, or process any debit/credit card PINs, passwords, or sensitive payment credentials on our servers.
+            GSTBillo uses direct digital UPI and verified banking rails. We do not collect, store, or process any debit/credit card PINs, passwords, or sensitive payment credentials on our servers.
           </p>
         </section>
 

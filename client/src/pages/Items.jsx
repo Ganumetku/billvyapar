@@ -343,7 +343,7 @@ export default function Items() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900">
       <SEO 
-        title="Items Master & Inventory Stock Tracking - BillVyapar" 
+        title="Items Master &amp; Inventory Stock Tracking - GSTBillo" 
         noindex={true} 
       />
       

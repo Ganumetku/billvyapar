@@ -45,10 +45,10 @@ export default function Signup() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <SEO 
-        title="Create Free Business Account - BillVyapar GST Billing"
-        description="Register for BillVyapar's free online GST invoice generator and billing software. Start creating professional tax invoices in under 60 seconds."
-        keywords="GST registration free billing software, online invoice account, register GST billing app"
-        canonicalUrl="https://billvyapar.vercel.app/signup"
+        title="Create Free Business Account - GSTBillo GST Bill Maker"
+        description="Register for GSTBillo's free online GST invoice generator and billing software. Start creating professional tax invoices in under 20 seconds."
+        keywords="GST bill maker, free GST bill kaise banaye, online invoice maker, register GST billing app"
+        canonicalUrl="https://gstbillo.com/signup"
       />
 
       <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">
@@ -56,13 +56,13 @@ export default function Signup() {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm mx-auto">
-            BV
+            GB
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Create Free BillVyapar Account
+            Create Free GSTBillo Account
           </h1>
           <p className="text-slate-500 text-xs">
-            Start issuing GST compliant tax invoices in minutes
+            Start issuing GST compliant tax invoices in 20 seconds
           </p>
         </div>
 

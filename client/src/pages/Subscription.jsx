@@ -73,7 +73,7 @@ export default function Subscription() {
 
   useEffect(() => {
     if (isUpiModalOpen) {
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent(import.meta.env.VITE_MERCHANT_NAME || 'BillVyapar')}&am=49&cu=INR&tn=${encodeURIComponent('BillVyapar Pro Subscription')}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent(import.meta.env.VITE_MERCHANT_NAME || 'GSTBillo')}&am=49&cu=INR&tn=${encodeURIComponent('GSTBillo Pro Subscription')}`;
       QRCode.toDataURL(upiUrl, { margin: 1, width: 220 })
         .then(url => setQrCodeUrl(url))
         .catch(err => console.warn('QR Code generation error:', err));
@@ -114,7 +114,7 @@ export default function Subscription() {
 
   const handleWhatsAppConfirm = () => {
     const email = currentUser?.email || 'my-account';
-    const msg = `Hello! I have paid ₹49 for BillVyapar Pro Subscription.\n\n*Account Email:* ${email}\n*UTR / Ref No:* ${utrNumber || 'Attached Below'}\n\nPlease verify and activate my Pro Plan. Thank you!`;
+    const msg = `Hello! I have paid ₹49 for GSTBillo Pro Subscription.\n\n*Account Email:* ${email}\n*UTR / Ref No:* ${utrNumber || 'Attached Below'}\n\nPlease verify and activate my Pro Plan. Thank you!`;
     const url = `https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
@@ -148,7 +148,7 @@ export default function Subscription() {
           key: keyId,
           amount: amount,
           currency: currency,
-          name: 'BillVyapar GST Billing',
+          name: 'GSTBillo GST Bill Maker',
           description: 'Pro Monthly Subscription (Unlimited Invoices)',
           order_id: orderId,
           handler: async function (response) {
@@ -157,7 +157,7 @@ export default function Subscription() {
               orderId: response.razorpay_order_id
             });
             if (activateRes.data.success) {
-              setSuccessMsg('🎉 Subscription activated! Welcome to BillVyapar Pro.');
+              setSuccessMsg('🎉 Subscription activated! Welcome to GSTBillo Pro.');
               fetchSubscriptionStatus();
             }
           },
@@ -193,10 +193,10 @@ export default function Subscription() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <SEO 
-        title="Pricing &amp; Pro Plans - BillVyapar GST Billing"
+        title="Pricing &amp; Pro Plans - GSTBillo GST Bill Maker"
         description="Affordable GST billing subscription plans for Indian businesses. Unlimited invoices, custom logos, PDF downloads, and GSTR reports."
-        keywords="GST billing subscription, Razorpay GST software plan, BillVyapar Pro"
-        canonicalUrl="https://billvyapar.vercel.app/subscription"
+        keywords="GST billing subscription, Razorpay GST software plan, GSTBillo Pro"
+        canonicalUrl="https://gstbillo.com/subscription"
       />
       
       {/* Header */}
@@ -206,7 +206,7 @@ export default function Subscription() {
           <span>Startup Launch Initiative • 1-Year Free Access</span>
         </div>
         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          BillVyapar is <span className="text-emerald-600">100% Free For 1 Year</span>
+          GSTBillo is <span className="text-emerald-600">100% Free For 1 Year</span>
         </h1>
         <p className="text-slate-600 text-sm max-w-lg mx-auto">
           To empower new Indian startups, SMEs, and entrepreneurs, we are offering full Pro Unlimited access completely free for 1 year. No subscription fees, no credit card required.
