@@ -31,6 +31,14 @@ export default function Landing() {
         setLang(saved);
       }
     } catch (e) {}
+
+    const handleLangEvent = (e) => {
+      if (e.detail?.lang && (e.detail.lang === 'en' || e.detail.lang === 'hi')) {
+        setLang(e.detail.lang);
+      }
+    };
+    window.addEventListener('gstbillo_lang_change', handleLangEvent);
+    return () => window.removeEventListener('gstbillo_lang_change', handleLangEvent);
   }, []);
 
   const switchLanguage = (newLang) => {
@@ -38,6 +46,7 @@ export default function Landing() {
     try {
       localStorage.setItem('gstbillo_lang', newLang);
     } catch (e) {}
+    window.dispatchEvent(new CustomEvent('gstbillo_lang_change', { detail: { lang: newLang } }));
   };
 
   const toggleFaq = (index) => {

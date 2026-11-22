@@ -36,6 +36,31 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [syncStatus, setSyncStatusState] = useState(getSyncStatus());
+  const [currentLang, setCurrentLang] = useState(() => {
+    try {
+      return localStorage.getItem('gstbillo_lang') || 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const handleLanguageChange = (newLang) => {
+    setCurrentLang(newLang);
+    try {
+      localStorage.setItem('gstbillo_lang', newLang);
+    } catch {}
+    window.dispatchEvent(new CustomEvent('gstbillo_lang_change', { detail: { lang: newLang } }));
+  };
+
+  useEffect(() => {
+    const handleLangEvent = (e) => {
+      if (e.detail?.lang) {
+        setCurrentLang(e.detail.lang);
+      }
+    };
+    window.addEventListener('gstbillo_lang_change', handleLangEvent);
+    return () => window.removeEventListener('gstbillo_lang_change', handleLangEvent);
+  }, []);
 
   useEffect(() => {
     const unsub = subscribeSyncStatus((status) => {
@@ -361,10 +386,30 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                {/* Header Language Toggle EN | हिंदी */}
+                <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleLanguageChange('en')}
+                    className={`px-2.5 py-1 rounded transition-colors ${currentLang === 'en' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                    aria-label="Switch to English"
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleLanguageChange('hi')}
+                    className={`px-2.5 py-1 rounded transition-colors ${currentLang === 'hi' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                    aria-label="Switch to Hindi"
+                  >
+                    हिंदी
+                  </button>
+                </div>
+
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap min-h-[40px] flex items-center"
+                  className="hidden sm:flex px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap min-h-[40px] items-center"
                 >
                   Sign In
                 </Link>

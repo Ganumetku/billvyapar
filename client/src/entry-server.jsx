@@ -269,7 +269,12 @@ function SSRNavbar() {
           <a href="/free-billing-software-for-shop" className="hover:text-blue-700">Shop Billing</a>
           <a href="/support" className="hover:text-blue-700">Support</a>
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {/* Header Language Toggle EN | हिंदी */}
+          <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+            <span className="px-2.5 py-1 rounded bg-blue-700 text-white shadow-xs">EN</span>
+            <span className="px-2.5 py-1 rounded text-slate-600">हिंदी</span>
+          </div>
           <a
             href="/invoices/new"
             className="bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs px-3.5 py-2 rounded transition-colors"
