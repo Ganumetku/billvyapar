@@ -4,6 +4,7 @@
   "private": true,
   "description": "Multi-Tenant SaaS GST Invoice Generator Root Workspace",
   "scripts": {
+    "build": "npm run build --prefix client",
     "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
