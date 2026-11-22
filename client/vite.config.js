@@ -7,7 +7,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     rollupOptions: isSsrBuild ? {} : {
       output: {
         manualChunks: {
-          'pdf-vendor': ['jspdf', 'jspdf-autotable'],
+          'pdf-vendor': ['jspdf', 'jspdf-autotable', 'html2canvas'],
           'supabase-vendor': ['@supabase/supabase-js'],
           'lucide-icons': ['lucide-react']
         }
