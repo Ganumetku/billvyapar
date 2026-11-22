@@ -915,11 +915,11 @@ export default function Landing() {
               <p className="text-slate-600 leading-relaxed text-xs">
                 {t.trustSection.contactDesc}
               </p>
-              <div className="pt-1 flex flex-col gap-1 text-xs">
-                <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 hover:underline font-semibold">
+              <div className="pt-2 flex flex-col gap-3 text-xs">
+                <a href={`mailto:${t.trustSection.email}`} className="inline-block py-1 text-blue-700 hover:underline font-semibold">
                   {t.trustSection.email}
                 </a>
-                <Link to="/contact" className="inline-flex items-center gap-1.5 text-blue-700 hover:underline font-semibold">
+                <Link to="/contact" className="inline-flex items-center gap-1.5 py-1 text-blue-700 hover:underline font-semibold">
                   <Phone className="w-3.5 h-3.5" /> Support Form &amp; WhatsApp Support
                 </Link>
               </div>
