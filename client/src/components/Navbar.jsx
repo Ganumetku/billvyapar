@@ -343,6 +343,8 @@ export default function Navbar() {
 
                 {/* Mobile Menu Button */}
                 <button
+                  type="button"
+                  aria-label="Toggle navigation menu"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
                 >
@@ -366,6 +368,8 @@ export default function Navbar() {
 
                 {/* Mobile Menu Button for Guest */}
                 <button
+                  type="button"
+                  aria-label="Toggle navigation menu"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
                 >
