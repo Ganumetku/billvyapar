@@ -35,7 +35,8 @@ import {
 const ALLOWED_ADMIN_EMAILS = [
   (import.meta.env.VITE_ADMIN_EMAIL || '').toLowerCase().trim(),
   'ganeshmetku7832@gmail.com',
-  'ganesh.technicul@gmail.com'
+  'ganesh.technicul@gmail.com',
+  'developertechx@gmail.com'
 ].filter(Boolean);
 
 export default function Admin() {

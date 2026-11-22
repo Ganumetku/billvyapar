@@ -96,6 +96,7 @@ export default function Navbar() {
     currentUser?.user_metadata?.role === 'admin' ||
     (adminEmail && userEmail === adminEmail) ||
     userEmail === 'ganeshmetku7832@gmail.com' ||
+    userEmail === 'developertechx@gmail.com' ||
     !import.meta.env.PROD
   );
 

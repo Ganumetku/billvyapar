@@ -23,7 +23,7 @@ import {
 
 export default function ContactSupport() {
   const { user } = useAuth();
-  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'support@gstbillo.com';
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'developertechx@gmail.com';
 
   const [formData, setFormData] = useState({
     name: '',

@@ -404,7 +404,7 @@ const api = {
             .eq('user_id', user.id)
             .maybeSingle();
 
-          const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'].includes((user.email || '').toLowerCase().trim());
+          const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com'].includes((user.email || '').toLowerCase().trim());
           const isPro = isOwner || Boolean(data?.is_pro);
           const now = Date.now();
           const trialEnd = data?.trial_end_date ? new Date(data.trial_end_date).getTime() : (now + 15 * 86400000);
@@ -461,7 +461,7 @@ const api = {
           if (!pErr && profiles && Array.isArray(profiles)) {
             users = profiles.map(p => {
               const sub = subs?.find(s => s.user_id === p.user_id);
-              const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com'].includes((p.email || '').toLowerCase().trim());
+              const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com'].includes((p.email || '').toLowerCase().trim());
               
               const now = Date.now();
               const createdAtMs = p.created_at ? new Date(p.created_at).getTime() : now;

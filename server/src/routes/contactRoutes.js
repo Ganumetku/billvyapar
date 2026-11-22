@@ -4,7 +4,7 @@ const nodemailer = require('nodemailer');
 const { readDb, writeDb } = require('../utils/db');
 const { isInitialized, admin } = require('../config/firebaseAdmin');
 
-const DESTINATION_EMAIL = process.env.SUPPORT_EMAIL_TO || 'support@billvyapar.in';
+const DESTINATION_EMAIL = process.env.SUPPORT_EMAIL_TO || 'developertechx@gmail.com';
 
 // POST /api/contact - Submit support inquiry & send email
 router.post('/', async (req, res) => {
