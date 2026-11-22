@@ -23,7 +23,7 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-medium text-slate-600">
             <Link to="/invoices/new" className="text-blue-700 hover:text-blue-800 font-semibold transition-colors">
-              Naya Bill Banayein
+              Create New Bill
             </Link>
             <Link to="/support" className="hover:text-blue-700 transition-colors">
               Support

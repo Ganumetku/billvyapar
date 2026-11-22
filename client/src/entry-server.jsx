@@ -72,50 +72,50 @@ export const routesConfig = {
           "mainEntity": [
             {
               "@type": "Question",
-              "name": "Bina account banaye bill bana sakte hain?",
+              "name": "GST bill kaise banaye?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Haa. Aapko pehle sign up ya mobile number verify karne ki zaroorat nahi hai. Seedha 'Naya Bill Banayein' par click karke turant bill bana sakte hain aur PDF download kar sakte hain."
+                "text": "Click 'Create New Bill', enter your business details, add the customer name, add products with their applicable GST rate, and click Save. You can download the A4 PDF or send it straight to the customer's WhatsApp."
               }
             },
             {
               "@type": "Question",
-              "name": "Agar mere paas GST number nahi hai toh kya Non-GST bill ban sakta hai?",
+              "name": "Can I create bills without creating an account?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Bilkul. Agar aapka GST registration nahi hai ya aap composition scheme me hain, toh aap 'Bill of Supply' ya simple 'Estimate bill' chunein. Isme bina GST calculate kiye seedha raseed ban jaati hai."
+                "text": "Yes. You can start creating bills immediately without signing up. Your data is stored safely in your browser. When you create a free account, your data syncs securely to the cloud."
               }
             },
             {
               "@type": "Question",
-              "name": "Kya PDF bill par GSTBillo ka watermark aata hai?",
+              "name": "Can I make bills if I do not have a GST number?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Nahi. Bill par koi background watermark, bada advertisement ya watermark logo nahi lagta. Aapka bill bilkul clean aur professional format me nikalta hai."
+                "text": "Yes. Select the Non-GST option to generate a standard retail cash memo or Bill of Supply with zero tax calculation."
               }
             },
             {
               "@type": "Question",
-              "name": "Customer ke WhatsApp par bill kaise bhejte hain?",
+              "name": "Is there any watermark on the generated PDF?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Bill banane ke baad 'Save & WhatsApp' dabayein. Agar aapne customer ka 10-digit mobile number dala hai, toh seedha unki WhatsApp chat khul jayegi jisme bill ka hisab aur invoice link pehle se likha hoga."
+                "text": "No. Invoices generated on GSTBillo have zero watermarks, zero background logos, and zero promotional advertisements."
               }
             },
             {
               "@type": "Question",
-              "name": "Bill par UPI QR code kaise aayega?",
+              "name": "How does the UPI QR code work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Aap apne dukaan ka UPI ID (jaise PhonePe, Google Pay ya Paytm UPI VPA) likhein. Bill ke niche payment QR code apne aap ban jata hai. Customer apne phone se scan karke seedha aapke bank account me payment kar sakta hai."
+                "text": "Enter your UPI VPA (such as your PhonePe, Google Pay, or Paytm ID) in your business profile. A dynamic QR code with the exact bill amount prints automatically on the invoice."
               }
             },
             {
               "@type": "Question",
-              "name": "Mera data kahan save hota hai?",
+              "name": "How is my business data stored?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Jab tak aap account nahi banate, aapka data aapke phone ya computer ke browser storage me rehta hai. Jab aap apna free account register karte hain, tab aapka data secure encrypted cloud database me sync ho jata hai taaki phone badalne par bhi records safe rahein."
+                "text": "Guest data remains stored in your local browser. Registered accounts are securely encrypted and backed up in our enterprise database. We never sell or share your customer data."
               }
             }
           ]
@@ -274,7 +274,7 @@ function SSRNavbar() {
             href="/invoices/new"
             className="bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs px-3.5 py-2 rounded transition-colors"
           >
-            Naya Bill Banayein
+            Create New Bill
           </a>
         </div>
       </div>

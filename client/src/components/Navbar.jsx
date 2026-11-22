@@ -266,7 +266,7 @@ export default function Navbar() {
             </nav>
           ) : (
             <nav className="hidden md:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
-              <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">Kaise Banayein</a>
+              <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
               <a href="/#sample-bill" className="hover:text-slate-900 transition-colors">Sample Bill</a>
               <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
               <a href="/#faq" className="hover:text-slate-900 transition-colors">FAQ</a>
@@ -372,7 +372,7 @@ export default function Navbar() {
                   to="/invoices/new"
                   className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors shadow-xs whitespace-nowrap min-h-[40px] flex items-center"
                 >
-                  Naya Bill Banayein
+                  Create New Bill
                 </Link>
 
                 {/* Mobile Menu Button for Guest */}
@@ -489,7 +489,7 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-3 px-4 rounded-lg bg-blue-700 text-white flex items-center justify-center font-bold min-h-[44px]"
                 >
-                  Naya Bill Banayein
+                  Create New Bill
                 </Link>
                 <div className="divide-y divide-slate-100 pt-1">
                   <a
@@ -497,7 +497,7 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block py-2.5 px-2 hover:text-blue-700"
                   >
-                    Kaise Banayein
+                    How It Works
                   </a>
                   <a
                     href="/#sample-bill"
