@@ -53,14 +53,7 @@ export default function App() {
                   </ProtectedRoute>
                 } 
               />
-              <Route 
-                path="/invoices/new" 
-                element={
-                  <ProtectedRoute>
-                    <CreateInvoice />
-                  </ProtectedRoute>
-                } 
-              />
+              <Route path="/invoices/new" element={<CreateInvoice />} />
               <Route 
                 path="/items" 
                 element={
