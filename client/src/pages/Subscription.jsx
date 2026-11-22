@@ -206,10 +206,10 @@ export default function Subscription() {
           <span>Startup Launch Initiative • 1-Year Free Access</span>
         </div>
         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          GSTBillo is <span className="text-emerald-600">100% Free For 1 Year</span>
+          GSTBillo <span className="text-emerald-600">Free 1-Year Pro Access</span>
         </h1>
         <p className="text-slate-600 text-sm max-w-lg mx-auto">
-          To empower new Indian startups, SMEs, and entrepreneurs, we are offering full Pro Unlimited access completely free for 1 year. No subscription fees, no credit card required.
+          To empower new Indian businesses, SMEs, and entrepreneurs, we are offering full Pro Unlimited access free for 1 year. No subscription fees, no credit card required.
         </p>
       </div>
 
@@ -307,104 +307,6 @@ export default function Subscription() {
         ...
       </div>
       */}
-
-      {/* Instant UPI Payment Modal */}
-      {isUpiModalOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto text-slate-900 my-auto">
-            
-            {/* Close Button */}
-            <button
-              onClick={() => setIsUpiModalOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Modal Header */}
-            <div className="text-center space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
-                <span>Zero Fee Instant UPI Upgrade</span>
-              </div>
-              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                Scan &amp; Pay ₹49 for Pro Plan
-              </h3>
-              <p className="text-xs text-slate-500">
-                Accepts GPay, PhonePe, Paytm, BHIM &amp; all UPI Apps
-              </p>
-            </div>
-
-            {/* QR Code Section */}
-            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center justify-center space-y-3">
-              {qrCodeUrl ? (
-                <img src={qrCodeUrl} alt="UPI QR Code" className="w-52 h-52 rounded-xl border border-slate-300 shadow-sm" />
-              ) : (
-                <div className="w-52 h-52 bg-slate-200 rounded-xl animate-pulse flex items-center justify-center text-xs text-slate-500">
-                  Loading QR Code...
-                </div>
-              )}
-
-              <div className="w-full bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-                <div className="truncate">
-                  <span className="text-[10px] text-slate-400 font-bold block uppercase">UPI VPA Address</span>
-                  <span className="text-xs font-mono font-bold text-slate-900 truncate block">{ownerUpiVpa}</span>
-                </div>
-                <button
-                  onClick={handleCopyUpi}
-                  className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs shrink-0 flex items-center gap-1 transition-colors"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copied!' : 'Copy VPA'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* UTR Verification / WhatsApp Submission Form */}
-            <div className="space-y-4">
-              <form onSubmit={handleUtrSubmit} className="space-y-3">
-                <label className="block text-xs font-bold text-slate-700">
-                  Enter 12-Digit UTR / Transaction Reference No *
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={utrNumber}
-                    onChange={(e) => setUtrNumber(e.target.value)}
-                    placeholder="e.g. 421876543210"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-600"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    disabled={submittingUtr || utrSubmitted}
-                    className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs shrink-0 transition-colors disabled:opacity-50"
-                  >
-                    {submittingUtr ? 'Verifying...' : utrSubmitted ? 'Activated!' : 'Submit UTR'}
-                  </button>
-                </div>
-              </form>
-
-              <div className="relative flex py-1 items-center">
-                <div className="flex-grow border-t border-slate-200"></div>
-                <span className="flex-shrink mx-3 text-slate-400 text-[11px] font-semibold">OR</span>
-                <div className="flex-grow border-t border-slate-200"></div>
-              </div>
-
-              {/* WhatsApp Instant Activation Button */}
-              <button
-                onClick={handleWhatsAppConfirm}
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors"
-              >
-                <Share2 className="w-4 h-4" />
-                <span>Confirm Payment via WhatsApp (Instant Approval)</span>
-              </button>
-            </div>
-
-          </div>
-        </div>,
-        document.body
-      )}
 
     </div>
   );

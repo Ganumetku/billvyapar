@@ -1,11 +1,13 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Allow: /invoices/new
 Allow: /signup
 Allow: /login
 Allow: /privacy-policy
 Allow: /terms-of-use
-Allow: /subscription
+Allow: /support
+Allow: /contact
 
 # Disallow private user workspace & backend APIs
 Disallow: /api/
@@ -14,6 +16,7 @@ Disallow: /customers/
 Disallow: /items/
 Disallow: /reports/
 Disallow: /profile
+Disallow: /admin
 
 # Sitemap directive
 Sitemap: https://gstbillo.com/sitemap.xml

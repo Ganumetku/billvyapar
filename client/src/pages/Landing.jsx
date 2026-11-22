@@ -33,8 +33,8 @@ export default function Landing() {
       answer: "GSTBillo par GST bill banana behad aasan hai: 'Create Bill' par click karein, customer ka naam/GSTIN daalein, items aur rate chunein (CGST/SGST apne aap calculate ho jata hai), aur 20 second me 'Save & WhatsApp' ya 'Save & Print' karein."
     },
     {
-      question: "Is GSTBillo a 100% free alternative to Vyapar and myBillBook?",
-      answer: "Yes! Unlike other software that charge ₹2,500 to ₹3,500 every year, GSTBillo provides 100% free online GST and Non-GST billing, instant PDF invoices, UPI payment QR codes, and stock tracking with zero hidden charges."
+      question: "Is GSTBillo a free alternative to other billing software?",
+      answer: "Yes! Unlike traditional billing software with costly recurring renewal charges, GSTBillo provides a free online GST and Non-GST bill maker with instant PDF invoices, UPI payment QR codes, WhatsApp sharing, and stock tracking with zero hidden fees."
     },
     {
       question: "Can I share GST bills directly on WhatsApp?",
@@ -59,7 +59,8 @@ export default function Landing() {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "GSTBillo - Fast GST Bill Maker",
+      "name": "GSTBillo",
+      "alternateName": "GST Bill Maker & Free Invoice Generator",
       "operatingSystem": "Web Browser, Windows, macOS, Android, iOS",
       "applicationCategory": "BusinessApplication",
       "offers": {
@@ -68,6 +69,31 @@ export default function Landing() {
         "priceCurrency": "INR"
       },
       "description": "Fast 20-second online GST bill maker & free invoice generator software for Indian shopkeepers, SMEs, and freelancers."
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "GSTBillo",
+      "url": "https://gstbillo.com",
+      "logo": "https://gstbillo.com/og-image.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "developertechx@gmail.com",
+        "contactType": "customer support",
+        "areaServed": "IN"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://gstbillo.com/"
+        }
+      ]
     },
     {
       "@context": "https://schema.org",
@@ -86,9 +112,8 @@ export default function Landing() {
   return (
     <div className="bg-slate-900 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white">
       <SEO 
-        title="GST Bill Maker & Free Invoice Generator - GSTBillo | 20-Sec Billing"
-        description="GST bill kaise banaye? Create professional GST invoices in 20 seconds on GSTBillo. Free Vyapar alternative with auto CGST/SGST/IGST, UPI QR code, and instant WhatsApp share."
-        keywords="GST bill maker, free GST bill kaise banaye, online GST invoice generator, bill banane wala software, vyapar alternative free, gst bill with whatsapp share, mobile billing software india, fast gst invoice maker, 20 second billing"
+        title="GSTBillo - Free GST Bill Maker &amp; Invoice Generator"
+        description="GST bill kaise banaye? GSTBillo par 20 second me free GST &amp; Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative."
         canonicalUrl="https://gstbillo.com/"
         schemaData={landingSchema}
       />
@@ -130,7 +155,7 @@ export default function Landing() {
             </div>
 
             <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-semibold">
-              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> 100% Free - Zero Watermark</span>
+              <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Free to Use - Zero Watermark</span>
               <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Seedha WhatsApp Share</span>
               <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Dukaan &amp; Retail Friendly</span>
             </div>
