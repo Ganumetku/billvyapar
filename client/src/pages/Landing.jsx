@@ -179,7 +179,7 @@ export default function Landing() {
           { id: 'kirana', label: 'Kirana & Grocery', image: '/images/landing/template-kirana.webp', desc: 'FMCG items, food grains, edible oils with 0% & 5% GST breakdown and UPI QR.' },
           { id: 'electronics', label: 'Mobiles & Electronics', image: '/images/landing/template-electronics.webp', desc: 'Smartphones, earbuds, fast chargers with HSN codes, warranty serial numbers & 18% GST.' },
           { id: 'clothing', label: 'Clothing & Garments', image: '/images/landing/template-clothing.webp', desc: 'Kurtis, jeans, readymade apparel with sizes, MRP discounts, and 5% / 12% GST slabs.' },
-          { id: 'hardware', label: 'Hardware & Thermal POS', image: '/images/landing/template-hardware.webp', desc: 'Electrical switches, PVC pipes, LED bulbs in fast 58mm/80mm thermal receipt format.' }
+          { id: 'hardware', label: 'Hardware & Electricals', image: '/images/landing/template-hardware.webp', desc: 'PVC pipes, modular switches, paints with HSN codes, 18% GST breakdown and UPI QR.' }
         ]
       },
       faqSection: {
@@ -355,7 +355,7 @@ export default function Landing() {
           { id: 'kirana', label: 'किराना एवं जनरल स्टोर', image: '/images/landing/template-kirana.webp', desc: 'अनाज, तेल, किराना सामान के लिए 0% और 5% टैक्स एवं यूपीआई क्यूआर।' },
           { id: 'electronics', label: 'मोबाइल एवं इलेक्ट्रॉनिक्स', image: '/images/landing/template-electronics.webp', desc: 'स्मार्टफोन, चार्जर, ईयरबड्स के लिए HSN कोड और 18% टैक्स।' },
           { id: 'clothing', label: 'कपड़ा एवं गारमेंट्स', image: '/images/landing/template-clothing.webp', desc: 'कुर्ती, जींस, रेडीमेड कपड़ों के लिए साइज और डिस्काउंट के साथ बिल।' },
-          { id: 'hardware', label: 'हार्डवेयर एवं थर्मल पीओएस', image: '/images/landing/template-hardware.webp', desc: 'इलेक्ट्रिकल, पाइप, बल्ब के लिए तेज 58mm/80mm थर्मल रसीद।' }
+          { id: 'hardware', label: 'हार्डवेयर एवं इलेक्ट्रिकल', image: '/images/landing/template-hardware.webp', desc: 'पीवीसी पाइप, स्विच, पेंट्स के लिए HSN कोड और 18% जीएसटी इनवॉइस।' }
         ]
       },
       faqSection: {
@@ -596,9 +596,11 @@ export default function Landing() {
                   </div>
                 </div>
 
-                {/* Real Product Screenshot */}
+                {/* Real Product Screenshot (Responsive with srcset for mobile efficiency) */}
                 <img 
-                  src="/images/landing/hero-billing-desk.webp" 
+                  src="/images/landing/hero-billing-desk.webp"
+                  srcSet="/images/landing/hero-billing-desk-sm.webp 720w, /images/landing/hero-billing-desk.webp 1220w"
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
                   width="1220"
                   height="750"
