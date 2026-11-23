@@ -12,11 +12,13 @@ import {
   ShieldCheck, 
   HelpCircle,
   Clock,
-  Sparkles
+  AlertTriangle,
+  Info,
+  CheckCircle2
 } from 'lucide-react';
 
 export default function GstBillKaiseBanaye() {
-  const [activeFaq, setActiveFaq] = useState(null);
+  const [activeFaq, setActiveFaq] = useState(0);
 
   const toggleFaq = (index) => {
     setActiveFaq(activeFaq === index ? null : index);
@@ -24,48 +26,93 @@ export default function GstBillKaiseBanaye() {
 
   const steps = [
     {
-      num: "01",
-      title: "Apni Dukaan ya Business ki Details Dalein",
-      desc: "Apna business name, GST number (GSTIN), dukan ka pata aur phone number bharein. Agar aapke paas GSTIN nahi hai toh bhi aap Non-GST / Bill of Supply bana sakte hain."
+      num: "1",
+      title: "Enter Your Shop & Business Details",
+      desc: "Fill in your trade name, shop address, contact number, and your 15-digit GSTIN. If you want customers to pay via UPI directly from the bill, add your UPI ID (e.g. yourshop@upi). If your business is unregistered or under the threshold limit, simply select Non-GST mode.",
+      image: "/images/landing/step1-shop-details.webp",
+      imageAlt: "Adding shop name, address and GSTIN in GSTBillo bill maker"
     },
     {
-      num: "02",
-      title: "Customer / Party ki Jankari Dalein",
-      desc: "Agar samne wale vyapari ke paas GST number hai (B2B bill), toh unka GSTIN dalein taaki unhe Input Tax Credit (ITC) mil sake. Retail customer (B2C) ke liye sirf naam aur mobile number kafi hai."
+      num: "2",
+      title: "Add Customer Information & Line Items",
+      desc: "Enter the customer or buyer name. For business customers (B2B), enter their GSTIN so they can claim Input Tax Credit (ITC). For retail walk-in customers (B2C), a name or mobile number is sufficient. Then add your items with quantity, unit rate, and applicable GST rate.",
+      image: "/images/landing/step2-add-items.webp",
+      imageAlt: "Entering customer name, items, quantity and GST slab"
     },
     {
-      num: "03",
-      title: "Item Name, HSN Code aur Tax Rate Chunein",
-      desc: "Apne product ya service ka naam, quantity aur rate dalein. Applicable GST slab (0%, 5%, 12%, 18% ya 28%) chunein. HSN code dalne se aapka bill 100% tax compliant rehta hai."
+      num: "3",
+      title: "Review Automatic Tax Calculation",
+      desc: "GSTBillo automatically applies the correct tax structure based on state selection: CGST + SGST (50% each) for intra-state sales within the same state, or IGST for inter-state sales across state borders. Subtotals, tax amounts, and grand totals update instantly.",
+      image: "/images/landing/feature-gst-toggle.webp",
+      imageAlt: "Automatic CGST, SGST and IGST tax calculation"
     },
     {
-      num: "04",
-      title: "Tax Calculation Check Karein",
-      desc: "GSTBillo aapke aur customer ke state code ko match karke apne aap CGST + SGST (same state me) ya IGST (alag state me) calculate kar deta hai. Manually hisab lagane ki zaroorat nahi hoti."
+      num: "4",
+      title: "Download A4 PDF or Share on WhatsApp",
+      desc: "Click Save & View to generate your invoice. Download a crisp, clean A4 PDF for records, print a 2-inch or 3-inch thermal slip for counter billing, or share directly to your customer's WhatsApp number with one click.",
+      image: "/images/landing/step3-share-download.webp",
+      imageAlt: "Instant PDF invoice download and WhatsApp sharing"
+    }
+  ];
+
+  const mandatoryFields = [
+    { title: "Supplier Details", desc: "Legal business name, address, and 15-digit GSTIN." },
+    { title: "Invoice Serial Number", desc: "Unique consecutive serial number for the financial year." },
+    { title: "Date of Issue", desc: "Exact calendar date when the invoice was generated." },
+    { title: "Customer Information", desc: "Name and address of recipient (and GSTIN for B2B buyers)." },
+    { title: "HSN / SAC Code", desc: "Harmonized System code for goods or Service Accounting Code." },
+    { title: "Item Description & Quantity", desc: "Clear description, quantity, and unit of measurement (Pcs, Kg)." },
+    { title: "Taxable Value & Discounts", desc: "Price per item, applicable trade discount, and net taxable sum." },
+    { title: "Applicable GST Slabs", desc: "Explicit rate of tax applied (0%, 5%, 12%, 18%, or 28%)." },
+    { title: "Tax Breakdown", desc: "Segregated CGST and SGST amounts (or single IGST amount)." },
+    { title: "Total Invoice Value", desc: "Total payable amount shown in figures and INR words." },
+    { title: "Place of Supply", desc: "Name and code of the destination state for delivery." },
+    { title: "Authorized Signature", desc: "Physical signature or digital authorized signatory note." }
+  ];
+
+  const commonMistakes = [
+    {
+      title: "Incorrect GSTIN Format",
+      desc: "A valid GSTIN is strictly 15 alphanumeric characters: 2 digits for state code, 10 characters PAN, 1 entity number, 1 alphabet 'Z', and 1 checksum digit. Typing mistakes prevent your B2B customers from receiving Input Tax Credit."
     },
     {
-      num: "05",
-      title: "WhatsApp par Bhejein ya Print Karein",
-      desc: "Bill banne ke baad turant PDF download karein, Bluetooth thermal printer se 2-inch raseed nikalein, ya ek click me customer ke WhatsApp number par send karein."
+      title: "Duplicate Invoice Numbers",
+      desc: "Under GST rules, every invoice serial number must be strictly unique within that financial year (April 1 to March 31). Resetting numbers mid-year causes errors during GSTR-1 return filing."
+    },
+    {
+      title: "Confusing CGST/SGST with IGST",
+      desc: "Charging CGST + SGST on an out-of-state sale or IGST on a local sale within your own state is a common error. Always confirm the customer's delivery state before issuing the bill."
+    },
+    {
+      title: "Missing HSN or SAC Codes",
+      desc: "HSN codes classify products under standardized tax categories. Providing incorrect or missing HSN codes can lead to clarification notices from tax authorities."
+    },
+    {
+      title: "Not Backing Up Guest Records",
+      desc: "If you create bills as a guest without an account, your data stays stored in your current browser cache. Clearing your browser cookies will delete saved bills. Always download your PDF copies or create a free account to back them up."
     }
   ];
 
   const faqs = [
     {
-      question: "Bina GST number ke bill kaise banaye?",
-      answer: "Agar aapka GST registration nahi hai ya turnover GST threshold (₹40 Lakh goods / ₹20 Lakh services) se kam hai, toh aap Non-GST Bill of Supply ya Retail Cash Memo bana sakte hain. GSTBillo me 'Non-GST' mode select karke aap bina tax ke legal commercial bill bana sakte hain."
+      question: "GST bill kaise banaye?",
+      answer: "To make a GST bill on GSTBillo, click 'Create New Bill', enter your business name and GSTIN, add the customer's details, type the products with their unit price and GST rate, and click Save. You can instantly download an A4 PDF or send the invoice directly to the customer via WhatsApp."
     },
     {
-      question: "CGST aur SGST kab lagta hai aur IGST kab?",
-      answer: "Jab aap aur aapka customer ek hi state (rajya) me hote hain, toh CGST aur SGST lagta hai (50%-50% divide hota hai). Jab customer dusre state me hota hai, toh seedha IGST lagta hai. GSTBillo state code dekhkar ye calculation automatically karta hai."
+      question: "Can I make an invoice if I do not have a GST number?",
+      answer: "Yes. In the bill maker, toggle the 'Non-GST' option. This allows you to generate a standard Bill of Supply or retail cash memo with your shop name, customer info, and items without adding GST calculations."
     },
     {
-      question: "Kya mobile phone se GST bill ban sakta hai?",
-      answer: "Haa, GSTBillo poori tarah mobile-friendly web application hai. Aapko koi heavy app install karne ki zaroorat nahi hai. Mobile browser me khol kar 20 second me bill banakar WhatsApp par share kar sakte hain."
+      question: "When should I charge CGST + SGST versus IGST?",
+      answer: "When both you (the supplier) and your customer are in the same state (intra-state sale), the applicable GST is divided equally into CGST and SGST (for example, 9% CGST + 9% SGST on an 18% item). When your customer is in another state (inter-state sale), full IGST (18%) is charged. GSTBillo handles this calculation automatically."
     },
     {
-      question: "Ek valid GST tax invoice me kya-kya hona zaroori hai?",
-      answer: "GST Niyam 46 ke tehat: 1) Supplier ka naam, pata aur GSTIN, 2) Unique Invoice Number, 3) Invoice Date, 4) Customer ka naam aur pata (aur GSTIN agar registered hai), 5) HSN/SAC code, 6) Description, 7) Quantity aur Rate, 8) Taxable Value aur GST Amount, aur 9) Signature."
+      question: "Is there any charge or subscription to create bills on GSTBillo?",
+      answer: "No. Basic invoice generation on GSTBillo is free. There are no mandatory subscriptions, no trial periods, and no watermarks placed on your generated PDF bills."
+    },
+    {
+      question: "Can I print bills on a small thermal receipt printer?",
+      answer: "Yes. GSTBillo supports standard full-page A4 printouts as well as 2-inch (58mm) and 3-inch (80mm) POS thermal receipts suitable for retail counters and kirana shops."
     }
   ];
 
@@ -74,8 +121,8 @@ export default function GstBillKaiseBanaye() {
     "@graph": [
       {
         "@type": "HowTo",
-        "name": "GST Bill Kaise Banaye Online - Step by Step Guide",
-        "description": "Indian dukandaaron aur small businesses ke liye mobile aur computer se GST bill banane ka saral tarika.",
+        "name": "How to Create a GST Bill Online",
+        "description": "Step-by-step guide for Indian shopkeepers and small businesses to create valid GST and Non-GST bills online.",
         "step": steps.map((s, idx) => ({
           "@type": "HowToStep",
           "position": idx + 1,
@@ -118,16 +165,16 @@ export default function GstBillKaiseBanaye() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="GST Bill Kaise Banaye? 20 Second Me Online Free Bill Maker | GSTBillo"
-        description="GST bill kaise banaye mobile se? Step-by-step Hindi guide. GSTIN, HSN code, CGST/SGST ke saath 20 second me free bill banayein aur WhatsApp par bhejein."
+        title="GST Bill Kaise Banaye? Step-by-Step Guide | GSTBillo"
+        description="GST bill kaise banaye? Step-by-step guide to make GST and Non-GST bills online in 20 seconds. Download A4 PDF or share via WhatsApp on GSTBillo."
         canonicalUrl="https://gstbillo.com/gst-bill-kaise-banaye"
         schemaData={pageSchema}
       />
 
-      {/* Breadcrumb Bar */}
+      {/* Breadcrumb Navigation */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3">
-          <nav className="flex text-xs text-slate-500 space-x-2">
+          <nav className="flex text-xs text-slate-500 space-x-2" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-blue-700">Home</Link>
             <span>/</span>
             <span className="text-slate-800 font-medium">GST Bill Kaise Banaye</span>
@@ -135,132 +182,256 @@ export default function GstBillKaiseBanaye() {
         </div>
       </div>
 
-      {/* Main Content Article */}
+      {/* Main Guide Content */}
       <article className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-        {/* Header */}
-        <header className="mb-10 text-left">
+        {/* Header Section */}
+        <header className="mb-10 text-left border-b border-slate-200 pb-8">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-800 text-xs font-medium mb-4">
             <Clock className="w-3.5 h-3.5" />
-            <span>20 Second Process | Free Bill Maker</span>
+            <span>Fast Online Billing Guide | Free Bill Maker</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight mb-4">
-            GST Bill Kaise Banaye? Step-by-Step Hindi Guide for Indian Shopkeepers
+            GST Bill Kaise Banaye? Step-by-Step Guide for Indian Shopkeepers
           </h1>
-          <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
-            Agar aap apni dukaan, trading ya service business ke liye GST compliant bill banana chahte hain, toh ye saral guide padhein. GSTBillo par aap bina kisi software download ke turant bill bana sakte hain.
+          <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-3xl mb-6">
+            Making a compliant GST tax invoice or retail cash memo does not require complicated accounting software. Whether you run a retail shop, wholesale trading desk, or service business, this guide shows you how to generate accurate bills in simple steps.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/invoices/new"
-              className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-medium px-5 py-3 rounded text-sm transition-colors"
+              className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-medium px-5 py-3 rounded text-sm transition-colors shadow-xs"
             >
-              <span>Naya Bill Banayein (Bina Signup)</span>
+              <span>Create Bill Now (No Signup Required)</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="#steps-list"
+              href="#step-by-step"
               className="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-5 py-3 rounded text-sm transition-colors"
             >
-              <span>Guide Padhein</span>
+              <span>Read 4 Steps Below</span>
             </a>
           </div>
         </header>
 
-        {/* 5 Steps Section */}
-        <section id="steps-list" className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6">
-            Mobile ya Computer Se GST Bill Banane ke 5 Saral Steps
+        {/* Section 1: What a GST Bill Must Contain */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <div className="flex items-center gap-2 text-blue-700 mb-2">
+            <FileText className="w-5 h-5" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Legal Invoice Format</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+            What a Valid GST Invoice Must Contain (Rule 46 Checklist)
           </h2>
-          <div className="space-y-6">
+          <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            Under Rule 46 of the Central Goods and Services Tax (CGST) Rules, an official tax invoice issued by a registered supplier must include twelve core particulars to remain valid and allow the recipient to claim tax credits:
+          </p>
+          <div className="grid sm:grid-cols-2 gap-3 text-sm">
+            {mandatoryFields.map((field, idx) => (
+              <div key={idx} className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded">
+                <Check className="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-semibold text-slate-900 text-xs sm:text-sm">{field.title}</div>
+                  <div className="text-xs text-slate-600 leading-normal mt-0.5">{field.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded text-xs text-blue-900 flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Built-in Compliance:</strong> Invoices generated on GSTBillo automatically format these twelve mandatory fields, saving you from having to design custom spreadsheets or manual invoice templates.
+            </span>
+          </div>
+        </section>
+
+        {/* Section 2: Step-by-Step Walkthrough with Screenshots */}
+        <section id="step-by-step" className="space-y-8 mb-10">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">Practical Walkthrough</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-2">
+              How to Create Your Bill on GSTBillo (Step-by-Step)
+            </h2>
+            <p className="text-sm text-slate-600 max-w-2xl">
+              Follow these simple steps in our online bill maker. You can create bills on your mobile phone or laptop browser without installing any app.
+            </p>
+          </div>
+
+          <div className="space-y-8">
             {steps.map((step, idx) => (
               <div 
                 key={idx} 
                 id={`step-${idx + 1}`}
-                className="flex items-start gap-4 pb-6 border-b border-slate-100 last:border-b-0 last:pb-0"
+                className="bg-white border border-slate-200 rounded p-6 sm:p-8 shadow-xs"
               >
-                <div className="flex-shrink-0 w-9 h-9 rounded bg-blue-50 text-blue-700 font-bold flex items-center justify-center text-sm border border-blue-200">
-                  {step.num}
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900 mb-1">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-7 h-7 rounded bg-blue-700 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    {step.num}
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">
                     {step.title}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {step.desc}
-                  </p>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed mb-5">
+                  {step.desc}
+                </p>
+                <div className="rounded border border-slate-200 bg-slate-50 p-2 sm:p-3 overflow-hidden">
+                  <img 
+                    src={step.image} 
+                    alt={step.imageAlt}
+                    width={1360}
+                    height={500}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    className="w-full h-auto object-contain rounded border border-slate-200"
+                  />
+                  <div className="text-[11px] text-slate-500 mt-2 text-center">
+                    Sample screenshot from GSTBillo guest billing interface
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* GST Invoice Mandatory Fields Checklist */}
-        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
-            Valid GST Invoice Me Kya-Kya Hona Zaroori Hai?
+        {/* Section 3: GST vs Non-GST Bill Comparison */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">Billing Comparison</span>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">
+            GST Bill vs. Non-GST Bill: Which One Should You Issue?
           </h2>
-          <p className="text-sm text-slate-600 mb-6">
-            CBIC Rule 46 ke tehat ek legal GST Tax Invoice me yeh details hona anivarya (mandatory) hai:
+          <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            Depending on your GST registration status and annual turnover, you should choose either a standard Tax Invoice or a Non-GST Bill of Supply / Retail Cash Memo:
           </p>
-          <div className="grid sm:grid-cols-2 gap-3 text-sm">
-            {[
-              "Supplier Name, Pata aur 15-digit GSTIN",
-              "Consecutive Unique Serial Number (Bill No.)",
-              "Date of Issue (Bill ki Tarikh)",
-              "Customer / Buyer Name & Address",
-              "B2B Customer ka GSTIN (Input Tax Credit ke liye)",
-              "HSN Code (Goods) ya SAC Code (Services)",
-              "Product Description aur Unit Quantity (Pcs, Kg, Box)",
-              "Taxable Value aur Discount ki Details",
-              "Tax Rate (CGST, SGST ya IGST Slabs)",
-              "Total Tax Amount aur Total Bill Amount (in INR)",
-              "Place of Supply (Customer ka State)",
-              "Digital ya Physical Authorized Signature"
-            ].map((item, idx) => (
-              <div key={idx} className="flex items-start gap-2.5 p-2.5 bg-slate-50 border border-slate-100 rounded">
-                <Check className="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-800">{item}</span>
+
+          <div className="grid md:grid-cols-2 gap-4 text-sm">
+            <div className="border border-blue-200 bg-blue-50/50 p-5 rounded">
+              <div className="inline-block px-2 py-0.5 bg-blue-100 text-blue-800 text-xs font-semibold rounded mb-2">
+                Tax Invoice (GST Bill)
+              </div>
+              <h3 className="text-base font-bold text-slate-900 mb-2">For GST-Registered Businesses</h3>
+              <ul className="text-xs text-slate-700 space-y-2">
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0 mt-0.5" />
+                  <span>Issued by dealers with a valid 15-digit GSTIN.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0 mt-0.5" />
+                  <span>Mandatory when annual turnover exceeds ₹40 Lakh for goods (₹20 Lakh in special states) or ₹20 Lakh for services.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0 mt-0.5" />
+                  <span>Shows exact tax breakdown (CGST+SGST or IGST) and item HSN codes.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0 mt-0.5" />
+                  <span>Enables registered B2B buyers to claim Input Tax Credit on their tax returns.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="border border-slate-200 bg-slate-50 p-5 rounded">
+              <div className="inline-block px-2 py-0.5 bg-slate-200 text-slate-800 text-xs font-semibold rounded mb-2">
+                Non-GST Bill (Bill of Supply / Cash Memo)
+              </div>
+              <h3 className="text-base font-bold text-slate-900 mb-2">For Unregistered &amp; Small Retailers</h3>
+              <ul className="text-xs text-slate-700 space-y-2">
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-slate-700 flex-shrink-0 mt-0.5" />
+                  <span>Issued by businesses below the GST threshold or under the Composition Scheme.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-slate-700 flex-shrink-0 mt-0.5" />
+                  <span>No GSTIN is required; no tax rate or tax amount can be charged to the buyer.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-slate-700 flex-shrink-0 mt-0.5" />
+                  <span>Contains shop name, item details, rates, and total payable amount.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-3.5 h-3.5 text-slate-700 flex-shrink-0 mt-0.5" />
+                  <span>Serves as a valid legal proof of purchase and payment receipt for retail customers.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: Intra-State vs Inter-State Tax Slabs */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">Tax Breakdown</span>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">
+            Understanding Tax Slabs: CGST, SGST, and IGST
+          </h2>
+          <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            GST tax calculation depends entirely on whether the sale is happening within your state or across state boundaries:
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="border border-slate-200 p-4 rounded bg-slate-50">
+              <h3 className="font-bold text-slate-900 text-sm mb-2">1. Intra-State Sale (Same State)</h3>
+              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                When both the supplier and the customer are located in the same state (e.g. Maharashtra to Maharashtra):
+              </p>
+              <div className="space-y-1 text-xs text-slate-700">
+                <div className="p-2 bg-white border border-slate-200 rounded">
+                  <strong>CGST (Central GST):</strong> 50% of the total tax rate goes to the Central Government.
+                </div>
+                <div className="p-2 bg-white border border-slate-200 rounded">
+                  <strong>SGST (State GST):</strong> 50% of the total tax rate goes to the State Government.
+                </div>
+                <div className="text-[11px] text-slate-500 pt-1">
+                  Example: On an 18% tax slab item, 9% CGST and 9% SGST are charged.
+                </div>
+              </div>
+            </div>
+
+            <div className="border border-slate-200 p-4 rounded bg-slate-50">
+              <h3 className="font-bold text-slate-900 text-sm mb-2">2. Inter-State Sale (Different State)</h3>
+              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                When the goods or services are delivered to a customer in another state (e.g. Delhi to Haryana):
+              </p>
+              <div className="space-y-1 text-xs text-slate-700">
+                <div className="p-2 bg-white border border-slate-200 rounded">
+                  <strong>IGST (Integrated GST):</strong> 100% of the tax rate is charged as single IGST.
+                </div>
+                <div className="text-[11px] text-slate-500 pt-1">
+                  Example: On an 18% tax slab item, the full 18% is billed as IGST with no CGST or SGST split.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5: Common Billing Mistakes */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <div className="flex items-center gap-2 text-amber-700 mb-2">
+            <AlertTriangle className="w-5 h-5 text-amber-600" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Error Prevention</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+            5 Common Billing Mistakes to Avoid
+          </h2>
+          <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            Avoiding these frequent invoice mistakes will keep your billing accurate and help prevent disputes or return mismatches:
+          </p>
+          <div className="space-y-3">
+            {commonMistakes.map((mistake, idx) => (
+              <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1">
+                  {idx + 1}. {mistake.title}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {mistake.desc}
+                </p>
               </div>
             ))}
           </div>
-          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded text-xs text-blue-900">
-            <strong>GSTBillo Fayda:</strong> Jab aap GSTBillo par bill banate hain, toh ye sabhi 12 mandatory rules apne aap format me add ho jaate hain. Aapko alag se koi format design nahi karna padta.
-          </div>
         </section>
 
-        {/* Difference: Intra-state vs Inter-state */}
-        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4">
-            CGST, SGST aur IGST me Kya Antar Hai?
-          </h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="border border-slate-200 p-4 rounded bg-slate-50">
-              <h3 className="font-semibold text-slate-900 mb-2">1. Intra-State Sale (Same State)</h3>
-              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                Jab seller aur buyer dono ek hi state me hain (jaise Maharashtra se Maharashtra):
-              </p>
-              <ul className="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
-                <li>Tax do hisso me bat-ta hai: <strong>CGST + SGST</strong>.</li>
-                <li>Udaharan: 18% GST item par <strong>9% CGST</strong> aur <strong>9% SGST</strong> lagta hai.</li>
-              </ul>
-            </div>
-            <div className="border border-slate-200 p-4 rounded bg-slate-50">
-              <h3 className="font-semibold text-slate-900 mb-2">2. Inter-State Sale (Alag State)</h3>
-              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                Jab seller kisi dusre state ke customer ko maal bechta hai (jaise Delhi se Haryana):
-              </p>
-              <ul className="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
-                <li>Poora tax <strong>IGST</strong> ke roop me lagta hai.</li>
-                <li>Udaharan: 18% GST item par poora <strong>18% IGST</strong> lagta hai.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Accordion */}
-        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6">
-            Aksar Pooche Jane Wale Sawal (FAQ)
+        {/* Section 6: FAQ Accordion */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">Helpful Answers</span>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-6">
+            Frequently Asked Questions
           </h2>
           <div className="divide-y divide-slate-200">
             {faqs.map((faq, index) => {
@@ -290,21 +461,34 @@ export default function GstBillKaiseBanaye() {
           </div>
         </section>
 
-        {/* Final CTA Bar */}
-        <section className="bg-blue-700 text-white rounded p-6 sm:p-8 text-center">
-          <h2 className="text-2xl font-bold mb-2">
-            Apna Pehla Free GST Bill Abhi Banayein
-          </h2>
-          <p className="text-sm text-blue-100 mb-6 max-w-lg mx-auto">
-            Kisi registration ya credit card ki zaroorat nahi hai. Form bharein aur turant PDF download karein.
+        {/* General Information Disclaimer */}
+        <section className="bg-slate-100 border border-slate-200 rounded p-5 mb-10 text-xs text-slate-600 leading-relaxed">
+          <div className="font-semibold text-slate-800 mb-1 flex items-center gap-1.5">
+            <Info className="w-4 h-4 text-slate-500" />
+            <span>General Information Notice</span>
+          </div>
+          <p>
+            This guide provides general commercial billing information under Indian Goods and Services Tax (GST) provisions (CBIC Rule 46) and is intended for informational reference only. It does not constitute formal legal, taxation, or accounting advice. GST rules, turnover limits, and HSN requirements are subject to periodic CBIC notifications. Please consult a qualified chartered accountant (CA) or certified tax practitioner for specific compliance or return filing matters.
           </p>
-          <Link
-            to="/invoices/new"
-            className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-medium px-6 py-3 rounded text-sm transition-colors"
-          >
-            <span>Naya Bill Banayein</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+        </section>
+
+        {/* Final CTA Card */}
+        <section className="bg-blue-700 text-white rounded p-8 sm:p-10 text-center shadow-xs">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3 tracking-tight">
+            Create Your Bill Now in 20 Seconds
+          </h2>
+          <p className="text-sm sm:text-base text-blue-100 mb-6 max-w-xl mx-auto leading-relaxed">
+            No registration or credit card required. Enter your details, get an automatic tax breakdown, and download or share your invoice immediately.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/invoices/new"
+              className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-semibold px-6 py-3 rounded text-sm transition-colors shadow-xs"
+            >
+              <span>Create New Bill</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </section>
       </article>
     </div>

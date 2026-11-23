@@ -124,8 +124,8 @@ export const routesConfig = {
     }
   },
   '/gst-bill-kaise-banaye': {
-    title: 'GST Bill Kaise Banaye? 20 Second Me Online Free Bill Maker | GSTBillo',
-    description: 'GST bill kaise banaye mobile se? Step-by-step Hindi guide. GSTIN, HSN code, CGST/SGST ke saath 20 second me free bill banayein aur WhatsApp par bhejein.',
+    title: 'GST Bill Kaise Banaye? Step-by-Step Guide | GSTBillo',
+    description: 'GST bill kaise banaye? Step-by-step guide to make GST and Non-GST bills online in 20 seconds. Download A4 PDF or share via WhatsApp on GSTBillo.',
     canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
     component: GstBillKaiseBanaye,
     schema: {
@@ -133,14 +133,37 @@ export const routesConfig = {
       "@graph": [
         {
           "@type": "HowTo",
-          "name": "GST Bill Kaise Banaye Online - Step by Step Guide",
-          "description": "Indian dukandaaron aur small businesses ke liye mobile aur computer se GST bill banane ka saral tarika.",
+          "name": "How to Create a GST Bill Online",
+          "description": "Step-by-step guide for Indian shopkeepers and small businesses to create valid GST and Non-GST bills online.",
           "step": [
-            { "@type": "HowToStep", "position": 1, "name": "Apni Dukaan ya Business ki Details Dalein", "text": "Apna business name, GST number (GSTIN), dukan ka pata aur phone number bharein." },
-            { "@type": "HowToStep", "position": 2, "name": "Customer / Party ki Jankari Dalein", "text": "B2B customer ke liye unka GSTIN dalein, B2C ke liye sirf naam aur mobile number." },
-            { "@type": "HowToStep", "position": 3, "name": "Item Name, HSN Code aur Tax Rate Chunein", "text": "Product ka naam, quantity, rate aur applicable GST slab (0%, 5%, 12%, 18%, 28%) dalein." },
-            { "@type": "HowToStep", "position": 4, "name": "Tax Calculation Check Karein", "text": "Same state ke liye CGST+SGST aur alag state ke liye IGST auto-calculate hota hai." },
-            { "@type": "HowToStep", "position": 5, "name": "WhatsApp par Bhejein ya Print Karein", "text": "Turant PDF download karein, thermal printer se print karein ya WhatsApp par bhejein." }
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Enter Your Shop & Business Details",
+              "text": "Fill in your trade name, shop address, contact number, and your 15-digit GSTIN. If unregistered, select Non-GST mode.",
+              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-1"
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Add Customer Information & Line Items",
+              "text": "Enter buyer name (and GSTIN for B2B). Add products with quantity, unit rate, and applicable GST slab.",
+              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-2"
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Review Automatic Tax Calculation",
+              "text": "GSTBillo automatically applies CGST+SGST for intra-state sales or IGST for inter-state sales.",
+              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-3"
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Download A4 PDF or Share on WhatsApp",
+              "text": "Generate a clean A4 PDF invoice, print a 2-inch or 3-inch thermal slip, or share directly to WhatsApp.",
+              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-4"
+            }
           ]
         },
         {
@@ -148,6 +171,51 @@ export const routesConfig = {
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
             { "@type": "ListItem", "position": 2, "name": "GST Bill Kaise Banaye", "item": "https://gstbillo.com/gst-bill-kaise-banaye" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "GST bill kaise banaye?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "To make a GST bill on GSTBillo, click 'Create New Bill', enter your business name and GSTIN, add the customer's details, type the products with their unit price and GST rate, and click Save. You can instantly download an A4 PDF or send the invoice directly to the customer via WhatsApp."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I make an invoice if I do not have a GST number?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. In the bill maker, toggle the 'Non-GST' option. This allows you to generate a standard Bill of Supply or retail cash memo with your shop name, customer info, and items without adding GST calculations."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "When should I charge CGST + SGST versus IGST?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "When both you (the supplier) and your customer are in the same state (intra-state sale), the applicable GST is divided equally into CGST and SGST (for example, 9% CGST + 9% SGST on an 18% item). When your customer is in another state (inter-state sale), full IGST (18%) is charged. GSTBillo handles this calculation automatically."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is there any charge or subscription to create bills on GSTBillo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Basic invoice generation on GSTBillo is free. There are no mandatory subscriptions, no trial periods, and no watermarks placed on your generated PDF bills."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I print bills on a small thermal receipt printer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. GSTBillo supports standard full-page A4 printouts as well as 2-inch (58mm) and 3-inch (80mm) POS thermal receipts suitable for retail counters and kirana shops."
+              }
+            }
           ]
         }
       ]
