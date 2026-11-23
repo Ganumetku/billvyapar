@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getGuestDataSummary, migrateGuestDataToUser } from '../services/api';
 import SEO from '../components/SEO';
-import { UserPlus, Mail, Lock, Building2, Phone, AlertCircle, ArrowRight, Info } from 'lucide-react';
+import { UserPlus, Mail, Lock, Building2, Phone, AlertCircle, ArrowRight, Info, ShieldCheck } from 'lucide-react';
 
 export default function Signup() {
   const [businessName, setBusinessName] = useState('');
@@ -11,6 +12,8 @@ export default function Signup() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [guestMigration, setGuestMigration] = useState(null);
+  const [migrating, setMigrating] = useState(false);
 
   const { signup } = useAuth();
   const navigate = useNavigate();
@@ -33,8 +36,13 @@ export default function Signup() {
 
     try {
       setLoading(true);
-      await signup(email, password, businessName, phone.replace(/\D/g, ''));
-      navigate(location.state?.from || '/');
+      const user = await signup(email, password, businessName, phone.replace(/\D/g, ''));
+      const summary = getGuestDataSummary();
+      if (summary.invoiceCount > 0) {
+        setGuestMigration({ user, count: summary.invoiceCount });
+      } else {
+        navigate(location.state?.from || '/');
+      }
     } catch (err) {
       setError(err.message || 'Failed to create account.');
     } finally {
@@ -164,6 +172,54 @@ export default function Signup() {
         </div>
 
       </div>
+
+      {/* Guest Data Migration Modal */}
+      {guestMigration && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-blue-700" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-base">Import Your Guest Bills?</h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  {guestMigration.count} bill{guestMigration.count > 1 ? 's' : ''} found on this device
+                </p>
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              You created bills earlier without logging in. Would you like to import and safely back them up to your new cloud account? Existing account records will not be overwritten.
+            </p>
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  setMigrating(true);
+                  await migrateGuestDataToUser(guestMigration.user);
+                  setGuestMigration(null);
+                  navigate(location.state?.from || '/');
+                }}
+                disabled={migrating}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs"
+              >
+                {migrating ? 'Importing...' : `Import ${guestMigration.count} Bill${guestMigration.count > 1 ? 's' : ''}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGuestMigration(null);
+                  navigate(location.state?.from || '/');
+                }}
+                disabled={migrating}
+                className="py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition-colors"
+              >
+                Keep Separate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

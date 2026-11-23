@@ -359,7 +359,7 @@ export default function ContactSupport() {
               {/* Submit Button */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-slate-400 font-medium">
-                  🔒 Support details will be sent directly to <strong className="text-slate-600">{supportEmail}</strong>
+                  Support details will be sent directly to <strong className="text-slate-600">{supportEmail}</strong>
                 </p>
                 <button
                   type="submit"

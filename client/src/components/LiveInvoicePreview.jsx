@@ -119,8 +119,8 @@ export default function LiveInvoicePreview({
               </p>
             )}
             <div className="flex flex-wrap gap-x-3 text-[10px] text-slate-500 pt-0.5">
-              {business?.phone && <span>📞 {business.phone}</span>}
-              {business?.email && <span>✉️ {business.email}</span>}
+              {business?.phone && <span>Ph: {business.phone}</span>}
+              {business?.email && <span>Email: {business.email}</span>}
             </div>
           </div>
 
@@ -150,7 +150,7 @@ export default function LiveInvoicePreview({
               {customer?.name?.trim() || <span className="text-slate-400 italic font-normal">Cash / Walk-in Customer</span>}
             </div>
             {customer?.phone && (
-              <div className="text-slate-600 text-[10px] font-mono">📱 {customer.phone}</div>
+              <div className="text-slate-600 text-[10px] font-mono">Ph: {customer.phone}</div>
             )}
             {customer?.gstin && (
               <div className="text-indigo-700 font-mono font-bold text-[10px]">
@@ -275,7 +275,7 @@ export default function LiveInvoicePreview({
               </div>
             ) : (
               <div className="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-[10px] text-center">
-                💡 Tip: Add your UPI ID in Profile to automatically show payment QR here!
+                Tip: Add your UPI ID in Profile to automatically show payment QR here!
               </div>
             )}
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import SEO from '../components/SEO';
-import { ShieldCheck, Lock, Database, Server, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, Database, Server, CheckCircle2, BarChart3 } from 'lucide-react';
 
 export default function PrivacyPolicy() {
   return (
@@ -75,6 +75,18 @@ export default function PrivacyPolicy() {
             <li><strong className="text-slate-800">Right to Correction &amp; Updation:</strong> Modify or update your business profile, GSTIN, bank info, or party directory instantly from your settings.</li>
             <li><strong className="text-slate-800">Right to Erasure (Account Deletion):</strong> Permanently wipe your account, invoices, customer directories, and credentials directly via your Business Profile settings.</li>
           </ul>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            5. Web Analytics &amp; Tag Management
+          </h2>
+          <p>
+            GSTBillo utilizes Google Tag Manager and Google Analytics (GTM-W6PN9FM8) to monitor aggregated traffic trends, page loading performance, and application stability. No sensitive customer invoice data, GSTINs, bank accounts, or financial records are ever sent to analytics services.
+          </p>
         </section>
 
       </div>

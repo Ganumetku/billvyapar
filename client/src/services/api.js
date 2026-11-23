@@ -5,29 +5,102 @@ import { supabase, isSupabaseConfigured, setSyncStatus } from './supabase';
  * Replaces crashing Vercel monolith with zero-latency PostgreSQL direct queries and Row Level Security.
  */
 
+// Storage Keys for Isolated Guest and Authenticated Data
+export const GUEST_STORAGE_KEY = 'gstbillo_guest_cache_v1';
+export const AUTH_STORAGE_KEY = 'gstbillo_offline_cache_v1';
+const LEGACY_STORAGE_KEY = 'billvyapar_offline_cache_v3';
+
+let lastDetectedUser = null;
+
+function getStorageKey(user) {
+  return (user || lastDetectedUser) ? AUTH_STORAGE_KEY : GUEST_STORAGE_KEY;
+}
+
 // Local fallback store for offline resilience (NO PASSWORDS OR SENSITIVE SECRETS)
-function getOfflineStore() {
+function getOfflineStore(user = null) {
   try {
-    const raw = localStorage.getItem('billvyapar_offline_cache_v3');
+    const key = getStorageKey(user);
+    let raw = localStorage.getItem(key);
+
+    // Seamless legacy migration for logged-in user
+    if (!raw && user) {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        localStorage.setItem(AUTH_STORAGE_KEY, raw);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+    }
+
     return raw ? JSON.parse(raw) : { profile: null, items: [], customers: [], invoices: [], subscription: null };
   } catch (e) {
     return { profile: null, items: [], customers: [], invoices: [], subscription: null };
   }
 }
 
-function saveOfflineStore(store) {
+function saveOfflineStore(store, user = null) {
   try {
-    localStorage.setItem('billvyapar_offline_cache_v3', JSON.stringify(store));
+    const key = getStorageKey(user);
+    localStorage.setItem(key, JSON.stringify(store));
   } catch (e) {}
 }
 
+/**
+ * Summary of unauthenticated guest bills in localStorage
+ */
+export function getGuestDataSummary() {
+  try {
+    const raw = localStorage.getItem(GUEST_STORAGE_KEY);
+    if (!raw) return { invoiceCount: 0, invoices: [] };
+    const data = JSON.parse(raw);
+    const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+    return { invoiceCount: invoices.length, invoices };
+  } catch (e) {
+    return { invoiceCount: 0, invoices: [] };
+  }
+}
+
+/**
+ * Migrates local guest bills into the authenticated user's account without overwriting existing data
+ */
+export async function migrateGuestDataToUser(user) {
+  if (!user) return { success: false, migrated: 0 };
+  try {
+    const { invoices } = getGuestDataSummary();
+    if (!invoices || invoices.length === 0) return { success: true, migrated: 0 };
+
+    let count = 0;
+    for (const inv of invoices) {
+      try {
+        await api.post('/invoices', inv);
+        count++;
+      } catch (err) {
+        console.warn('Guest bill migration error:', err);
+      }
+    }
+
+    localStorage.removeItem(GUEST_STORAGE_KEY);
+    return { success: true, migrated: count };
+  } catch (e) {
+    console.error('Migration failed:', e);
+    return { success: false, error: e.message };
+  }
+}
+
 async function getAuthenticatedUser() {
-  if (!isSupabaseConfigured() || !supabase) return null;
+  if (!isSupabaseConfigured() || !supabase) {
+    lastDetectedUser = null;
+    return null;
+  }
   try {
     const { data: { user }, error } = await supabase.auth.getUser();
-    if (error || !user) return null;
+    if (error || !user) {
+      lastDetectedUser = null;
+      return null;
+    }
+    lastDetectedUser = user;
     return user;
   } catch (e) {
+    lastDetectedUser = null;
     return null;
   }
 }
@@ -807,7 +880,7 @@ const api = {
           setSyncStatus('SYNCED');
         } catch (e) {}
       }
-      return { data: { success: true, message: '🎉 UTR Submitted! Pending Verification.' } };
+      return { data: { success: true, message: 'UTR Submitted! Pending Verification.' } };
     }
 
     // 5. Submit Support Ticket
@@ -828,7 +901,7 @@ const api = {
           });
         } catch (e) {}
       }
-      return { data: { success: true, message: '🎉 Support ticket submitted successfully! Ticket ID: ' + ticketId } };
+      return { data: { success: true, message: 'Support ticket submitted successfully! Ticket ID: ' + ticketId } };
     }
 
     // Admin Claims Approval / Rejection
@@ -1085,10 +1158,13 @@ const api = {
           console.warn('Account deletion error:', e);
         }
       }
+      localStorage.removeItem('gstbillo_guest_cache_v1');
+      localStorage.removeItem('gstbillo_offline_cache_v1');
       localStorage.removeItem('billvyapar_cloud_db_v2');
       localStorage.removeItem('billvyapar_offline_cache_v3');
+      lastDetectedUser = null;
       Object.keys(localStorage).forEach(k => {
-        if (k.startsWith('billvyapar_') || k.startsWith('sb-')) localStorage.removeItem(k);
+        if (k.startsWith('gstbillo_') || k.startsWith('billvyapar_') || k.startsWith('sb-')) localStorage.removeItem(k);
       });
       return { data: { success: true, message: 'Your account and all associated GST records have been permanently erased.' } };
     }

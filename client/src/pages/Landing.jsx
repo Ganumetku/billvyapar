@@ -16,13 +16,18 @@ import {
   Phone,
   Clock,
   Sparkles,
-  Globe
+  Zap,
+  Building2,
+  Receipt,
+  Headphones,
+  CheckCircle2,
+  ExternalLink
 } from 'lucide-react';
 
 export default function Landing() {
   const [lang, setLang] = useState('en');
   const [activeFaq, setActiveFaq] = useState(null);
-  const [sampleTab, setSampleTab] = useState('a4'); // 'a4' | 'thermal'
+  const [activeTemplate, setActiveTemplate] = useState('kirana'); // 'kirana' | 'electronics' | 'clothing' | 'hardware'
 
   useEffect(() => {
     try {
@@ -58,264 +63,370 @@ export default function Landing() {
     en: {
       banner: "Free billing access for Indian retail shops and small businesses. Create bills without signup.",
       nav: {
-        steps: "How It Works",
-        sample: "Sample Bill",
         features: "Features",
+        steps: "How It Works",
+        templates: "Templates",
         faq: "FAQ",
+        support: "Support",
         cta: "Create New Bill",
         login: "Sign In"
       },
       hero: {
-        badge: "Fast 20-Second Billing",
-        h1: "Simple and Fast GST Bill Maker for Indian Businesses",
-        sub: "Create clean GST and Non-GST bills in 20 seconds. Share directly to customer WhatsApp or print on thermal receipt printers. No software installation or mandatory account required.",
-        ctaPrimary: "Create New Bill (No Signup)",
-        ctaSecondary: "View Sample Bill",
+        badge: "Fast 20-Second Billing • No Account Required",
+        h1: "Free GST Bill Maker & Invoice Generator for Indian Businesses",
+        sub: "Create clean GST and Non-GST bills in 20 seconds. Download professional A4 PDF, print on thermal receipt printers, or share directly to customer WhatsApp. Works instantly on any phone, tablet, or PC.",
+        ctaPrimary: "Create New Bill (No Signup Required)",
+        ctaSecondary: "View Sample Templates",
         points: [
-          "Zero watermark",
-          "Direct WhatsApp share",
-          "Dynamic UPI QR code",
-          "2-inch thermal POS print"
+          "Zero watermark on bills",
+          "1-Click WhatsApp share",
+          "Dynamic UPI payment QR code",
+          "Thermal POS 2-inch & 3-inch print"
         ]
       },
       stepsSection: {
+        badge: "Quick 3-Step Guide",
         heading: "GST bill kaise banaye? 3 Simple Steps",
-        subheading: "Create and share a tax-compliant bill in under a minute.",
+        subheading: "Create, download, and share your first tax-compliant bill in under 1 minute.",
         steps: [
           {
             number: "1",
-            title: "Enter Business Details",
-            desc: "Add your shop name, phone number, address, and GSTIN. If you do not have a GST number, simply choose Non-GST mode."
+            title: "Enter Your Shop Details",
+            desc: "Add your store name, phone number, and optional UPI ID. Your shop details save to your browser automatically so you never re-type them.",
+            image: "/images/landing/step1-shop-details.webp",
+            alt: "Step 1: Enter shop name, phone number, GSTIN and UPI ID"
           },
           {
             number: "2",
-            title: "Add Customer & Items",
-            desc: "Select or type customer details, add products with quantity, and pick the tax slab (0%, 5%, 12%, 18%, 28%). Tax splits automatically."
+            title: "Add Products & Tax Slabs",
+            desc: "Type item name, quantity, and price. Select GST rate (0%, 5%, 12%, 18%, 28%) or Non-GST. CGST, SGST, IGST, and round-off calculate automatically.",
+            image: "/images/landing/step2-add-items.webp",
+            alt: "Step 2: Add line items with automatic CGST and SGST tax calculation"
           },
           {
             number: "3",
-            title: "Download, Print, or WhatsApp",
-            desc: "Download a clean A4 PDF, print on a Bluetooth thermal printer, or send an invoice link directly to the customer's WhatsApp."
+            title: "Download PDF or WhatsApp",
+            desc: "Click Download PDF to get a clean A4 invoice, print on Bluetooth thermal printers, or share directly to customer WhatsApp with one click.",
+            image: "/images/landing/step3-share-download.webp",
+            alt: "Step 3: Download A4 PDF or send invoice to customer WhatsApp"
           }
         ]
-      },
-      sampleSection: {
-        badge: "Real Invoice Preview",
-        heading: "Sample Invoices Generated on GSTBillo",
-        subheading: "See the exact output format your customers will receive.",
-        tabA4: "Standard A4 Tax Invoice",
-        tabThermal: "2-Inch Thermal Receipt (58mm)"
       },
       featuresSection: {
         badge: "Built for Counter Sales",
         heading: "Essential Features for Daily Counter Billing",
-        subheading: "Designed for small retail counters, distributors, and service providers.",
-        list: [
+        subheading: "Designed specifically for Indian retail shops, dukandaars, distributors, and service providers.",
+        rows: [
           {
-            title: "GST & Non-GST Billing",
-            desc: "Issue legal tax invoices with HSN codes or simple cash estimates for retail sales without tax."
+            tag: "Customer Communication",
+            title: "Instant WhatsApp Sharing with Pre-Filled Bill Summary",
+            desc: "Send professional bills straight to your customer's WhatsApp in one tap. On mobile devices, the PDF file attaches directly; on computers, it pre-fills the customer greeting, bill number, amount, and payment link.",
+            points: [
+              "Pre-filled customer greeting, bill amount, and date",
+              "Direct PDF attachment via mobile Web Share",
+              "Zero customer friction—no login required for customer"
+            ],
+            image: "/images/landing/feature-whatsapp.webp",
+            alt: "WhatsApp share preview on mobile phone showing invoice link and bill summary",
+            reverse: false
           },
           {
-            title: "Instant WhatsApp Share",
-            desc: "Send PDF invoices and payment totals directly to your customer's WhatsApp with one click."
+            tag: "Fast Digital Payments",
+            title: "Dynamic UPI Payment QR Code on Every Invoice",
+            desc: "Enter your PhonePe, Google Pay, BHIM, or Paytm UPI VPA in your shop details. GSTBillo automatically prints a dynamic QR code on the invoice with the exact bill amount pre-encoded, letting customers scan and pay instantly.",
+            points: [
+              "Zero payment gateway fee—money goes directly to your bank account",
+              "Exact bill amount embedded to eliminate manual payment errors",
+              "Prints crisply on both standard A4 PDFs and thermal POS receipts"
+            ],
+            image: "/images/landing/feature-upi-qr.webp",
+            alt: "Dynamic UPI QR code on generated invoice for instant customer payment",
+            reverse: true
           },
           {
-            title: "Dynamic UPI Payment QR Code",
-            desc: "Prints your PhonePe, Google Pay, or Paytm QR code on the bill with the exact total amount."
+            tag: "Tax Law Compliance",
+            title: "GST Tax Invoice & Non-GST Retail Cash Memo",
+            desc: "Easily switch between full GST Tax Invoices (with CGST, SGST, IGST, and HSN codes under Rule 46) and simple Bill of Supply or retail cash memos without tax calculation for exempt goods, composition dealers, and unregistered shops.",
+            points: [
+              "Auto-splits tax into CGST + SGST (intra-state) or IGST (inter-state)",
+              "Compliant with Indian GST Act Rule 46 invoice standards",
+              "1-click toggle between Tax Invoice and Non-GST mode"
+            ],
+            image: "/images/landing/feature-gst-toggle.webp",
+            alt: "Document classification toggle between GST Tax Invoice and Non-GST Bill of Supply",
+            reverse: false
           },
           {
-            title: "Thermal POS Printer Ready",
-            desc: "Supports 58mm (2-inch) and 80mm (3-inch) ESC/POS thermal receipt printers via USB or Bluetooth."
-          },
-          {
-            title: "Automatic Tax Calculation",
-            desc: "Automatically splits CGST and SGST for sales inside your state, and applies IGST for other states."
-          },
-          {
-            title: "Inventory & Customer Ledger",
-            desc: "Track product stock alerts and record customer credit (Khata / Udhaar) in one secure place."
+            tag: "Hardware Compatibility",
+            title: "Thermal POS 2-Inch & 3-Inch Receipt Printing",
+            desc: "Connect any standard Bluetooth or USB thermal receipt printer (58mm or 80mm). Print compact cash receipts with itemized pricing, tax summary, and UPI QR code directly at your retail counter.",
+            points: [
+              "Supports all standard ESC/POS 58mm and 80mm receipt printers",
+              "Compact receipt format saves paper roll costs",
+              "Instant print from any mobile, tablet, or billing PC"
+            ],
+            image: "/images/landing/feature-thermal-print.webp",
+            alt: "Thermal POS 2-inch cash receipt format with itemized bill and UPI QR code",
+            reverse: true
           }
         ]
       },
+      templatesSection: {
+        badge: "Ready-to-Use Formats",
+        heading: "Real Invoice Formats for Every Indian Trade",
+        subheading: "See the exact invoice layouts generated by GSTBillo for different retail trades.",
+        tabs: [
+          { id: 'kirana', label: 'Kirana & Grocery', image: '/images/landing/template-kirana.webp', desc: 'FMCG items, food grains, edible oils with 0% & 5% GST breakdown and UPI QR.' },
+          { id: 'electronics', label: 'Mobiles & Electronics', image: '/images/landing/template-electronics.webp', desc: 'Smartphones, earbuds, fast chargers with HSN codes, warranty serial numbers & 18% GST.' },
+          { id: 'clothing', label: 'Clothing & Garments', image: '/images/landing/template-clothing.webp', desc: 'Kurtis, jeans, readymade apparel with sizes, MRP discounts, and 5% / 12% GST slabs.' },
+          { id: 'hardware', label: 'Hardware & Thermal POS', image: '/images/landing/template-hardware.webp', desc: 'Electrical switches, PVC pipes, LED bulbs in fast 58mm/80mm thermal receipt format.' }
+        ]
+      },
       faqSection: {
-        badge: "Common Questions",
+        badge: "Clear Answers",
         heading: "Frequently Asked Questions",
+        subheading: "Everything you need to know about creating GST and retail bills on GSTBillo.",
         items: [
           {
             question: "GST bill kaise banaye?",
-            answer: "Click 'Create New Bill', enter your business details, add the customer name, add products with their applicable GST rate, and click Save. You can download the A4 PDF or send it straight to the customer's WhatsApp."
+            answer: "Click 'Create New Bill', enter your shop details, add the customer name, add products with their applicable GST rate (0%, 5%, 12%, 18%, 28%), and click Download PDF or WhatsApp. You can download the A4 invoice immediately without registration."
           },
           {
             question: "Can I create bills without creating an account?",
-            answer: "Yes. You can start creating bills immediately without signing up. Your data is stored safely in your browser. When you create a free account, your data syncs securely to the cloud."
+            answer: "Yes. You can start creating bills immediately as a guest without signing up. Your data is stored safely in your browser. When you create a free account, your data syncs securely to our cloud database."
+          },
+          {
+            question: "Where are my guest bills stored?",
+            answer: "Guest bills and shop details are stored directly in your local browser storage (localStorage). They remain on this specific device. Please note that clearing your browser cookies or cache will erase guest bills. We recommend creating a free account to back up your records permanently."
           },
           {
             question: "Can I make bills if I do not have a GST number?",
-            answer: "Yes. Select the Non-GST option to generate a standard retail cash memo or Bill of Supply with zero tax calculation."
+            answer: "Yes. Select the Non-GST option (Bill of Supply) to generate a standard retail cash memo or quotation with zero tax calculation."
           },
           {
             question: "Is there any watermark on the generated PDF?",
             answer: "No. Invoices generated on GSTBillo have zero watermarks, zero background logos, and zero promotional advertisements."
           },
           {
-            question: "How does the UPI QR code work?",
-            answer: "Enter your UPI VPA (such as your PhonePe, Google Pay, or Paytm ID) in your business profile. A dynamic QR code with the exact bill amount prints automatically on the invoice."
+            question: "How does the UPI payment QR code work?",
+            answer: "Enter your UPI VPA (such as your PhonePe, Google Pay, or Paytm ID) in your shop profile. A dynamic QR code with the exact bill amount prints automatically on the invoice. Customers scan it with their phone camera or UPI app to pay directly into your bank account."
           },
           {
-            question: "How is my business data stored?",
-            answer: "Guest data remains stored in your local browser. Registered accounts are securely encrypted and backed up in our enterprise database. We never sell or share your customer data."
+            question: "Can I print on thermal POS receipt printers?",
+            answer: "Yes. GSTBillo supports both standard A4 desktop printing and 2-inch (58mm) or 3-inch (80mm) thermal POS printers."
           }
         ]
       },
       trustSection: {
-        heading: "Safe and Reliable Billing for Indian Retailers",
-        dataTitle: "Data Storage & Privacy",
-        dataDesc: "Guest data remains strictly in your local device browser. Registered business records are backed up securely in enterprise cloud databases with TLS encryption. We do not sell or monetize your transaction data.",
-        contactTitle: "Need Help?",
-        contactDesc: "Our team is available to assist you with printer setup, GST slabs, and daily billing questions.",
+        badge: "Security & Support",
+        heading: "Transparent, Secure & Indian MSME Focused",
+        subheading: "Real contact channels, transparent data policies, and dedicated support.",
+        guestNotice: "Important Notice for Guests: Bills created without an account are stored directly in your local browser storage. Clearing your browser cookies or cache will erase them. Create a free account in 30 seconds to back up your records permanently in our secure database.",
+        supportTitle: "Customer & Technical Support",
+        supportDesc: "Our team is available to assist you with printer configuration, GST rate slabs, and counter billing workflows.",
         email: "developertechx@gmail.com",
-        ctaBannerHeading: "Start Creating Free GST Bills Today",
-        ctaBannerSub: "No registration fee. No credit card required. Works on any phone, tablet, or PC."
+        storageTitle: "Data Storage & Privacy Standards",
+        storageDesc: "Guest bills remain strictly in your browser storage. Registered accounts are protected with row-level database encryption and backed up continuously.",
+        legalTitle: "Regulatory Compliance",
+        legalDesc: "Designed according to Rule 46 of the Indian CGST Act 2017 and compliant with data protection standards under DPDP Act 2023."
+      },
+      ctaSection: {
+        heading: "Start Creating Free GST Bills in 20 Seconds",
+        subheading: "No registration fee. No credit card required. Works on any phone, tablet, or PC.",
+        cta: "Create New Bill (No Signup Required)"
       }
     },
     hi: {
-      banner: "भारतीय दुकानदारों और छोटे व्यापारियों के लिए 1 साल का फ्री बिलिंग एक्सेस। बिना साइनअप के तुरंत बिल बनाएं।",
+      banner: "भारतीय खुदरा दुकानों और छोटे व्यापारियों के लिए मुफ्त बिलिंग। बिना साइनअप तुरंत बिल बनाएं।",
       nav: {
-        steps: "कैसे काम करता है",
-        sample: "सैंपल बिल",
         features: "सुविधाएं",
+        steps: "कैसे बनाएं",
+        templates: "बिल फॉर्मेट",
         faq: "सवाल-जवाब",
+        support: "सहायता",
         cta: "नया बिल बनाएं",
         login: "लॉग इन"
       },
       hero: {
-        badge: "20 सेकंड में तेज़ बिलिंग",
-        h1: "भारतीय व्यापारियों और दुकानदारों के लिए सरल और तेज़ जीएसटी बिल मेकर",
-        sub: "20 सेकंड में साफ और कानूनी जीएसटी एवं नॉन-जीएसटी बिल बनाएं। सीधे ग्राहक के व्हाट्सएप पर भेजें या थर्मल प्रिंटर से रसीद निकालें। कोई सॉफ्टवेयर डाउनलोड या अनिवार्य अकाउंट जरूरी नहीं।",
+        badge: "तेज 20-सेकंड बिलिंग • किसी खाते की आवश्यकता नहीं",
+        h1: "भारतीय व्यापारियों के लिए मुफ्त जीएसटी बिल मेकर एवं इनवॉइस जनरेटर",
+        sub: "20 सेकंड में पेशेवर जीएसटी और गैर-जीएसटी बिल बनाएं। तुरंत A4 पीडीएफ डाउनलोड करें, थर्मल रसीद प्रिंटर पर प्रिंट करें या ग्राहक के व्हाट्सएप पर सीधे भेजें।",
         ctaPrimary: "नया बिल बनाएं (बिना साइनअप)",
-        ctaSecondary: "सैंपल बिल देखें",
+        ctaSecondary: "बिल फॉर्मेट देखें",
         points: [
-          "जीरो वॉटरमार्क",
-          "सीधा व्हाट्सएप शेयर",
+          "बिल पर कोई वॉटरमार्क नहीं",
+          "1-क्लिक व्हाट्सएप शेयर",
           "डायनामिक यूपीआई क्यूआर कोड",
-          "2-इंच थर्मल प्रिंटर सपोर्ट"
+          "2-इंच और 3-इंच थर्मल प्रिंट"
         ]
       },
       stepsSection: {
+        badge: "आसान 3 स्टेप्स",
         heading: "GST bill kaise banaye? 3 Simple Steps",
-        subheading: "1 मिनट से कम समय में टैक्स-मान्य बिल बनाएं और शेयर करें।",
+        subheading: "1 मिनट से भी कम समय में टैक्स-मान्य बिल बनाएं, डाउनलोड करें और भेजें।",
         steps: [
           {
             number: "1",
-            title: "व्यापार की जानकारी डालें",
-            desc: "अपनी दुकान का नाम, पता, फोन नंबर और जीएसटी नंबर (GSTIN) भरें। यदि जीएसटी नंबर नहीं है, तो नॉन-जीएसटी मोड चुनें।"
+            title: "अपनी दुकान का विवरण भरें",
+            desc: "दुकान का नाम, फोन नंबर और यूपीआई आईडी दर्ज करें। आपकी दुकान का विवरण ब्राउज़र में सुरक्षित रहता है।",
+            image: "/images/landing/step1-shop-details.webp",
+            alt: "स्टेप 1: दुकान का नाम, फोन नंबर और यूपीआई आईडी भरें"
           },
           {
             number: "2",
-            title: "ग्राहक और सामान जोड़ें",
-            desc: "ग्राहक का नाम लिखें, सामान और मात्रा दर्ज करें और सही टैक्स स्लैब चुनें। टैक्स का विभाजन अपने आप हो जाता है।"
+            title: "सामान और जीएसटी दर जोड़ें",
+            desc: "सामान का नाम, मात्रा और भाव दर्ज करें। जीएसटी दर (0%, 5%, 12%, 18%, 28%) चुनें। टैक्स अपने-आप कैलकुलेट होता है।",
+            image: "/images/landing/step2-add-items.webp",
+            alt: "स्टेप 2: सामान जोड़ें और टैक्स का हिसाब पाएं"
           },
           {
             number: "3",
-            title: "डाउनलोड करें, प्रिंट करें या व्हाट्सएप भेजें",
-            desc: "साफ ए4 पीडीएफ डाउनलोड करें, ब्लूटूथ थर्मल प्रिंटर से रसीद निकालें, या ग्राहक के व्हाट्सएप पर सीधे इनवॉइस भेजें।"
+            title: "पीडीएफ डाउनलोड या व्हाट्सएप करें",
+            desc: "A4 पीडीएफ डाउनलोड करें, थर्मल प्रिंटर पर प्रिंट निकालें या ग्राहक के व्हाट्सएप पर तुरंत इनवॉइस भेजें।",
+            image: "/images/landing/step3-share-download.webp",
+            alt: "स्टेप 3: पीडीएफ डाउनलोड करें या व्हाट्सएप पर भेजें"
           }
         ]
       },
-      sampleSection: {
-        badge: "असली इनवॉइस प्रीव्यू",
-        heading: "जीएसटीबिल्लो द्वारा तैयार किए गए सैंपल इनवॉइस",
-        subheading: "देखें कि आपके ग्राहकों को किस प्रकार का साफ बिल प्राप्त होगा।",
-        tabA4: "स्टैंडर्ड ए4 टैक्स इनवॉइस",
-        tabThermal: "2-इंच थर्मल रसीद (58mm)"
-      },
       featuresSection: {
-        badge: "काउंटर बिक्री के लिए निर्मित",
-        heading: "दैनिक काउंटर बिलिंग के लिए आवश्यक सुविधाएं",
-        subheading: "छोटे खुदरा काउंटर, वितरकों और सेवा प्रदाताओं के लिए खास तौर पर तैयार।",
-        list: [
+        badge: "दुकानदारों के लिए तैयार",
+        heading: "दैनिक बिलिंग के लिए आवश्यक सुविधाएं",
+        subheading: "भारतीय खुदरा दुकानों, व्यापारियों और सर्विस प्रदाताओं के लिए विशेष रूप से तैयार।",
+        rows: [
           {
-            title: "जीएसटी और नॉन-जीएसटी बिलिंग",
-            desc: "एचएसएन कोड के साथ टैक्स इनवॉइस बनाएं या बिना टैक्स वाली खुदरा बिक्री के लिए सामान्य कच्चा बिल बनाएं।"
+            tag: "ग्राहक संवाद",
+            title: "ऑटो बिल सारांश के साथ 1-क्लिक व्हाट्सएप शेयरिंग",
+            desc: "एक क्लिक में ग्राहक के व्हाट्सएप पर पेशेवर बिल भेजें। मोबाइल पर सीधे पीडीएफ फाइल अटैच होती है; कंप्यूटर पर पूरा बिल मैसेज तैयार मिलता है।",
+            points: [
+              "ग्राहक का नाम, कुल रकम और तारीख का प्री-फिल्ड संदेश",
+              "मोबाइल वेब शेयर द्वारा सीधे पीडीएफ फाइल शेयरिंग",
+              "ग्राहक के लिए कोई लॉगिन या पासवर्ड जरूरी नहीं"
+            ],
+            image: "/images/landing/feature-whatsapp.webp",
+            alt: "मोबाइल पर व्हाट्सएप इनवॉइस शेयरिंग का पूर्वावलोकन",
+            reverse: false
           },
           {
-            title: "तुरंत व्हाट्सएप शेयर",
-            desc: "एक क्लिक में ग्राहक के व्हाट्सएप नंबर पर पीडीएफ इनवॉइस और बिल राशि सीधे भेजें।"
+            tag: "डिजिटल पेमेंट",
+            title: "हर बिल पर डायनामिक यूपीआई पेमेंट क्यूआर कोड",
+            desc: "PhonePe, Google Pay, BHIM या Paytm यूपीआई आईडी दर्ज करें। बिल पर सही रकम का क्यूआर कोड अपने-आप छपता है जिससे ग्राहक तुरंत स्कैन करके भुगतान कर सकें।",
+            points: [
+              "शून्य पेमेंट गेटवे शुल्क—पैसे सीधे आपके बैंक खाते में",
+              "सही रकम कोडित होने से गलत पेमेंट की कोई गुंजाइश नहीं",
+              "A4 पीडीएफ और थर्मल रसीद दोनों पर साफ क्यूआर कोड"
+            ],
+            image: "/images/landing/feature-upi-qr.webp",
+            alt: "बिल पर डायनामिक यूपीआई क्यूआर कोड",
+            reverse: true
           },
           {
-            title: "डायनामिक यूपीआई पेमेंट क्यूआर कोड",
-            desc: "बिल पर आपका फोनपे, गूगल पे या पेटीएम क्यूआर कोड सही कुल राशि के साथ अपने आप छप जाता है।"
+            tag: "टैक्स अनुपालन",
+            title: "जीएसटी टैक्स इनवॉइस एवं नॉन-जीएसटी कैश मेमो",
+            desc: "नियम 46 के तहत कानूनी जीएसटी टैक्स इनवॉइस या बिना टैक्स वाली साधारण बिल ऑफ सप्लाई / कैश मेमो के बीच आसानी से स्विच करें।",
+            points: [
+              "राज्य के अंदर CGST + SGST और बाहर IGST का ऑटो-कैलकुलेशन",
+              "भारतीय जीएसटी नियम 46 के मानकों के पूरी तरह अनुरूप",
+              "टैक्स इनवॉइस और नॉन-जीएसटी के बीच 1-क्लिक बदलाव"
+            ],
+            image: "/images/landing/feature-gst-toggle.webp",
+            alt: "जीएसटी और नॉन-जीएसटी बिलिंग का टॉगल",
+            reverse: false
           },
           {
-            title: "थर्मल पीओएस प्रिंटर सपोर्ट",
-            desc: "यूएसबी या ब्लूटूथ के जरिए 58mm (2-इंच) और 80mm (3-इंच) थर्मल रसीद प्रिंटर के अनुकूल।"
-          },
-          {
-            title: "स्वचालित टैक्स गणना",
-            desc: "राज्य के भीतर बिक्री पर सीजीएसटी और एसजीएसटी, तथा अन्य राज्यों के लिए आईजीएसटी स्वतः लागू होता है।"
-          },
-          {
-            title: "स्टॉक और ग्राहक खाता (उधार)",
-            desc: "कम स्टॉक की चेतावनी देखें और ग्राहक उधारी का हिसाब एक सुरक्षित जगह पर रखें।"
+            tag: "प्रिंटर सपोर्ट",
+            title: "थर्मल पीओएस 2-इंच और 3-इंच रसीद प्रिंटिंग",
+            desc: "किसी भी ब्लूटूथ या यूएसबी थर्मल रसीद प्रिंटर (58mm या 80mm) को कनेक्ट करें और काउंटर पर तुरंत रसीद निकालें।",
+            points: [
+              "सभी स्टैंडर्ड ESC/POS 58mm और 80mm प्रिंटर समर्थित",
+              "छोटा रसीद फॉर्मेट पेपर रोल की बचत करता है",
+              "मोबाइल, टैबलेट या पीसी से तुरंत प्रिंट"
+            ],
+            image: "/images/landing/feature-thermal-print.webp",
+            alt: "थर्मल पीओएस 2-इंच कैश रसीद फॉर्मेट",
+            reverse: true
           }
+        ]
+      },
+      templatesSection: {
+        badge: "उपयोग के लिए तैयार फॉर्मेट",
+        heading: "विभिन्न भारतीय व्यापारों के लिए वास्तविक बिल फॉर्मेट",
+        subheading: "देखें कि जीएसटीबिल्लो विभिन्न व्यापारों के लिए कैसा बिल तैयार करता है।",
+        tabs: [
+          { id: 'kirana', label: 'किराना एवं जनरल स्टोर', image: '/images/landing/template-kirana.webp', desc: 'अनाज, तेल, किराना सामान के लिए 0% और 5% टैक्स एवं यूपीआई क्यूआर।' },
+          { id: 'electronics', label: 'मोबाइल एवं इलेक्ट्रॉनिक्स', image: '/images/landing/template-electronics.webp', desc: 'स्मार्टफोन, चार्जर, ईयरबड्स के लिए HSN कोड और 18% टैक्स।' },
+          { id: 'clothing', label: 'कपड़ा एवं गारमेंट्स', image: '/images/landing/template-clothing.webp', desc: 'कुर्ती, जींस, रेडीमेड कपड़ों के लिए साइज और डिस्काउंट के साथ बिल।' },
+          { id: 'hardware', label: 'हार्डवेयर एवं थर्मल पीओएस', image: '/images/landing/template-hardware.webp', desc: 'इलेक्ट्रिकल, पाइप, बल्ब के लिए तेज 58mm/80mm थर्मल रसीद।' }
         ]
       },
       faqSection: {
-        badge: "सामान्य प्रश्न",
-        heading: "अक्सर पूछे जाने वाले सवाल",
+        badge: "सटीक उत्तर",
+        heading: "अक्सर पूछे जाने वाले सवाल (FAQ)",
+        subheading: "जीएसटीबिल्लो पर बिल बनाने से जुड़ी सभी जरूरी जानकारियां।",
         items: [
           {
             question: "GST bill kaise banaye?",
-            answer: "'नया बिल बनाएं' पर क्लिक करें, अपनी दुकान की जानकारी भरें, ग्राहक और सामान का नाम टैक्स दर के साथ डालें और सेव करें। आप पीडीएफ डाउनलोड कर सकते हैं या सीधे व्हाट्सएप पर भेज सकते हैं।"
+            answer: "'नया बिल बनाएं' पर क्लिक करें, दुकान का नाम भरें, ग्राहक का नाम जोड़ें, सामान और जीएसटी दर (0%, 5%, 12%, 18%, 28%) चुनें और पीडीएफ डाउनलोड या व्हाट्सएप करें। बिना रजिस्ट्रेशन तुरंत बिल बन जाता है।"
           },
           {
-            question: "क्या बिना अकाउंट बनाए बिल बना सकते हैं?",
-            answer: "हाँ। आप बिना साइनअप किए तुरंत बिल बनाना शुरू कर सकते हैं। आपका डेटा आपके ब्राउज़र में सुरक्षित रहता है। फ्री अकाउंट बनाने पर आपका डेटा क्लाउड में सिंक हो जाता है।"
+            question: "क्या बिना खाता बनाए बिल बनाया जा सकता है?",
+            answer: "हाँ। आप बिना किसी साइनअप या पासवर्ड के तुरंत गेस्ट के रूप में बिल बना सकते हैं। जब आप मुफ्त खाता बनाते हैं, तो आपके बिल क्लाउड में सुरक्षित हो जाते हैं।"
           },
           {
-            question: "अगर मेरे पास जीएसटी नंबर नहीं है तो क्या बिल बन सकता है?",
-            answer: "हाँ। नॉन-जीएसटी विकल्प चुनकर आप बिना टैक्स का सामान्य खुदरा कैश मेमो या बिल ऑफ सप्लाई बना सकते हैं।"
+            question: "गेस्ट मोड में बने बिल कहाँ सुरक्षित रहते हैं?",
+            answer: "गेस्ट बिल आपके फोन या कंप्यूटर के लोकल ब्राउज़र में रहते हैं। ध्यान दें: ब्राउज़र कैश या कुकीज़ क्लियर करने पर वे मिट सकते हैं। स्थायी सुरक्षा के लिए 30 सेकंड में मुफ्त खाता बना लें।"
+          },
+          {
+            question: "क्या बिना जीएसटी नंबर के बिल बना सकते हैं?",
+            answer: "हाँ। नॉन-जीएसटी (Bill of Supply) विकल्प चुनें जिससे बिना टैक्स वाला रिटेल कैश मेमो तैयार हो जाता है।"
           },
           {
             question: "क्या पीडीएफ बिल पर कोई वॉटरमार्क आता है?",
-            answer: "नहीं। जीएसटीबिल्लो पर बनने वाले हर बिल पर कोई वॉटरमार्क, बैकग्राउंड लोगो या विज्ञापन नहीं होता।"
+            answer: "नहीं। जीएसटीबिल्लो से बनने वाले किसी भी बिल पर कोई वॉटरमार्क, बैकग्राउंड लोगो या विज्ञापन नहीं होता।"
           },
           {
-            question: "बिल पर यूपीआई क्यूआर कोड कैसे काम करता है?",
-            answer: "अपनी दुकान का यूपीआई आईडी (फोनपे, गूगल पे या पेटीएम) दर्ज करें। बिल पर सही राशि का डायनामिक क्यूआर कोड अपने आप छप जाता है।"
+            question: "यूपीआई क्यूआर कोड कैसे काम करता है?",
+            answer: "दुकान प्रोफाइल में अपनी यूपीआई आईडी (PhonePe, GPay, Paytm) भरें। बिल पर सटीक रकम का क्यूआर कोड छपता है जिसे ग्राहक स्कैन करके सीधे भुगतान कर सकते हैं।"
           },
           {
-            question: "मेरा डेटा कहाँ और कैसे सुरक्षित रहता है?",
-            answer: "अनरजिस्टर्ड डेटा आपके ब्राउज़र में सुरक्षित रहता है। रजिस्टर्ड अकाउंट का डेटा हमारे एन्क्रिप्टेड क्लाउड डेटाबेस में सुरक्षित रहता है। हम आपका डेटा किसी तीसरे पक्ष को नहीं बेचते।"
+            question: "क्या थर्मल प्रिंटर पर प्रिंट निकाला जा सकता है?",
+            answer: "हाँ। जीएसटीबिल्लो सामान्य A4 प्रिंट के साथ 2-इंच (58mm) और 3-इंच (80mm) थर्मल पीओएस प्रिंटर को पूरी तरह सपोर्ट करता है।"
           }
         ]
       },
       trustSection: {
-        heading: "भारतीय खुदरा व्यापारियों के लिए सुरक्षित और विश्वसनीय बिलिंग",
-        dataTitle: "डेटा सुरक्षा और गोपनीयता",
-        dataDesc: "अनरजिस्टर्ड डेटा पूरी तरह आपके डिवाइस ब्राउज़र में रहता है। रजिस्टर्ड डेटाबेस रिकॉर्ड टीएलएस एन्क्रिप्शन के साथ एंटरप्राइज क्लाउड सर्वर पर बैकअप होते हैं।",
-        contactTitle: "सहायता चाहिए?",
-        contactDesc: "हमारी टीम प्रिंटर सेटअप, टैक्स स्लैब और दैनिक बिलिंग प्रश्नों में आपकी सहायता के लिए उपलब्ध है।",
+        badge: "सुरक्षा एवं सहायता",
+        heading: "पारदर्शी, सुरक्षित और भारतीय व्यापारियों के लिए समर्पित",
+        subheading: "वास्तविक सहायता माध्यम, स्पष्ट डेटा नीति और मजबूत सुरक्षा।",
+        guestNotice: "गेस्ट यूज़र्स के लिए महत्वपूर्ण सूचना: बिना खाते के बने बिल केवल आपके इस डिवाइस के ब्राउज़र में रहते हैं। ब्राउज़र डेटा साफ़ करने पर वे हट सकते हैं। अपने बिलों को सुरक्षित रखने के लिए 30 सेकंड में मुफ्त खाता बना लें।",
+        supportTitle: "ग्राहक एवं तकनीकी सहायता",
+        supportDesc: "प्रिंटर सेटअप, जीएसटी दर या काउंटर बिलिंग में किसी भी सहायता के लिए हमारी टीम तत्पर है।",
         email: "developertechx@gmail.com",
-        ctaBannerHeading: "आज ही अपना फ्री जीएसटी बिल बनाएं",
-        ctaBannerSub: "कोई पंजीकरण शुल्क नहीं। क्रेडिट कार्ड की आवश्यकता नहीं। किसी भी फोन या कंप्यूटर पर चलता है।"
+        storageTitle: "डेटा स्टोरेज एवं सुरक्षा मानक",
+        storageDesc: "गेस्ट डेटा केवल आपके ब्राउज़र में रहता है। रजिस्टर्ड खाते सुरक्षित डेटाबेस एन्क्रिप्शन द्वारा सुरक्षित रहते हैं।",
+        legalTitle: "कानूनी अनुपालन",
+        legalDesc: "भारतीय जीएसटी अधिनियम 2017 के नियम 46 और DPDP अधिनियम 2023 के डेटा सुरक्षा मानकों के अनुरूप निर्मित।"
+      },
+      ctaSection: {
+        heading: "20 सेकंड में मुफ्त जीएसटी बिल बनाना शुरू करें",
+        subheading: "कोई शुल्क नहीं। कोई क्रेडिट कार्ड नहीं। किसी भी फोन, टैबलेट या पीसी पर काम करता है।",
+        cta: "नया बिल बनाएं (बिना साइनअप)"
       }
     }
   };
 
   const t = content[lang] || content.en;
 
-  // Schema.org Structured Data
+  // Real Structured JSON-LD Schema
   const landingSchema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "SoftwareApplication",
         "name": "GSTBillo",
-        "alternateName": "GST Bill Maker",
+        "alternateName": "Free GST Bill Maker & Invoice Generator",
         "url": "https://gstbillo.com",
         "image": "https://gstbillo.com/og-image.png",
-        "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
+        "operatingSystem": "Web, Android, iOS, Windows, macOS",
         "applicationCategory": "BusinessApplication",
         "offers": {
           "@type": "Offer",
@@ -323,12 +434,13 @@ export default function Landing() {
           "priceCurrency": "INR"
         },
         "featureList": [
-          "20-Second Fast Billing with Live Invoice Preview",
-          "GST & Non-GST Invoicing with Auto Tax Split",
-          "Instant WhatsApp Share and PDF Download",
+          "Fast 20-Second Counter Billing",
+          "GST Bill Maker with Instant WhatsApp Share",
+          "Auto CGST, SGST & IGST Tax Calculator",
           "Dynamic UPI Payment QR Code on Invoices",
-          "Thermal POS 2-inch and 3-inch Print Support",
-          "Zero Watermark on Generated Invoices"
+          "Thermal POS 2-inch & 3-inch Print Support",
+          "Zero Watermark on Downloaded PDF",
+          "No Signup Mandatory for First Bill"
         ]
       },
       {
@@ -368,6 +480,8 @@ export default function Landing() {
     ]
   };
 
+  const selectedTmpl = t.templatesSection.tabs.find(tmpl => tmpl.id === activeTemplate) || t.templatesSection.tabs[0];
+
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
       <SEO 
@@ -377,24 +491,25 @@ export default function Landing() {
         schemaData={landingSchema}
       />
 
-      {/* Top Banner */}
+      {/* Top Notice Banner */}
       <div className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs py-2 px-4 text-center">
         <span>{t.banner}</span>
       </div>
 
-      {/* Hero Section with Language Toggle Header Bar */}
-      <section className="bg-white border-b border-slate-200 pt-6 pb-16 md:pt-10 md:pb-20">
+      {/* Main Hero Section */}
+      <section className="bg-white border-b border-slate-200 pt-8 pb-16 md:pt-12 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
-          {/* Sub Header Navigation & Language Toggle */}
+          {/* Sub Header Bar with Language Toggle & In-Page Navigation */}
           <div className="flex items-center justify-between pb-8 mb-8 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium hidden sm:inline">Billing Language:</span>
+              <span className="text-xs text-slate-500 font-medium hidden sm:inline">Language:</span>
               <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => switchLanguage('en')}
                   className={`px-3 py-1 rounded transition-colors ${lang === 'en' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                  aria-label="Switch to English"
                 >
                   EN
                 </button>
@@ -402,6 +517,7 @@ export default function Landing() {
                   type="button"
                   onClick={() => switchLanguage('hi')}
                   className={`px-3 py-1 rounded transition-colors ${lang === 'hi' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                  aria-label="हिंदी में बदलें"
                 >
                   हिंदी
                 </button>
@@ -410,23 +526,23 @@ export default function Landing() {
 
             <nav className="flex items-center space-x-4 sm:space-x-6 text-xs font-medium text-slate-600">
               <a href="#how-it-works" className="hover:text-blue-700 transition-colors">{t.nav.steps}</a>
-              <a href="#sample-bill" className="hover:text-blue-700 transition-colors">{t.nav.sample}</a>
               <a href="#features" className="hover:text-blue-700 transition-colors">{t.nav.features}</a>
+              <a href="#templates" className="hover:text-blue-700 transition-colors">{t.nav.templates}</a>
               <a href="#faq" className="hover:text-blue-700 transition-colors">{t.nav.faq}</a>
+              <Link to="/support" className="hover:text-blue-700 transition-colors">{t.nav.support}</Link>
             </nav>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+          {/* Hero Grid: Copy on Left, Real Browser Screenshot on Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             
-            {/* Left Column: Hero Text & CTAs */}
-            <div className="lg:col-span-7 space-y-6">
-              
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 border border-slate-200 text-slate-700 rounded-md text-xs font-semibold">
+            {/* Left Column: Headlines & Actions */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-md text-xs font-semibold">
                 <span>{t.hero.badge}</span>
               </div>
 
-              {/* Single English H1 (SEO requirement) */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight">
                 {t.hero.h1}
               </h1>
 
@@ -434,7 +550,6 @@ export default function Landing() {
                 {t.hero.sub}
               </p>
 
-              {/* Primary Action Button */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <Link
                   to="/invoices/new"
@@ -443,111 +558,53 @@ export default function Landing() {
                   <span>{t.hero.ctaPrimary}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+
                 <a
-                  href="#sample-bill"
+                  href="#templates"
                   className="inline-flex items-center justify-center px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-lg border border-slate-200 transition-colors min-h-[48px]"
                 >
                   {t.hero.ctaSecondary}
                 </a>
               </div>
 
-              {/* Verified Feature Points */}
-              <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-y-2 gap-x-6 text-xs text-slate-600">
+              {/* Trust Checkpoints */}
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs text-slate-700">
                 {t.hero.points.map((pt, i) => (
-                  <div key={i} className="flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span>{pt}</span>
+                  <div key={i} className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-blue-700 shrink-0" />
+                    <span className="font-medium">{pt}</span>
                   </div>
                 ))}
               </div>
-
             </div>
 
-            {/* Right Column: Authentic Sample Bill Preview */}
-            <div className="lg:col-span-5">
-              <div className="bg-white rounded-xl border border-slate-300 shadow-sm p-5 sm:p-6 text-xs font-sans text-slate-800 space-y-4">
-                
-                {/* Invoice Header */}
-                <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-                  <div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                      TAX INVOICE
-                    </span>
-                    <div className="font-bold text-sm text-slate-900 mt-1.5">Ganesh Kirana &amp; General Store</div>
-                    <div className="text-slate-600 text-[11px]">GSTIN: 27AAAAA0000A1Z5</div>
-                    <div className="text-slate-600 text-[11px]">Market Yard, Pune, Maharashtra (27)</div>
+            {/* Right Column: Real Billing Desk Screenshot inside Clean Browser Frame */}
+            <div className="lg:col-span-6">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
+                {/* Browser Title Bar */}
+                <div className="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-mono font-bold text-slate-900">#INV-001</div>
-                    <div className="text-slate-600 text-[11px]">Date: 23-Nov-2026</div>
+                  <div className="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 rounded px-3 py-0.5 max-w-xs truncate">
+                    https://gstbillo.com/invoices/new
+                  </div>
+                  <div className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                    Live Desk
                   </div>
                 </div>
 
-                {/* Customer Details */}
-                <div className="bg-slate-50 p-2.5 rounded border border-slate-200">
-                  <div className="text-[10px] font-bold text-slate-600 uppercase">Customer (Billed To)</div>
-                  <div className="font-semibold text-slate-900">Sharma Traders</div>
-                  <div className="text-slate-600 text-[11px]">Phone: +91 98765 43210 • Pune, MH</div>
-                </div>
-
-                {/* Items Table */}
-                <table className="w-full text-left border-collapse text-[11px]">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                      <th className="py-1">Item</th>
-                      <th className="py-1 text-center">Qty</th>
-                      <th className="py-1 text-right">Rate</th>
-                      <th className="py-1 text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 font-mono">
-                    <tr>
-                      <td className="py-1.5 font-sans font-medium text-slate-900">Basmati Rice (5kg)</td>
-                      <td className="py-1.5 text-center">2</td>
-                      <td className="py-1.5 text-right">₹380.00</td>
-                      <td className="py-1.5 text-right">₹760.00</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 font-sans font-medium text-slate-900">Fortune Oil (1L)</td>
-                      <td className="py-1.5 text-center">5</td>
-                      <td className="py-1.5 text-right">₹150.00</td>
-                      <td className="py-1.5 text-right">₹750.00</td>
-                    </tr>
-                  </tbody>
-                </table>
-
-                {/* Subtotals & Taxes */}
-                <div className="border-t border-slate-200 pt-2 space-y-1 text-[11px]">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Taxable Amount:</span>
-                    <span>₹1,510.00</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>CGST (2.5%) + SGST (2.5%):</span>
-                    <span>₹75.50</span>
-                  </div>
-                  <div className="flex justify-between font-bold text-slate-900 text-sm pt-1 border-t border-slate-200">
-                    <span>Total Amount:</span>
-                    <span className="text-blue-800">₹1,585.50</span>
-                  </div>
-                </div>
-
-                {/* UPI QR Payment Block */}
-                <div className="bg-slate-50 p-2.5 rounded border border-slate-200 flex items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-600">Scan &amp; Pay via UPI</div>
-                    <div className="text-[11px] font-mono text-slate-800">UPI: ganesh@okhdfcbank</div>
-                    <div className="text-[10px] text-slate-600">PhonePe • GPay • Paytm</div>
-                  </div>
-                  <div className="w-12 h-12 bg-white border border-slate-300 rounded flex items-center justify-center p-1 shrink-0">
-                    <QrCode className="w-9 h-9 text-slate-800" />
-                  </div>
-                </div>
-
-                <div className="text-center text-[10px] text-slate-600 pt-1">
-                  Computer generated bill • Valid without signature
-                </div>
-
+                {/* Real Product Screenshot */}
+                <img 
+                  src="/images/landing/hero-billing-desk.webp" 
+                  alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
+                  width="1220"
+                  height="750"
+                  loading="eager"
+                  className="w-full h-auto block bg-slate-50"
+                />
               </div>
             </div>
 
@@ -555,39 +612,60 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Section 2: Hinglish Section Heading (as strictly required) */}
-      <section id="how-it-works" className="py-14 sm:py-16 bg-white border-b border-slate-200">
+      {/* "How It Works" Section (3 Steps with Real Screenshots) */}
+      <section id="how-it-works" className="py-14 sm:py-18 bg-[#fafafa] border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
           <div className="max-w-2xl mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
+              {t.stepsSection.badge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t.stepsSection.heading}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
+            <p className="text-slate-600 text-sm mt-1">
               {t.stepsSection.subheading}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {t.stepsSection.steps.map((st, i) => (
-              <div key={i} className="bg-slate-50 border border-slate-200 rounded-lg p-6 space-y-3">
-                <div className="w-8 h-8 rounded bg-blue-700 text-white font-bold flex items-center justify-center text-sm">
-                  {st.number}
+              <div key={i} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs flex flex-col">
+                <div className="p-5 flex-1 space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-700 text-white flex items-center justify-center font-bold text-sm">
+                    {st.number}
+                  </div>
+                  <h3 className="font-extrabold text-base text-slate-900 pt-1">
+                    {st.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {st.desc}
+                  </p>
                 </div>
-                <h3 className="text-base font-bold text-slate-900">{st.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {st.desc}
-                </p>
+
+                {/* Real Screenshot Preview */}
+                <div className="border-t border-slate-200 bg-slate-50 p-2">
+                  <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
+                    <img 
+                      src={st.image} 
+                      alt={st.alt}
+                      width="700"
+                      height="440"
+                      loading="lazy"
+                      className="w-full h-auto object-cover max-h-48"
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 text-center sm:text-left">
+          <div className="mt-10 text-center">
             <Link
               to="/invoices/new"
-              className="inline-flex items-center gap-2 text-blue-700 hover:text-blue-800 font-semibold text-sm transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm rounded-lg transition-colors min-h-[44px]"
             >
-              <span>{t.nav.cta}</span>
+              <span>{t.hero.ctaPrimary}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -595,298 +673,199 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Section 3: Interactive Sample Bill Previews */}
-      <section id="sample-bill" className="py-14 sm:py-16 bg-[#fafafa] border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      {/* Feature Sections: Alternating Rows (Only Features that Actually Exist) */}
+      <section id="features" className="py-16 sm:py-20 bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24">
           
-          <div className="max-w-2xl mb-8">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
-              {t.sampleSection.badge}
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              {t.sampleSection.heading}
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              {t.sampleSection.subheading}
-            </p>
-          </div>
-
-          {/* Format Tabs */}
-          <div className="flex gap-2 pb-6 border-b border-slate-200">
-            <button
-              type="button"
-              onClick={() => setSampleTab('a4')}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 ${
-                sampleTab === 'a4'
-                  ? 'bg-blue-700 text-white shadow-xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>{t.sampleSection.tabA4}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSampleTab('thermal')}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 ${
-                sampleTab === 'thermal'
-                  ? 'bg-blue-700 text-white shadow-xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <Printer className="w-4 h-4" />
-              <span>{t.sampleSection.tabThermal}</span>
-            </button>
-          </div>
-
-          {/* A4 Sample Card */}
-          {sampleTab === 'a4' ? (
-            <div className="mt-8 max-w-3xl mx-auto bg-white border border-slate-300 rounded-lg p-6 sm:p-8 shadow-sm space-y-6 text-xs text-slate-800">
-              
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-slate-200 pb-4">
-                <div>
-                  <span className="text-[10px] font-bold tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 uppercase">
-                    TAX INVOICE
-                  </span>
-                  <div className="text-base font-bold text-slate-900 mt-2">Ganesh Enterprises Pvt Ltd</div>
-                  <div className="text-slate-600 text-xs">GSTIN: 27AABCG1234F1Z9</div>
-                  <div className="text-slate-600 text-xs">Shop No. 12, APMC Market, Vashi, Navi Mumbai, Maharashtra (27)</div>
-                  <div className="text-slate-600 text-xs">Phone: +91 98200 12345 • Email: contact@ganeshent.com</div>
-                </div>
-                <div className="text-left sm:text-right space-y-1">
-                  <div className="text-sm font-bold font-mono text-slate-900">#INV-2026-089</div>
-                  <div className="text-slate-600 text-xs">Date: 23-Nov-2026</div>
-                  <div className="text-slate-600 text-xs">Due Date: Immediate</div>
-                  <div className="text-slate-600 text-xs">Place of Supply: Maharashtra (27)</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-3 rounded border border-slate-200 text-xs">
-                <div>
-                  <div className="font-bold text-slate-600 uppercase text-[10px]">Billed To (Buyer)</div>
-                  <div className="font-semibold text-slate-900 mt-0.5">Sharma Trading Co.</div>
-                  <div className="text-slate-600 text-xs">GSTIN: 27AAACS5678K1Z2</div>
-                  <div className="text-slate-600 text-xs">Station Road, Pune, Maharashtra (27)</div>
-                </div>
-                <div>
-                  <div className="font-bold text-slate-600 uppercase text-[10px]">Shipping Details</div>
-                  <div className="font-semibold text-slate-900 mt-0.5">Sharma Warehouse No. 4</div>
-                  <div className="text-slate-600 text-xs">Hadapsar Industrial Estate, Pune, MH</div>
-                  <div className="text-slate-600 text-xs">Vehicle No: MH 12 AB 3456</div>
-                </div>
-              </div>
-
-              {/* Items Table */}
-              <table className="w-full text-left border-collapse bg-white">
-                <thead>
-                  <tr className="border-b border-slate-300 text-slate-600 font-bold bg-slate-100">
-                    <th className="p-2">#</th>
-                    <th className="p-2">Item Description</th>
-                    <th className="p-2">HSN</th>
-                    <th className="p-2 text-center">Qty</th>
-                    <th className="p-2 text-right">Rate</th>
-                    <th className="p-2 text-right">Taxable</th>
-                    <th className="p-2 text-right">GST</th>
-                    <th className="p-2 text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-700">
-                  <tr className="bg-white">
-                    <td className="p-2 font-mono">1</td>
-                    <td className="p-2 font-medium text-slate-900">Premium Basmati Rice (5kg Bag)</td>
-                    <td className="p-2 text-slate-600">1006</td>
-                    <td className="p-2 text-center">10 Pcs</td>
-                    <td className="p-2 text-right">₹400.00</td>
-                    <td className="p-2 text-right">₹4,000.00</td>
-                    <td className="p-2 text-right">5%</td>
-                    <td className="p-2 text-right font-medium">₹4,200.00</td>
-                  </tr>
-                  <tr className="bg-white">
-                    <td className="p-2 font-mono">2</td>
-                    <td className="p-2 font-medium text-slate-900">Refined Sunflower Oil (15L Tin)</td>
-                    <td className="p-2 text-slate-600">1512</td>
-                    <td className="p-2 text-center">2 Pcs</td>
-                    <td className="p-2 text-right">₹1,800.00</td>
-                    <td className="p-2 text-right">₹3,600.00</td>
-                    <td className="p-2 text-right">5%</td>
-                    <td className="p-2 text-right font-medium">₹3,780.00</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              {/* Totals & UPI Section */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2 border-t border-slate-200">
-                <div className="sm:col-span-7 space-y-2">
-                  <div className="bg-slate-50 p-3 rounded border border-slate-200 flex items-center justify-between gap-4">
-                    <div>
-                      <div className="text-[10px] font-bold text-slate-600 uppercase">Scan to Pay via UPI</div>
-                      <div className="text-xs font-mono font-semibold text-slate-900 mt-0.5">ganeshent@okhdfcbank</div>
-                      <div className="text-[10px] text-slate-600">Supports PhonePe, GPay, Paytm, BHIM</div>
-                    </div>
-                    <div className="w-14 h-14 bg-white border border-slate-300 rounded flex items-center justify-center p-1 shrink-0">
-                      <QrCode className="w-10 h-10 text-slate-800" />
-                    </div>
-                  </div>
-                  <div className="text-[11px] text-slate-600">
-                    <span className="font-semibold text-slate-700">Bank Details:</span> HDFC Bank • A/C: 50200012345678 • IFSC: HDFC0000123
-                  </div>
-                </div>
-
-                <div className="sm:col-span-5 space-y-1 text-xs text-right">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Taxable Amount:</span>
-                    <span>₹7,600.00</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>CGST (2.5%):</span>
-                    <span>₹190.00</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>SGST (2.5%):</span>
-                    <span>₹190.00</span>
-                  </div>
-                  <div className="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-300">
-                    <span>Total Amount:</span>
-                    <span className="text-blue-800">₹7,980.00</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Signatory */}
-              <div className="flex items-end justify-between border-t border-slate-200 pt-4">
-                <div className="text-[10px] text-slate-600">
-                  This is a computer generated invoice generated via GSTBillo (https://gstbillo.com).
-                </div>
-                <div className="text-right">
-                  <div className="text-[10px] text-slate-600">For Ganesh Enterprises Pvt Ltd</div>
-                  <div className="h-8"></div>
-                  <div className="font-semibold text-slate-800 text-[11px]">Authorized Signatory</div>
-                </div>
-              </div>
-
-            </div>
-          ) : (
-            /* Thermal POS Receipt Card */
-            <div className="mt-8 max-w-sm mx-auto bg-white border border-slate-300 rounded-lg p-5 shadow-sm font-mono text-[11px] space-y-3 text-slate-800">
-              <div className="text-center space-y-0.5 border-b border-slate-200 pb-2">
-                <div className="font-bold text-sm text-slate-900">GANESH RETAIL STORE</div>
-                <div className="text-[10px] text-slate-600">Pune Station Rd, Pune, MH</div>
-                <div className="text-[10px] text-slate-600">GSTIN: 27AAAAA0000A1Z5</div>
-                <div className="text-[10px] text-slate-600">Phone: 9876543210</div>
-              </div>
-
-              <div className="flex justify-between text-[10px] text-slate-600 border-b border-slate-200 pb-1">
-                <span>Rcpt #4812</span>
-                <span>23-11-2026 14:32</span>
-              </div>
-
-              <div className="space-y-1 border-b border-slate-200 pb-2">
-                <div className="flex justify-between">
-                  <span className="font-semibold">Sugar (1kg) x 2</span>
-                  <span>84.00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold">Tata Tea Gold (250g) x 1</span>
-                  <span>145.00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold">Aashirvaad Atta (5kg) x 1</span>
-                  <span>260.00</span>
-                </div>
-              </div>
-
-              <div className="space-y-1 text-right border-b border-slate-200 pb-2">
-                <div className="flex justify-between text-slate-600">
-                  <span>Subtotal:</span>
-                  <span>465.71</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>GST (5%):</span>
-                  <span>23.29</span>
-                </div>
-                <div className="flex justify-between font-bold text-xs text-slate-900 pt-1">
-                  <span>TOTAL BILL:</span>
-                  <span>₹489.00</span>
-                </div>
-              </div>
-
-              <div className="text-center pt-2 space-y-1">
-                <div className="w-16 h-16 bg-white border border-slate-300 rounded mx-auto flex items-center justify-center p-1">
-                  <QrCode className="w-12 h-12 text-slate-800" />
-                </div>
-                <div className="text-[9px] text-slate-600">Scan &amp; Pay via PhonePe / GPay / Paytm</div>
-                <div className="text-[9px] text-slate-600 pt-1">Thank you. Visit again!</div>
-              </div>
-            </div>
-          )}
-
-        </div>
-      </section>
-
-      {/* Section 4: Plain Feature List */}
-      <section id="features" className="py-14 sm:py-16 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          
-          <div className="max-w-2xl mb-12">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
               {t.featuresSection.badge}
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t.featuresSection.heading}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
+            <p className="text-slate-600 text-sm mt-1">
               {t.featuresSection.subheading}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {t.featuresSection.list.map((feat, i) => (
-              <div key={i} className="p-5 border border-slate-200 rounded-lg bg-slate-50 space-y-2">
-                <h3 className="font-bold text-sm sm:text-base text-slate-900">
-                  {feat.title}
+          {/* Feature Rows */}
+          {t.featuresSection.rows.map((row, idx) => (
+            <div 
+              key={idx} 
+              className={`grid grid-cols-1 lg:grid-cols-12 gap-10 items-center ${
+                row.reverse ? 'lg:flex-row-reverse' : ''
+              }`}
+            >
+              {/* Text Side */}
+              <div className={`lg:col-span-6 space-y-4 ${row.reverse ? 'lg:order-2' : 'lg:order-1'}`}>
+                <span className="text-xs font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+                  {row.tag}
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                  {row.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {feat.desc}
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {row.desc}
+                </p>
+
+                <div className="space-y-2 pt-2 text-xs text-slate-700">
+                  {row.points.map((pt, pIdx) => (
+                    <div key={pIdx} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <span>{pt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Image Side with Clean Frame */}
+              <div className={`lg:col-span-6 ${row.reverse ? 'lg:order-1' : 'lg:order-2'}`}>
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 flex items-center justify-center">
+                  <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs max-w-md w-full">
+                    <img 
+                      src={row.image} 
+                      alt={row.alt}
+                      loading="lazy"
+                      className="w-full h-auto object-contain max-h-[380px]"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+        </div>
+      </section>
+
+      {/* Invoice Templates Preview Strip */}
+      <section id="templates" className="py-16 sm:py-20 bg-[#fafafa] border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          
+          <div className="max-w-2xl mb-8">
+            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
+              {t.templatesSection.badge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              {t.templatesSection.heading}
+            </h2>
+            <p className="text-slate-600 text-sm mt-1">
+              {t.templatesSection.subheading}
+            </p>
+          </div>
+
+          {/* Interactive Trade Category Tabs */}
+          <div className="flex flex-wrap gap-2 pb-6 border-b border-slate-200">
+            {t.templatesSection.tabs.map(tmpl => (
+              <button
+                key={tmpl.id}
+                type="button"
+                onClick={() => setActiveTemplate(tmpl.id)}
+                className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 ${
+                  activeTemplate === tmpl.id
+                    ? 'bg-blue-700 text-white shadow-xs'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <span>{tmpl.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Active Template Showcase */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8 bg-white border border-slate-300 rounded-xl p-4 sm:p-6 shadow-xs flex justify-center">
+              <img 
+                src={selectedTmpl.image} 
+                alt={`${selectedTmpl.label} invoice format template preview with GST calculation and UPI QR`}
+                loading="lazy"
+                className="w-full max-w-xl h-auto rounded border border-slate-200"
+              />
+            </div>
+
+            <div className="lg:col-span-4 space-y-5 bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
+              <div>
+                <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                  Trade Format
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900 mt-2">
+                  {selectedTmpl.label}
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  {selectedTmpl.desc}
                 </p>
               </div>
-            ))}
+
+              <div className="space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-700">
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-700 shrink-0" />
+                  <span>Rule 46 GST Tax Compliant</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-700 shrink-0" />
+                  <span>Dynamic Scan-to-Pay UPI QR</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-700 shrink-0" />
+                  <span>100% Free • Zero Watermark</span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  to="/invoices/new"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs"
+                >
+                  <span>Use This Format Now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
           </div>
 
         </div>
       </section>
 
-      {/* Section 5: Real FAQ Accordion */}
-      <section id="faq" className="py-14 sm:py-16 bg-[#fafafa] border-b border-slate-200">
+      {/* FAQ Section */}
+      <section id="faq" className="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           
-          <div className="mb-10 text-center sm:text-left">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+          <div className="mb-10 text-center max-w-xl mx-auto">
+            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
               {t.faqSection.badge}
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t.faqSection.heading}
             </h2>
+            <p className="text-slate-600 text-sm mt-1">
+              {t.faqSection.subheading}
+            </p>
           </div>
 
-          <div className="divide-y divide-slate-200 border-t border-b border-slate-200 bg-white rounded-lg shadow-2xs px-4 sm:px-6">
+          <div className="space-y-3">
             {t.faqSection.items.map((faq, idx) => (
-              <div key={idx} className="py-4">
+              <div 
+                key={idx} 
+                className="border border-slate-200 rounded-xl overflow-hidden bg-[#fafafa] transition-colors"
+              >
                 <button
                   type="button"
                   onClick={() => toggleFaq(idx)}
-                  className="w-full flex items-center justify-between text-left font-semibold text-slate-900 hover:text-blue-700 text-sm sm:text-base transition-colors"
+                  className="w-full text-left py-4 px-5 flex items-center justify-between font-bold text-slate-900 text-sm hover:text-blue-700 min-h-[48px]"
+                  aria-expanded={activeFaq === idx}
                 >
                   <span>{faq.question}</span>
                   {activeFaq === idx ? (
-                    <ChevronUp className="w-4 h-4 text-blue-700 shrink-0 ml-2" />
+                    <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0 ml-2" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
                   )}
                 </button>
+
                 {activeFaq === idx && (
-                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3 bg-white">
                     {faq.answer}
-                  </p>
+                  </div>
                 )}
               </div>
             ))}
@@ -895,75 +874,204 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Section 6: Trust & Support */}
-      <section className="py-14 sm:py-16 bg-white border-b border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+      {/* Trust & Real Support Information Section */}
+      <section id="trust" className="py-16 sm:py-20 bg-[#fafafa] border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
           
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
+              {t.trustSection.badge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t.trustSection.heading}
             </h2>
+            <p className="text-slate-600 text-sm mt-1">
+              {t.trustSection.subheading}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm text-slate-700">
-            <div className="border border-slate-200 rounded-lg p-5 bg-slate-50 space-y-2">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5 text-sm">
-                <Lock className="w-4 h-4 text-slate-600" />
-                <span>{t.trustSection.dataTitle}</span>
+          {/* Important Notice for Guests */}
+          <div className="p-4 sm:p-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1">
+            <div className="font-extrabold flex items-center gap-2 text-amber-950">
+              <ShieldCheck className="w-4 h-4 text-amber-800" />
+              <span>Notice on Guest Data Storage</span>
+            </div>
+            <p className="leading-relaxed text-amber-900/90 text-xs">
+              {t.trustSection.guestNotice}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Card 1: Customer Support */}
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <Headphones className="w-4 h-4" />
               </div>
-              <p className="text-slate-600 leading-relaxed text-xs">
-                {t.trustSection.dataDesc}
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {t.trustSection.supportTitle}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {t.trustSection.supportDesc}
               </p>
+              <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+                <div>
+                  <span className="text-slate-500 block text-[10px] font-bold uppercase">Official Email</span>
+                  <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline">
+                    {t.trustSection.email}
+                  </a>
+                </div>
+                <div>
+                  <span className="text-slate-500 block text-[10px] font-bold uppercase">Help Desk</span>
+                  <Link to="/support" className="text-blue-700 font-semibold hover:underline flex items-center gap-1">
+                    <span>Open Support Ticket</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
             </div>
 
-            <div className="border border-slate-200 rounded-lg p-5 bg-slate-50 space-y-2">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5 text-sm">
-                <Mail className="w-4 h-4 text-slate-600" />
-                <span>{t.trustSection.contactTitle}</span>
+            {/* Card 2: Data Storage & Privacy */}
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                <Lock className="w-4 h-4" />
               </div>
-              <p className="text-slate-600 leading-relaxed text-xs">
-                {t.trustSection.contactDesc}
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {t.trustSection.storageTitle}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {t.trustSection.storageDesc}
               </p>
-              <div className="pt-2 flex flex-col gap-3 text-xs">
-                <a href={`mailto:${t.trustSection.email}`} className="inline-block py-1 text-blue-700 hover:underline font-semibold">
-                  {t.trustSection.email}
-                </a>
-                <Link to="/contact" className="inline-flex items-center gap-1.5 py-1 text-blue-700 hover:underline font-semibold">
-                  <Phone className="w-3.5 h-3.5" /> Support Form &amp; WhatsApp Support
+              <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+                <div>• Zero sell or sharing of customer records</div>
+                <div>• Safe browser storage for guest drafts</div>
+                <div>• Encrypted database for registered users</div>
+              </div>
+            </div>
+
+            {/* Card 3: Regulatory Compliance */}
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
+                <FileText className="w-4 h-4" />
+              </div>
+              <h3 className="font-extrabold text-sm text-slate-900">
+                {t.trustSection.legalTitle}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {t.trustSection.legalDesc}
+              </p>
+              <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                <Link to="/privacy-policy" className="text-blue-700 font-semibold hover:underline">
+                  Privacy Policy
+                </Link>
+                <Link to="/terms-of-use" className="text-blue-700 font-semibold hover:underline">
+                  Terms of Use
                 </Link>
               </div>
             </div>
-          </div>
 
-          <div className="border-t border-slate-200 pt-3 flex flex-wrap gap-4 text-xs text-slate-500">
-            <Link to="/privacy-policy" className="hover:text-blue-700 underline">Privacy Policy</Link>
-            <Link to="/terms-of-use" className="hover:text-blue-700 underline">Terms of Use</Link>
-            <span>Made in India for Indian Small Businesses &amp; Retailers</span>
           </div>
-
         </div>
       </section>
 
-      {/* Section 7: Final CTA Bar */}
-      <section className="py-12 bg-white">
+      {/* Pre-Footer Action Banner */}
+      <section className="py-14 sm:py-18 bg-white border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            {t.trustSection.ctaBannerHeading}
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {t.ctaSection.heading}
           </h2>
           <p className="text-slate-600 text-sm max-w-md mx-auto">
-            {t.trustSection.ctaBannerSub}
+            {t.ctaSection.subheading}
           </p>
           <div className="pt-2">
             <Link
               to="/invoices/new"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-base rounded-lg transition-colors shadow-xs min-h-[48px]"
             >
-              <span>{t.nav.cta}</span>
+              <span>{t.ctaSection.cta}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
       </section>
+
+      {/* Clean Structured Trust Footer */}
+      <footer className="bg-white text-slate-600 text-xs py-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+            
+            {/* Column 1: Brand Info */}
+            <div className="col-span-2 space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="h-7 w-7 rounded bg-blue-700 flex items-center justify-center text-white font-black text-xs shadow-xs">
+                  GB
+                </div>
+                <span className="font-extrabold text-slate-900 text-base tracking-tight">
+                  GSTBillo
+                </span>
+                <span className="text-[10px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded border border-blue-200">
+                  Free
+                </span>
+              </div>
+              <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
+                Fast, professional GST and Non-GST invoice maker for Indian retailers, dukandaars, distributors, and freelancers.
+              </p>
+              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
+                <span>Made in India • Compliant with Indian GST Rule 46</span>
+              </div>
+            </div>
+
+            {/* Column 2: Product */}
+            <div className="space-y-2.5">
+              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Product</div>
+              <ul className="space-y-2">
+                <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Create New Bill</Link></li>
+                <li><a href="#features" className="hover:text-blue-700 transition-colors">Features</a></li>
+                <li><a href="#how-it-works" className="hover:text-blue-700 transition-colors">How It Works</a></li>
+                <li><a href="#templates" className="hover:text-blue-700 transition-colors">Bill Templates</a></li>
+                <li><a href="#faq" className="hover:text-blue-700 transition-colors">FAQ</a></li>
+              </ul>
+            </div>
+
+            {/* Column 3: Free Tools & Guides (Only Valid Routes) */}
+            <div className="space-y-2.5">
+              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Free Tools &amp; Guides</div>
+              <ul className="space-y-2">
+                <li><Link to="/gst-bill-kaise-banaye" className="hover:text-blue-700 transition-colors">GST Bill Kaise Banaye</Link></li>
+                <li><Link to="/vyapar-alternative-free" className="hover:text-blue-700 transition-colors">Free Vyapar Alternative</Link></li>
+                <li><Link to="/gst-invoice-format" className="hover:text-blue-700 transition-colors">GST Invoice Format (Rule 46)</Link></li>
+                <li><Link to="/free-billing-software-for-shop" className="hover:text-blue-700 transition-colors">Shop Billing Software</Link></li>
+                <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Free Invoice Generator</Link></li>
+              </ul>
+            </div>
+
+            {/* Column 4: Legal & Support */}
+            <div className="space-y-2.5">
+              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Legal &amp; Support</div>
+              <ul className="space-y-2">
+                <li><Link to="/privacy-policy" className="hover:text-blue-700 transition-colors">Privacy Policy</Link></li>
+                <li><Link to="/terms-of-use" className="hover:text-blue-700 transition-colors">Terms of Use</Link></li>
+                <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
+                <li><Link to="/contact" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
+                <li><a href="mailto:developertechx@gmail.com" className="text-blue-700 font-semibold hover:underline">developertechx@gmail.com</a></li>
+              </ul>
+            </div>
+
+          </div>
+
+          <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+            <div>
+              © 2026 GSTBillo. Free GST Bill Maker &amp; Invoice Generator. All rights reserved.
+            </div>
+            <div>
+              Made for Indian Retailers, Dukandaars &amp; Small Businesses
+            </div>
+          </div>
+
+        </div>
+      </footer>
 
     </div>
   );

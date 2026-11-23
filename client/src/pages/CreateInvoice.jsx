@@ -533,7 +533,7 @@ export default function CreateInvoice() {
       const res = await api.post('/invoices', invoicePayload);
 
       if (res.data?.success) {
-        setSuccess('🎉 Bill generated successfully!');
+        setSuccess('Bill generated successfully!');
         setLastCreatedInvoice(invoicePayload);
 
         if (actionAfterSave === 'download_pdf') {
@@ -617,10 +617,10 @@ export default function CreateInvoice() {
     const totalVal = (inv.grandTotal || 0).toLocaleString('en-IN');
     const balance = (inv.balanceDue || 0).toLocaleString('en-IN');
     const msg = encodeURIComponent(
-      `Namaste ${inv.customer?.name || 'Customer'}! 🙏\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
-      `💰 *Bill Amount:* ₹${totalVal}\n` +
-      (inv.balanceDue > 0 ? `⚠️ *Balance Due:* ₹${balance}\n` : `✅ *Status:* Paid in Full\n`) +
-      `📅 *Date:* ${inv.invoiceDate}\n\n` +
+      `Namaste ${inv.customer?.name || 'Customer'}!\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
+      `*Bill Amount:* ₹${totalVal}\n` +
+      (inv.balanceDue > 0 ? `*Balance Due:* ₹${balance}\n` : `*Status:* Paid in Full\n`) +
+      `*Date:* ${inv.invoiceDate}\n\n` +
       `Thank you for doing business with us!`
     );
     const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
@@ -957,7 +957,7 @@ export default function CreateInvoice() {
                             <div>
                               <div className="font-bold text-slate-900">{p.name}</div>
                               <div className="text-[10px] text-slate-500">
-                                {p.phone ? `📞 ${p.phone}` : ''} {p.gstin ? `• GSTIN: ${p.gstin}` : ''}
+                                {p.phone ? `Phone: ${p.phone}` : ''} {p.gstin ? `• GSTIN: ${p.gstin}` : ''}
                               </div>
                             </div>
                             <span className="text-[10px] text-indigo-600 font-bold">Select →</span>
@@ -1262,7 +1262,7 @@ export default function CreateInvoice() {
                     : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                 }`}
               >
-                <span>🪙 Partial Pay</span>
+                <span>Partial Pay</span>
                 <span className="text-[10px] font-mono font-normal">Advance / Part</span>
               </button>
             </div>
@@ -1605,8 +1605,8 @@ export default function CreateInvoice() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
-                  ✓
+                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-900 text-base">Bill Generated Successfully!</h3>
@@ -1650,7 +1650,7 @@ export default function CreateInvoice() {
                 <span>Save your bills with a free account</span>
               </div>
               <p className="text-slate-600 leading-relaxed">
-                Your bill is currently saved in this browser. Create a free 30-second account to back up your records safely in the cloud, access them from any phone or PC, and generate monthly reports.
+                Bills are saved only on this device. Clearing browser data will delete them. Create a free account to keep them safe.
               </p>
               <div className="pt-1 flex items-center gap-2">
                 <Link
