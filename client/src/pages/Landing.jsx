@@ -94,6 +94,7 @@ export default function Landing() {
             title: "Enter Your Shop Details",
             desc: "Add your store name, phone number, and optional UPI ID. Your shop details save to your browser automatically so you never re-type them.",
             image: "/images/landing/step1-shop-details.webp",
+            mobileImage: "/images/landing/step1-shop-details-mobile.webp",
             alt: "Step 1: Enter shop name, phone number, GSTIN and UPI ID"
           },
           {
@@ -101,6 +102,7 @@ export default function Landing() {
             title: "Add Products & Tax Slabs",
             desc: "Type item name, quantity, and price. Select GST rate (0%, 5%, 12%, 18%, 28%) or Non-GST. CGST, SGST, IGST, and round-off calculate automatically.",
             image: "/images/landing/step2-add-items.webp",
+            mobileImage: "/images/landing/step2-add-items-mobile.webp",
             alt: "Step 2: Add line items with automatic CGST and SGST tax calculation"
           },
           {
@@ -108,30 +110,29 @@ export default function Landing() {
             title: "Download PDF or WhatsApp",
             desc: "Click Download PDF to get a clean A4 invoice, print on Bluetooth thermal printers, or share directly to customer WhatsApp with one click.",
             image: "/images/landing/step3-share-download.webp",
+            mobileImage: "/images/landing/step3-share-download-mobile.webp",
             alt: "Step 3: Download A4 PDF or send invoice to customer WhatsApp"
           }
         ]
       },
       featuresSection: {
-        badge: "Built for Counter Sales",
         heading: "Essential Features for Daily Counter Billing",
-        subheading: "Designed specifically for Indian retail shops, dukandaars, distributors, and service providers.",
+        subheading: "Designed specifically for Indian retail shops, shopkeepers, distributors, and service providers.",
         rows: [
           {
-            tag: "Customer Communication",
-            title: "Instant WhatsApp Sharing with Pre-Filled Bill Summary",
-            desc: "Send professional bills straight to your customer's WhatsApp in one tap. On mobile devices, the PDF file attaches directly; on computers, it pre-fills the customer greeting, bill number, amount, and payment link.",
+            title: "Instant WhatsApp Sharing with Pre‑Filled Bill Summary",
+            desc: "Send professional bills straight to your customer's WhatsApp in one tap. On supported phones, the PDF attaches directly; on computers, it pre-fills the customer greeting, bill number, total amount, and balance summary.",
             points: [
               "Pre-filled customer greeting, bill amount, and date",
-              "Direct PDF attachment via mobile Web Share",
-              "Zero customer friction—no login required for customer"
+              "Direct PDF attachment on supported mobile devices",
+              "No app or login required for customers to receive bills"
             ],
             image: "/images/landing/feature-whatsapp.webp",
+            mobileImage: "/images/landing/feature-whatsapp-mobile.webp",
             alt: "WhatsApp share preview on mobile phone showing invoice link and bill summary",
             reverse: false
           },
           {
-            tag: "Fast Digital Payments",
             title: "Dynamic UPI Payment QR Code on Every Invoice",
             desc: "Enter your PhonePe, Google Pay, BHIM, or Paytm UPI VPA in your shop details. GSTBillo automatically prints a dynamic QR code on the invoice with the exact bill amount pre-encoded, letting customers scan and pay instantly.",
             points: [
@@ -140,12 +141,12 @@ export default function Landing() {
               "Prints crisply on both standard A4 PDFs and thermal POS receipts"
             ],
             image: "/images/landing/feature-upi-qr.webp",
+            mobileImage: "/images/landing/feature-upi-qr-mobile.webp",
             alt: "Dynamic UPI QR code on generated invoice for instant customer payment",
             reverse: true
           },
           {
-            tag: "Tax Law Compliance",
-            title: "GST Tax Invoice & Non-GST Retail Cash Memo",
+            title: "GST Tax Invoice & Non‑GST Retail Cash Memo",
             desc: "Easily switch between full GST Tax Invoices (with CGST, SGST, IGST, and HSN codes under Rule 46) and simple Bill of Supply or retail cash memos without tax calculation for exempt goods, composition dealers, and unregistered shops.",
             points: [
               "Auto-splits tax into CGST + SGST (intra-state) or IGST (inter-state)",
@@ -153,12 +154,12 @@ export default function Landing() {
               "1-click toggle between Tax Invoice and Non-GST mode"
             ],
             image: "/images/landing/feature-gst-toggle.webp",
+            mobileImage: "/images/landing/feature-gst-toggle-mobile.webp",
             alt: "Document classification toggle between GST Tax Invoice and Non-GST Bill of Supply",
             reverse: false
           },
           {
-            tag: "Hardware Compatibility",
-            title: "Thermal POS 2-Inch & 3-Inch Receipt Printing",
+            title: "Thermal POS 2‑Inch & 3‑Inch Receipt Printing",
             desc: "Connect any standard Bluetooth or USB thermal receipt printer (58mm or 80mm). Print compact cash receipts with itemized pricing, tax summary, and UPI QR code directly at your retail counter.",
             points: [
               "Supports all standard ESC/POS 58mm and 80mm receipt printers",
@@ -166,6 +167,7 @@ export default function Landing() {
               "Instant print from any mobile, tablet, or billing PC"
             ],
             image: "/images/landing/feature-thermal-print.webp",
+            mobileImage: "/images/landing/feature-thermal-print-mobile.webp",
             alt: "Thermal POS 2-inch cash receipt format with itemized bill and UPI QR code",
             reverse: true
           }
@@ -270,6 +272,7 @@ export default function Landing() {
             title: "अपनी दुकान का विवरण भरें",
             desc: "दुकान का नाम, फोन नंबर और यूपीआई आईडी दर्ज करें। आपकी दुकान का विवरण ब्राउज़र में सुरक्षित रहता है।",
             image: "/images/landing/step1-shop-details.webp",
+            mobileImage: "/images/landing/step1-shop-details-mobile.webp",
             alt: "स्टेप 1: दुकान का नाम, फोन नंबर और यूपीआई आईडी भरें"
           },
           {
@@ -277,6 +280,7 @@ export default function Landing() {
             title: "सामान और जीएसटी दर जोड़ें",
             desc: "सामान का नाम, मात्रा और भाव दर्ज करें। जीएसटी दर (0%, 5%, 12%, 18%, 28%) चुनें। टैक्स अपने-आप कैलकुलेट होता है।",
             image: "/images/landing/step2-add-items.webp",
+            mobileImage: "/images/landing/step2-add-items-mobile.webp",
             alt: "स्टेप 2: सामान जोड़ें और टैक्स का हिसाब पाएं"
           },
           {
@@ -284,30 +288,29 @@ export default function Landing() {
             title: "पीडीएफ डाउनलोड या व्हाट्सएप करें",
             desc: "A4 पीडीएफ डाउनलोड करें, थर्मल प्रिंटर पर प्रिंट निकालें या ग्राहक के व्हाट्सएप पर तुरंत इनवॉइस भेजें।",
             image: "/images/landing/step3-share-download.webp",
+            mobileImage: "/images/landing/step3-share-download-mobile.webp",
             alt: "स्टेप 3: पीडीएफ डाउनलोड करें या व्हाट्सएप पर भेजें"
           }
         ]
       },
       featuresSection: {
-        badge: "दुकानदारों के लिए तैयार",
         heading: "दैनिक बिलिंग के लिए आवश्यक सुविधाएं",
         subheading: "भारतीय खुदरा दुकानों, व्यापारियों और सर्विस प्रदाताओं के लिए विशेष रूप से तैयार।",
         rows: [
           {
-            tag: "ग्राहक संवाद",
             title: "ऑटो बिल सारांश के साथ 1-क्लिक व्हाट्सएप शेयरिंग",
-            desc: "एक क्लिक में ग्राहक के व्हाट्सएप पर पेशेवर बिल भेजें। मोबाइल पर सीधे पीडीएफ फाइल अटैच होती है; कंप्यूटर पर पूरा बिल मैसेज तैयार मिलता है।",
+            desc: "एक क्लिक में ग्राहक के व्हाट्सएप पर पेशेवर बिल भेजें। समर्थित फोन पर सीधे पीडीएफ फाइल अटैच होती है; कंप्यूटर पर पूरा बिल मैसेज तैयार मिलता है।",
             points: [
               "ग्राहक का नाम, कुल रकम और तारीख का प्री-फिल्ड संदेश",
-              "मोबाइल वेब शेयर द्वारा सीधे पीडीएफ फाइल शेयरिंग",
-              "ग्राहक के लिए कोई लॉगिन या पासवर्ड जरूरी नहीं"
+              "समर्थित मोबाइल फोन पर सीधे पीडीएफ फाइल शेयरिंग",
+              "ग्राहक के लिए कोई ऐप या लॉगिन जरूरी नहीं"
             ],
             image: "/images/landing/feature-whatsapp.webp",
+            mobileImage: "/images/landing/feature-whatsapp-mobile.webp",
             alt: "मोबाइल पर व्हाट्सएप इनवॉइस शेयरिंग का पूर्वावलोकन",
             reverse: false
           },
           {
-            tag: "डिजिटल पेमेंट",
             title: "हर बिल पर डायनामिक यूपीआई पेमेंट क्यूआर कोड",
             desc: "PhonePe, Google Pay, BHIM या Paytm यूपीआई आईडी दर्ज करें। बिल पर सही रकम का क्यूआर कोड अपने-आप छपता है जिससे ग्राहक तुरंत स्कैन करके भुगतान कर सकें।",
             points: [
@@ -316,11 +319,11 @@ export default function Landing() {
               "A4 पीडीएफ और थर्मल रसीद दोनों पर साफ क्यूआर कोड"
             ],
             image: "/images/landing/feature-upi-qr.webp",
+            mobileImage: "/images/landing/feature-upi-qr-mobile.webp",
             alt: "बिल पर डायनामिक यूपीआई क्यूआर कोड",
             reverse: true
           },
           {
-            tag: "टैक्स अनुपालन",
             title: "जीएसटी टैक्स इनवॉइस एवं नॉन-जीएसटी कैश मेमो",
             desc: "नियम 46 के तहत कानूनी जीएसटी टैक्स इनवॉइस या बिना टैक्स वाली साधारण बिल ऑफ सप्लाई / कैश मेमो के बीच आसानी से स्विच करें।",
             points: [
@@ -329,11 +332,11 @@ export default function Landing() {
               "टैक्स इनवॉइस और नॉन-जीएसटी के बीच 1-क्लिक बदलाव"
             ],
             image: "/images/landing/feature-gst-toggle.webp",
+            mobileImage: "/images/landing/feature-gst-toggle-mobile.webp",
             alt: "जीएसटी और नॉन-जीएसटी बिलिंग का टॉगल",
             reverse: false
           },
           {
-            tag: "प्रिंटर सपोर्ट",
             title: "थर्मल पीओएस 2-इंच और 3-इंच रसीद प्रिंटिंग",
             desc: "किसी भी ब्लूटूथ या यूएसबी थर्मल रसीद प्रिंटर (58mm या 80mm) को कनेक्ट करें और काउंटर पर तुरंत रसीद निकालें।",
             points: [
@@ -342,6 +345,7 @@ export default function Landing() {
               "मोबाइल, टैबलेट या पीसी से तुरंत प्रिंट"
             ],
             image: "/images/landing/feature-thermal-print.webp",
+            mobileImage: "/images/landing/feature-thermal-print-mobile.webp",
             alt: "थर्मल पीओएस 2-इंच कैश रसीद फॉर्मेट",
             reverse: true
           }
@@ -500,10 +504,10 @@ export default function Landing() {
       <section className="bg-white border-b border-slate-200 pt-8 pb-16 md:pt-12 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
-          {/* Sub Header Bar with Language Toggle & In-Page Navigation */}
-          <div className="flex items-center justify-between pb-8 mb-8 border-b border-slate-100">
+          {/* Sub Header Bar with Language Toggle & In-Page Navigation (Visible on tablet/desktop) */}
+          <div className="hidden sm:flex items-center justify-between pb-8 mb-8 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium hidden sm:inline">Language:</span>
+              <span className="text-xs text-slate-500 font-medium">Language:</span>
               <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
                 <button
                   type="button"
@@ -534,19 +538,15 @@ export default function Landing() {
           </div>
 
           {/* Hero Grid: Copy on Left, Real Browser Screenshot on Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             
             {/* Left Column: Headlines & Actions */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-md text-xs font-semibold">
-                <span>{t.hero.badge}</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight">
+            <div className="lg:col-span-6 space-y-5">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight text-balance">
                 {t.hero.h1}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl text-balance">
                 {t.hero.sub}
               </p>
 
@@ -568,7 +568,7 @@ export default function Landing() {
               </div>
 
               {/* Trust Checkpoints */}
-              <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs text-slate-700">
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs text-slate-700">
                 {t.hero.points.map((pt, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-blue-700 shrink-0" />
@@ -596,17 +596,20 @@ export default function Landing() {
                   </div>
                 </div>
 
-                {/* Real Product Screenshot (Responsive with srcset for mobile efficiency) */}
-                <img 
-                  src="/images/landing/hero-billing-desk.webp"
-                  srcSet="/images/landing/hero-billing-desk-sm.webp 720w, /images/landing/hero-billing-desk.webp 1220w"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
-                  width="1220"
-                  height="750"
-                  loading="eager"
-                  className="w-full h-auto block bg-slate-50"
-                />
+                {/* Real Product Screenshot (Responsive with picture/srcset for mobile) */}
+                <picture>
+                  <source media="(max-width: 640px)" srcSet="/images/landing/hero-billing-desk-mobile.webp" />
+                  <img 
+                    src="/images/landing/hero-billing-desk.webp"
+                    srcSet="/images/landing/hero-billing-desk-sm.webp 720w, /images/landing/hero-billing-desk.webp 1220w"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
+                    width="1220"
+                    height="750"
+                    loading="eager"
+                    className="w-full h-auto block bg-slate-50"
+                  />
+                </picture>
               </div>
             </div>
 
@@ -618,14 +621,11 @@ export default function Landing() {
       <section id="how-it-works" className="py-14 sm:py-18 bg-[#fafafa] border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
-              {t.stepsSection.badge}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <div className="max-w-2xl mb-10">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
               {t.stepsSection.heading}
             </h2>
-            <p className="text-slate-600 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1 text-balance">
               {t.stepsSection.subheading}
             </p>
           </div>
@@ -637,7 +637,7 @@ export default function Landing() {
                   <div className="w-8 h-8 rounded-lg bg-blue-700 text-white flex items-center justify-center font-bold text-sm">
                     {st.number}
                   </div>
-                  <h3 className="font-extrabold text-base text-slate-900 pt-1">
+                  <h3 className="font-extrabold text-base text-slate-900 pt-1 text-balance">
                     {st.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -648,14 +648,17 @@ export default function Landing() {
                 {/* Real Screenshot Preview */}
                 <div className="border-t border-slate-200 bg-slate-50 p-2">
                   <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
-                    <img 
-                      src={st.image} 
-                      alt={st.alt}
-                      width="700"
-                      height="440"
-                      loading="lazy"
-                      className="w-full h-auto object-cover max-h-48"
-                    />
+                    <picture>
+                      <source media="(max-width: 640px)" srcSet={st.mobileImage || st.image} />
+                      <img 
+                        src={st.image} 
+                        alt={st.alt}
+                        width="700"
+                        height="440"
+                        loading="lazy"
+                        className="w-full h-auto object-cover max-h-48 block"
+                      />
+                    </picture>
                   </div>
                 </div>
               </div>
@@ -680,13 +683,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24">
           
           <div className="max-w-2xl">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
-              {t.featuresSection.badge}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
               {t.featuresSection.heading}
             </h2>
-            <p className="text-slate-600 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1 text-balance">
               {t.featuresSection.subheading}
             </p>
           </div>
@@ -695,23 +695,20 @@ export default function Landing() {
           {t.featuresSection.rows.map((row, idx) => (
             <div 
               key={idx} 
-              className={`grid grid-cols-1 lg:grid-cols-12 gap-10 items-center ${
+              className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center ${
                 row.reverse ? 'lg:flex-row-reverse' : ''
               }`}
             >
               {/* Text Side */}
-              <div className={`lg:col-span-6 space-y-4 ${row.reverse ? 'lg:order-2' : 'lg:order-1'}`}>
-                <span className="text-xs font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
-                  {row.tag}
-                </span>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              <div className={`lg:col-span-6 space-y-3.5 ${row.reverse ? 'lg:order-2' : 'lg:order-1'}`}>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight text-balance">
                   {row.title}
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed text-balance">
                   {row.desc}
                 </p>
 
-                <div className="space-y-2 pt-2 text-xs text-slate-700">
+                <div className="space-y-2 pt-1 text-xs text-slate-700">
                   {row.points.map((pt, pIdx) => (
                     <div key={pIdx} className="flex items-start gap-2">
                       <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
@@ -721,17 +718,18 @@ export default function Landing() {
                 </div>
               </div>
 
-              {/* Image Side with Clean Frame */}
+              {/* Image Side with Clean Single Frame */}
               <div className={`lg:col-span-6 ${row.reverse ? 'lg:order-1' : 'lg:order-2'}`}>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 flex items-center justify-center">
-                  <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs max-w-md w-full">
+                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs max-w-lg w-full mx-auto">
+                  <picture>
+                    <source media="(max-width: 640px)" srcSet={row.mobileImage || row.image} />
                     <img 
                       src={row.image} 
                       alt={row.alt}
                       loading="lazy"
-                      className="w-full h-auto object-contain max-h-[380px]"
+                      className="w-full h-auto object-contain max-h-[380px] block"
                     />
-                  </div>
+                  </picture>
                 </div>
               </div>
             </div>
@@ -745,13 +743,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
           <div className="max-w-2xl mb-8">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
-              {t.templatesSection.badge}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
               {t.templatesSection.heading}
             </h2>
-            <p className="text-slate-600 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1 text-balance">
               {t.templatesSection.subheading}
             </p>
           </div>
@@ -787,10 +782,7 @@ export default function Landing() {
 
             <div className="lg:col-span-4 space-y-5 bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
               <div>
-                <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                  Trade Format
-                </span>
-                <h3 className="text-lg font-extrabold text-slate-900 mt-2">
+                <h3 className="text-lg font-extrabold text-slate-900 text-balance">
                   {selectedTmpl.label}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -833,13 +825,10 @@ export default function Landing() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           
           <div className="mb-10 text-center max-w-xl mx-auto">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
-              {t.faqSection.badge}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
               {t.faqSection.heading}
             </h2>
-            <p className="text-slate-600 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1 text-balance">
               {t.faqSection.subheading}
             </p>
           </div>
@@ -881,13 +870,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
           
           <div className="max-w-2xl">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">
-              {t.trustSection.badge}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
               {t.trustSection.heading}
             </h2>
-            <p className="text-slate-600 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1 text-balance">
               {t.trustSection.subheading}
             </p>
           </div>
@@ -919,7 +905,7 @@ export default function Landing() {
               <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
                 <div>
                   <span className="text-slate-500 block text-[10px] font-bold uppercase">Official Email</span>
-                  <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline">
+                  <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline break-all">
                     {t.trustSection.email}
                   </a>
                 </div>
@@ -1017,7 +1003,7 @@ export default function Landing() {
                 </span>
               </div>
               <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
-                Fast, professional GST and Non-GST invoice maker for Indian retailers, dukandaars, distributors, and freelancers.
+                Fast, professional GST and Non-GST invoice maker for Indian retailers, shopkeepers, distributors, and freelancers.
               </p>
               <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
@@ -1057,7 +1043,7 @@ export default function Landing() {
                 <li><Link to="/terms-of-use" className="hover:text-blue-700 transition-colors">Terms of Use</Link></li>
                 <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
                 <li><Link to="/contact" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
-                <li><a href="mailto:developertechx@gmail.com" className="text-blue-700 font-semibold hover:underline">developertechx@gmail.com</a></li>
+                <li><a href="mailto:developertechx@gmail.com" className="text-blue-700 font-semibold hover:underline break-all">developertechx@gmail.com</a></li>
               </ul>
             </div>
 
@@ -1068,7 +1054,7 @@ export default function Landing() {
               © 2026 GSTBillo. Free GST Bill Maker &amp; Invoice Generator. All rights reserved.
             </div>
             <div>
-              Made for Indian Retailers, Dukandaars &amp; Small Businesses
+              Made for Indian Retailers, Shopkeepers &amp; Small Businesses
             </div>
           </div>
 

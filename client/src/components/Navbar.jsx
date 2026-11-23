@@ -142,16 +142,16 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 gap-2">
           
           {/* Brand Wordmark & Business Switcher */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <div className="h-8 w-8 rounded-lg bg-blue-700 flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-700 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-xs shrink-0">
                 GB
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-slate-900 text-lg tracking-tight whitespace-nowrap">
+                <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight whitespace-nowrap">
                   GSTBillo
                 </span>
-                <span className="bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
                   Free Bill Maker
                 </span>
               </div>
@@ -290,7 +290,7 @@ export default function Navbar() {
               </Link>
             </nav>
           ) : (
-            <nav className="hidden md:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
+            <nav className="hidden lg:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
               <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
               <a href="/#sample-bill" className="hover:text-slate-900 transition-colors">Sample Bill</a>
               <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
@@ -380,19 +380,19 @@ export default function Navbar() {
                   type="button"
                   aria-label="Toggle navigation menu"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
+                  className="lg:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 {/* Header Language Toggle EN | हिंदी */}
-                <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+                <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px] sm:text-xs font-semibold shrink-0">
                   <button
                     type="button"
                     onClick={() => handleLanguageChange('en')}
-                    className={`px-2.5 py-1 rounded transition-colors ${currentLang === 'en' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                    className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded transition-colors ${currentLang === 'en' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
                     aria-label="Switch to English"
                   >
                     EN
@@ -400,7 +400,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => handleLanguageChange('hi')}
-                    className={`px-2.5 py-1 rounded transition-colors ${currentLang === 'hi' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                    className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded transition-colors ${currentLang === 'hi' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
                     aria-label="Switch to Hindi"
                   >
                     हिंदी
@@ -415,9 +415,9 @@ export default function Navbar() {
                 </Link>
                 <Link
                   to="/invoices/new"
-                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors shadow-xs whitespace-nowrap min-h-[40px] flex items-center"
+                  className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors shadow-xs whitespace-nowrap flex items-center shrink-0"
                 >
-                  Create New Bill
+                  <span className="hidden sm:inline">Create&nbsp;</span>New Bill
                 </Link>
 
                 {/* Mobile Menu Button for Guest */}
@@ -425,7 +425,7 @@ export default function Navbar() {
                   type="button"
                   aria-label="Toggle navigation menu"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="lg:hidden p-1.5 sm:p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0"
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
@@ -437,7 +437,7 @@ export default function Navbar() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-200 space-y-2 animate-fadeIn">
+          <div className="lg:hidden py-4 border-t border-slate-200 space-y-2 animate-fadeIn">
             {currentUser ? (
               <>
                 <div className="p-3 bg-slate-50 rounded-xl mb-3 border border-slate-200 space-y-2">

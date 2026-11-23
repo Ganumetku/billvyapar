@@ -135,7 +135,7 @@ export default function ContactSupport() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* Header Banner */}

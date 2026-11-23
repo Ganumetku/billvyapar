@@ -67,7 +67,7 @@ export default function Footer() {
             © {new Date().getFullYear()} GSTBillo - Free GST Bill Maker &amp; Invoice Generator. All rights reserved.
           </div>
           <div>
-            Made for Indian Businesses, Dukandaars &amp; Retailers
+            Made for Indian Businesses, Shopkeepers &amp; Retailers
           </div>
         </div>
 
