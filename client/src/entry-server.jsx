@@ -30,11 +30,6 @@ export const routesConfig = {
           "image": "https://gstbillo.com/og-image.png",
           "operatingSystem": "Web, iOS, Android, Windows, macOS",
           "applicationCategory": "BusinessApplication",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "INR"
-          },
           "featureList": [
             "20-Second Fast Billing with Live Invoice Preview",
             "GST Bill Maker with Instant WhatsApp Share",
@@ -234,14 +229,50 @@ export const routesConfig = {
           "name": "GSTBillo - Free Vyapar Alternative",
           "url": "https://gstbillo.com/vyapar-alternative-free",
           "applicationCategory": "BusinessApplication",
-          "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+          "operatingSystem": "Web Browser, Android, iOS, Windows, macOS"
         },
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
             { "@type": "ListItem", "position": 2, "name": "Vyapar Alternative Free", "item": "https://gstbillo.com/vyapar-alternative-free" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What makes GSTBillo a convenient billing software?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GSTBillo is built for small business owners and retail shops who want to create bills quickly without downloading heavy software. It offers instant PDF creation, WhatsApp sharing, dynamic UPI QR codes, and thermal printing directly from the web browser."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use GSTBillo without installing an application?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. GSTBillo runs entirely inside modern web browsers on mobile phones, tablets, and computers without requiring local installation or software updates."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is my billing data secure?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Guest bills are stored securely in your browser, and registered accounts synchronize with encrypted cloud storage so you can access your bills safely."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I import existing customer and item catalogs?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, you can import item catalogs and customer directories via CSV spreadsheet formats."
+              }
+            }
           ]
         }
       ]
@@ -266,6 +297,43 @@ export const routesConfig = {
             { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
             { "@type": "ListItem", "position": 2, "name": "GST Invoice Format", "item": "https://gstbillo.com/gst-invoice-format" }
           ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Excel ya Word format ke mukable online generator kyun behtar hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Excel ya Word templates me formula galti se delete ho jate hain, CGST/SGST ka split manually karna padta hai, aur invoice serial number duplicate hone ka khatra rehta hai. GSTBillo online generator me tax calculation 100% accurate hoti hai aur data cloud me safe rehta hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "HSN code kitne digit ka hona chahiye?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Turnover ₹5 Crore tak ke vyapariyon ke liye B2B invoices par kam se kam 4-digit HSN code anivarya hai. ₹5 Crore se adhik turnover walo ke liye 6-digit HSN code zaroori hota hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kya retail cash memo par GSTIN likhna zaroori hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Agar aap GST registered hain, toh aapka apna GSTIN har bill par hona zaroori hai. Retail customer agar unregistered hai toh unka GSTIN hona zaroori nahi hota."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Invoice serial number ka format kaisa hona chahiye?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GST rules ke tehat invoice number me alphabets, numbers, hyphens (-) aur slashes (/) use kar sakte hain (maximum 16 characters). Har financial year me serial number unique hona chahiye (jaise INV-2026-001)."
+              }
+            }
+          ]
         }
       ]
     }
@@ -282,13 +350,51 @@ export const routesConfig = {
           "@type": "SoftwareApplication",
           "name": "GSTBillo - Free Billing Software for Shop",
           "url": "https://gstbillo.com/free-billing-software-for-shop",
-          "applicationCategory": "BusinessApplication"
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web Browser, Android, iOS, Windows, macOS"
         },
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
             { "@type": "ListItem", "position": 2, "name": "Free Billing Software for Shop", "item": "https://gstbillo.com/free-billing-software-for-shop" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Dukaan me billing ke liye kya computer zaroori hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nahi, bilkul zaroori nahi hai. GSTBillo aapke mobile phone, tablet ya laptop kisi par bhi browser me chalta hai. Aap apne smartphone se poori dukaan ki billing chala sakte hain."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kya ye software kirana dukaan ke kachhe bill (non-GST) bana sakta hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Haa, GSTBillo me aap 'Non-GST / Estimate' chunein. Isme bina tax ke seedha item aur rate jodkar raseed ban jaati hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Thermal printer kaise connect hota hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Mobile se Bluetooth thermal printer connect karein, ya computer se USB cable lagayein. GSTBillo me 'Print' dabate hi seedha print dialog khul jata hai."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kya billing ke liye internet hona zaroori hai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GSTBillo offline-friendly storage use karta hai. Agar internet thodi der ke liye band bhi ho jaye, toh bhi aapka local bill data browser me surakshit rehta hai."
+              }
+            }
           ]
         }
       ]
