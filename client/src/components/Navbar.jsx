@@ -292,34 +292,35 @@ export default function Navbar() {
           ) : (
             <nav className="hidden lg:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
               <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
-              <a href="/#sample-bill" className="hover:text-slate-900 transition-colors">Sample Bill</a>
+              <a href="/#templates" className="hover:text-slate-900 transition-colors">Sample Bills</a>
               <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
               <a href="/#faq" className="hover:text-slate-900 transition-colors">FAQ</a>
+              <Link to="/gst-bill-kaise-banaye" className="hover:text-slate-900 transition-colors">Guide</Link>
             </nav>
           )}
 
           {/* Right Actions & User Profile */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Cloud Sync & Offline Status Indicator (UX-01) */}
-            {syncStatus === 'SYNCED' && (
+            {/* Live Cloud Sync & Offline Status Indicator - ONLY for Logged-in Users */}
+            {currentUser && syncStatus === 'SYNCED' && (
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0" title="Connected to Supabase PostgreSQL Database">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>Synced</span>
               </div>
             )}
-            {syncStatus === 'SAVED_LOCALLY' && (
+            {currentUser && syncStatus === 'SAVED_LOCALLY' && (
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold shrink-0" title="Changes saved in local browser storage">
                 <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span>Saved Locally</span>
               </div>
             )}
-            {syncStatus === 'OFFLINE' && (
+            {currentUser && syncStatus === 'OFFLINE' && (
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold shrink-0" title="Device is offline">
                 <span className="w-2 h-2 rounded-full bg-slate-400"></span>
                 <span>Offline</span>
               </div>
             )}
-            {syncStatus === 'SETUP_REQUIRED' && (
+            {currentUser && syncStatus === 'SETUP_REQUIRED' && (
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0" title="Supabase environment configuration required">
                 <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                 <span>Setup Cloud</span>

@@ -498,39 +498,6 @@ export default function Landing() {
       {/* Main Hero Section */}
       <section className="bg-white border-b border-slate-200 pt-8 pb-16 md:pt-12 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          
-          {/* Sub Header Bar with Language Toggle & In-Page Navigation (Visible on tablet/desktop) */}
-          <div className="hidden sm:flex items-center justify-between pb-8 mb-8 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium">Language:</span>
-              <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => switchLanguage('en')}
-                  className={`px-3 py-1 rounded transition-colors ${lang === 'en' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-                  aria-label="Switch to English"
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchLanguage('hi')}
-                  className={`px-3 py-1 rounded transition-colors ${lang === 'hi' ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-                  aria-label="हिंदी में बदलें"
-                >
-                  हिंदी
-                </button>
-              </div>
-            </div>
-
-            <nav className="flex items-center space-x-4 sm:space-x-6 text-xs font-medium text-slate-600">
-              <a href="#how-it-works" className="hover:text-blue-700 transition-colors">{t.nav.steps}</a>
-              <a href="#features" className="hover:text-blue-700 transition-colors">{t.nav.features}</a>
-              <a href="#templates" className="hover:text-blue-700 transition-colors">{t.nav.templates}</a>
-              <a href="#faq" className="hover:text-blue-700 transition-colors">{t.nav.faq}</a>
-              <Link to="/support" className="hover:text-blue-700 transition-colors">{t.nav.support}</Link>
-            </nav>
-          </div>
 
           {/* Hero Grid: Copy on Left, Real Browser Screenshot on Right */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">

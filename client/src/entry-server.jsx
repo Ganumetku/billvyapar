@@ -424,24 +424,28 @@ export const routesConfig = {
 function SSRNavbar() {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="h-7 w-7 rounded bg-blue-700 flex items-center justify-center text-white font-bold text-xs shrink-0">
-            GB
-          </div>
-          <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight whitespace-nowrap">
-            GSTBillo
-          </span>
-          <span className="hidden sm:inline-block text-[11px] bg-blue-50 text-blue-700 font-semibold px-1.5 py-0.5 rounded border border-blue-200 whitespace-nowrap">
-            Free
-          </span>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-700 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-xs shrink-0">
+              GB
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight whitespace-nowrap">
+                GSTBillo
+              </span>
+              <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                Free Bill Maker
+              </span>
+            </div>
+          </a>
         </div>
-        <nav className="hidden lg:flex items-center space-x-6 text-xs font-medium text-slate-600">
-          <a href="/gst-bill-kaise-banaye" className="hover:text-blue-700">Guide</a>
-          <a href="/vyapar-alternative-free" className="hover:text-blue-700">Vyapar Alternative</a>
-          <a href="/gst-invoice-format" className="hover:text-blue-700">Format Rules</a>
-          <a href="/free-billing-software-for-shop" className="hover:text-blue-700">Shop Billing</a>
-          <a href="/support" className="hover:text-blue-700">Support</a>
+        <nav className="hidden lg:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
+          <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
+          <a href="/#templates" className="hover:text-slate-900 transition-colors">Sample Bills</a>
+          <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
+          <a href="/#faq" className="hover:text-slate-900 transition-colors">FAQ</a>
+          <a href="/gst-bill-kaise-banaye" className="hover:text-slate-900 transition-colors">Guide</a>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Header Language Toggle EN | हिंदी */}
@@ -450,8 +454,14 @@ function SSRNavbar() {
             <span className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded text-slate-600">हिंदी</span>
           </div>
           <a
+            href="/login"
+            className="hidden sm:flex px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap min-h-[40px] items-center"
+          >
+            Sign In
+          </a>
+          <a
             href="/invoices/new"
-            className="bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded transition-colors whitespace-nowrap shrink-0"
+            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors shadow-xs whitespace-nowrap flex items-center shrink-0"
           >
             <span className="hidden sm:inline">Create&nbsp;</span>New Bill
           </a>
