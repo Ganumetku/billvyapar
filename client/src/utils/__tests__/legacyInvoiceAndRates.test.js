@@ -3,6 +3,7 @@ import {
   getApplicableGstRates, 
   calculateInvoiceTotals, 
   isLegacyGstRate,
+  validateCustomGstRate,
   GST_RATES, 
   GST_RATES_LEGACY,
   GST_2_0_EFFECTIVE_DATE 
@@ -320,9 +321,6 @@ describe('GST Rates Dynamic Application & Legacy Compatibility Tests', () => {
   });
 
   it('validates and sanitizes custom GST rates: clamps negatives to 0, max 100, handles text and decimals', () => {
-    // Import validateCustomGstRate
-    const { validateCustomGstRate } = require('../gstCalculator');
-    
     // Negative inputs clamped to 0
     expect(validateCustomGstRate(-5)).toBe(0);
     expect(validateCustomGstRate('-18')).toBe(0);

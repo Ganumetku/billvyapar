@@ -4,6 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   build: {
+    modulePreload: {
+      resolveDependencies(url, deps, context) {
+        return deps.filter(dep => !dep.includes('pdf-vendor'));
+      }
+    },
     rollupOptions: isSsrBuild ? {} : {
       output: {
         manualChunks: {

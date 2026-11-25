@@ -125,7 +125,7 @@ export default function VyaparAlternativeFree() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="Free Vyapar Alternative - Free GST Bill Maker & Invoice App | GSTBillo"
+        title="Free Vyapar Alternative - GST Bill Maker | GSTBillo"
         description="Looking for a free Vyapar alternative? GSTBillo offers fast GST & Non-GST billing, WhatsApp sharing, UPI QR codes, and thermal printing without subscriptions."
         canonicalUrl="https://gstbillo.com/vyapar-alternative-free"
         schemaData={pageSchema}
@@ -182,7 +182,7 @@ export default function VyaparAlternativeFree() {
 
         {/* Trademark Disclaimer */}
         <div className="p-3 mb-8 rounded bg-slate-100 border border-slate-200 text-slate-600 text-xs">
-          <strong>Trademark Disclaimer:</strong> Vyapar is a registered trademark of Simply Vyapar Apps Pvt. Ltd. GSTBillo is an independent invoicing software and is not affiliated with, endorsed by, or sponsored by Vyapar. All brand names are used strictly for factual identification and descriptive comparison.
+          <strong>Trademark Disclaimer:</strong> Vyapar is a trademark of its respective owner. GSTBillo is not affiliated with it.
         </div>
 
         {/* Real Screenshots Preview */}

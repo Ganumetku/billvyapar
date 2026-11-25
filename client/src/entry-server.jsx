@@ -217,7 +217,7 @@ export const routesConfig = {
     }
   },
   '/vyapar-alternative-free': {
-    title: 'Free Vyapar Alternative - Free GST Bill Maker & Invoice App | GSTBillo',
+    title: 'Free Vyapar Alternative - GST Bill Maker | GSTBillo',
     description: 'Looking for a free Vyapar alternative? GSTBillo offers fast GST & Non-GST billing, WhatsApp sharing, UPI QR codes, and thermal printing without subscriptions.',
     canonical: 'https://gstbillo.com/vyapar-alternative-free',
     component: VyaparAlternativeFree,
@@ -279,8 +279,8 @@ export const routesConfig = {
     }
   },
   '/gst-invoice-format': {
-    title: 'GST Invoice Format in Excel, Word & PDF (16 Mandatory Fields) | GSTBillo',
-    description: 'Download free GST invoice format in Excel, Word & PDF. Learn all 16 mandatory fields required under Indian GST law and create tax compliant bills online.',
+    title: 'GST Invoice Format (Rule 46 Checklist) | GSTBillo',
+    description: 'GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create compliant tax invoices online.',
     canonical: 'https://gstbillo.com/gst-invoice-format',
     component: GstInvoiceFormat,
     schema: {

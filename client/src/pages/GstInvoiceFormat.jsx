@@ -107,8 +107,8 @@ export default function GstInvoiceFormat() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="GST Invoice Format in Excel, Word & PDF (16 Mandatory Fields) | GSTBillo"
-        description="Download free GST invoice format in Excel, Word & PDF. Learn all 16 mandatory fields required under Indian GST law and create tax compliant bills online."
+        title="GST Invoice Format (Rule 46 Checklist) | GSTBillo"
+        description="GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create compliant tax invoices online."
         canonicalUrl="https://gstbillo.com/gst-invoice-format"
         schemaData={pageSchema}
       />
