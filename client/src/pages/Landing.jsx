@@ -73,10 +73,11 @@ export default function Landing() {
       },
       hero: {
         badge: "Fast 20-Second Billing • No Account Required",
-        h1: "Free GST Bill Maker & Invoice Generator for Indian Businesses",
-        sub: "Create clean GST and Non-GST bills in 20 seconds. Download professional A4 PDF, print on thermal receipt printers, or share directly to customer WhatsApp. Works instantly on any phone, tablet, or PC.",
-        ctaPrimary: "Create New Bill (No Signup Required)",
-        ctaSecondary: "View Sample Templates",
+        h1: "Free GST Bill Maker for Indian Businesses",
+        sub: "Create GST and Non-GST bills in 20 seconds. Download a PDF, print a thermal receipt, or share on WhatsApp.",
+        ctaPrimary: "Create New Bill",
+        ctaSub: "No signup required",
+        ctaSecondary: "View sample bills",
         points: [
           "Zero watermark on bills",
           "1-Click WhatsApp share",
@@ -251,10 +252,11 @@ export default function Landing() {
       },
       hero: {
         badge: "तेज 20-सेकंड बिलिंग • किसी खाते की आवश्यकता नहीं",
-        h1: "भारतीय व्यापारियों के लिए मुफ्त जीएसटी बिल मेकर एवं इनवॉइस जनरेटर",
-        sub: "20 सेकंड में पेशेवर जीएसटी और गैर-जीएसटी बिल बनाएं। तुरंत A4 पीडीएफ डाउनलोड करें, थर्मल रसीद प्रिंटर पर प्रिंट करें या ग्राहक के व्हाट्सएप पर सीधे भेजें।",
-        ctaPrimary: "नया बिल बनाएं (बिना साइनअप)",
-        ctaSecondary: "बिल फॉर्मेट देखें",
+        h1: "भारतीय व्यापारियों के लिए मुफ्त GST Bill Maker",
+        sub: "20 सेकंड में GST और गैर-GST बिल बनाएं। PDF डाउनलोड करें, थर्मल रसीद प्रिंट करें या व्हाट्सएप पर भेजें।",
+        ctaPrimary: "नया बिल बनाएं",
+        ctaSub: "बिना किसी साइनअप के",
+        ctaSecondary: "सैंपल बिल देखें",
         points: [
           "बिल पर कोई वॉटरमार्क नहीं",
           "1-क्लिक व्हाट्सएप शेयर",
@@ -496,45 +498,53 @@ export default function Landing() {
       </div>
 
       {/* Main Hero Section */}
-      <section className="bg-white border-b border-slate-200 pt-8 pb-16 md:pt-12 md:pb-20">
+      <section className="bg-white border-b border-slate-200 pt-8 pb-14 md:pt-12 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
           {/* Hero Grid: Copy on Left, Real Browser Screenshot on Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Column: Headlines & Actions */}
-            <div className="lg:col-span-6 space-y-5">
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight text-balance">
+            <div className="lg:col-span-6 space-y-6 max-w-xl">
+              <h1 className="text-[32px] sm:text-[40px] lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.18] text-balance max-w-lg">
                 {t.hero.h1}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl text-balance">
+              <p className="text-[17px] sm:text-[18px] text-slate-600 leading-relaxed text-balance">
                 {t.hero.sub}
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                <Link
-                  to="/invoices/new"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-base rounded-lg transition-colors shadow-xs min-h-[48px]"
-                >
-                  <span>{t.hero.ctaPrimary}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              <div className="pt-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                  <div className="flex flex-col items-start">
+                    <Link
+                      to="/invoices/new"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-base rounded-lg transition-colors shadow-xs min-h-[46px] whitespace-nowrap"
+                    >
+                      <span>{t.hero.ctaPrimary}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <span className="text-xs text-slate-500 mt-1.5 ml-0.5">
+                      {t.hero.ctaSub}
+                    </span>
+                  </div>
 
-                <a
-                  href="#templates"
-                  className="inline-flex items-center justify-center px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-lg border border-slate-200 transition-colors min-h-[48px]"
-                >
-                  {t.hero.ctaSecondary}
-                </a>
+                  <a
+                    href="#templates"
+                    className="inline-flex items-center text-[15px] font-semibold text-blue-700 hover:text-blue-800 hover:underline transition-colors py-1 self-start sm:self-center"
+                  >
+                    <span>{t.hero.ctaSecondary}</span>
+                    <span className="ml-1" aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
               </div>
 
-              {/* Trust Checkpoints */}
-              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs text-slate-700">
+              {/* Trust Checkpoints (14-15px compact grid) */}
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-[14px] text-slate-700">
                 {t.hero.points.map((pt, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-blue-700 shrink-0" />
-                    <span className="font-medium">{pt}</span>
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="font-medium text-slate-800">{pt}</span>
                   </div>
                 ))}
               </div>
@@ -560,14 +570,14 @@ export default function Landing() {
 
                 {/* Real Product Screenshot (Responsive with picture/srcset for mobile) */}
                 <picture>
-                  <source media="(max-width: 640px)" srcSet="/images/landing/hero-billing-desk-mobile.webp" />
+                  <source media="(max-width: 640px)" srcSet="/images/landing/hero-billing-desk-mobile.webp" width="382" height="600" />
                   <img 
                     src="/images/landing/hero-billing-desk.webp"
                     srcSet="/images/landing/hero-billing-desk-sm.webp 720w, /images/landing/hero-billing-desk.webp 1220w"
                     sizes="(max-width: 768px) 100vw, 50vw"
                     alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
                     width="1220"
-                    height="750"
+                    height="738"
                     loading="eager"
                     fetchpriority="high"
                     className="w-full h-auto block bg-slate-50"

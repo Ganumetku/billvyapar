@@ -280,7 +280,7 @@ export const routesConfig = {
   },
   '/gst-invoice-format': {
     title: 'GST Invoice Format (Rule 46 Checklist) | GSTBillo',
-    description: 'GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create compliant tax invoices online.',
+    description: 'GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create tax invoices with the Rule 46 fields online.',
     canonical: 'https://gstbillo.com/gst-invoice-format',
     component: GstInvoiceFormat,
     schema: {
