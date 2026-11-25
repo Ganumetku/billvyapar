@@ -34,6 +34,10 @@ export const GST_RATES_LEGACY = [0, 5, 12, 18, 28];
  */
 export function getApplicableGstRates(invoiceDateStr) {
   if (!invoiceDateStr) return GST_RATES;
+  const str = String(invoiceDateStr).trim().substring(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return str < GST_2_0_EFFECTIVE_DATE ? GST_RATES_LEGACY : GST_RATES;
+  }
   try {
     const invDate = new Date(invoiceDateStr);
     const cutoff = new Date(GST_2_0_EFFECTIVE_DATE);
@@ -42,6 +46,45 @@ export function getApplicableGstRates(invoiceDateStr) {
     }
   } catch (e) {}
   return GST_RATES;
+}
+
+/**
+ * Check if a rate is a legacy abolished rate (12% or 28%) for the given invoice date.
+ * Returns true if the bill is dated on or after 22 Sep 2025 and the rate is 12% or 28%.
+ *
+ * @param {number} rate - GST rate percentage
+ * @param {string} invoiceDateStr - ISO date string (YYYY-MM-DD)
+ * @returns {boolean}
+ */
+export function isLegacyGstRate(rate, invoiceDateStr) {
+  const numRate = Number(rate);
+  if (numRate !== 12 && numRate !== 28) return false;
+  const str = String(invoiceDateStr || '').trim().substring(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return str >= GST_2_0_EFFECTIVE_DATE;
+  }
+  try {
+    const invDate = new Date(invoiceDateStr);
+    const cutoff = new Date(GST_2_0_EFFECTIVE_DATE);
+    if (!isNaN(invDate.getTime())) {
+      return invDate >= cutoff;
+    }
+  } catch (e) {}
+  return true;
+}
+
+/**
+ * Validate and clamp a custom GST percentage rate.
+ * Disallows negative values, non-numeric strings, and rates exceeding 100%.
+ *
+ * @param {string|number} val - Input rate value
+ * @returns {number} Clamped valid percentage between 0 and 100
+ */
+export function validateCustomGstRate(val) {
+  if (val === '' || val === null || val === undefined) return 0;
+  const num = parseFloat(val);
+  if (isNaN(num)) return 0;
+  return Math.min(100, Math.max(0, Math.round(num * 100) / 100));
 }
 
 /**

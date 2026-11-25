@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -6,6 +6,7 @@ import SEO from '../components/SEO';
 import LiveInvoicePreview from '../components/LiveInvoicePreview';
 import { generateInvoicePDF } from '../utils/pdfGenerator';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
+import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
 import { 
   FilePlus, 
   User, 
@@ -15,6 +16,7 @@ import {
   Trash2, 
   Save, 
   AlertCircle, 
+  AlertTriangle,
   CheckCircle2, 
   Info,
   ArrowLeft,
@@ -41,7 +43,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 
-const GST_RATES = [0, 5, 12, 18, 28];
 const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.Ft', 'Pack'];
 
 const INVOICE_TYPES = [
@@ -87,6 +88,7 @@ export default function CreateInvoice() {
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState(new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0]);
+  const applicableRates = useMemo(() => getApplicableGstRates(invoiceDate), [invoiceDate]);
 
   // Customer / Party Details
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
@@ -251,6 +253,7 @@ export default function CreateInvoice() {
         } else if (duplicateFrom) {
           if (duplicateFrom.invoiceType) setInvoiceType(duplicateFrom.invoiceType);
           if (duplicateFrom.currency) setCurrency(duplicateFrom.currency);
+          if (duplicateFrom.invoiceDate) setInvoiceDate(duplicateFrom.invoiceDate);
           if (duplicateFrom.customer) applyCustomer(duplicateFrom.customer);
           if (duplicateFrom.items && Array.isArray(duplicateFrom.items)) {
             setItems(duplicateFrom.items.map((i, idx) => ({
@@ -1169,27 +1172,140 @@ export default function CreateInvoice() {
                       </div>
 
                       {/* GST % */}
-                      <div>
+                      <div className="min-w-0">
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">GST %</span>
-                        <select
-                          value={item.gstRate !== undefined ? item.gstRate : 18}
-                          onChange={(e) => updateItemRow(index, 'gstRate', parseFloat(e.target.value))}
-                          className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white font-mono font-medium text-xs"
-                        >
-                          {GST_RATES.map(r => (
-                            <option key={r} value={r}>{r}%</option>
-                          ))}
-                        </select>
+                        {item.isCustomGst ? (
+                          <div className="flex items-center gap-1 min-w-0">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="any"
+                              placeholder="%"
+                              value={item.gstRate !== undefined ? item.gstRate : ''}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw === '') {
+                                  updateItemRow(index, 'gstRate', '');
+                                  return;
+                                }
+                                updateItemRow(index, 'gstRate', validateCustomGstRate(raw));
+                              }}
+                              onBlur={() => {
+                                updateItemRow(index, 'gstRate', validateCustomGstRate(item.gstRate));
+                              }}
+                              className="w-full min-w-0 px-1.5 py-1.5 rounded-lg border border-indigo-400 font-mono font-bold text-slate-900 bg-white text-xs focus:ring-1 focus:ring-indigo-500"
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateItemRow(index, 'isCustomGst', false);
+                                if (!applicableRates.includes(item.gstRate) && item.gstRate !== 12 && item.gstRate !== 28) {
+                                  updateItemRow(index, 'gstRate', applicableRates.includes(18) ? 18 : applicableRates[0]);
+                                }
+                              }}
+                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors shrink-0 text-xs font-bold leading-none"
+                              title="Back to standard slabs"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <select
+                            value={
+                              applicableRates.includes(item.gstRate !== undefined ? item.gstRate : 18) ||
+                              item.gstRate === 12 ||
+                              item.gstRate === 28
+                                ? (item.gstRate !== undefined ? item.gstRate : 18)
+                                : (item.gstRate !== undefined ? item.gstRate : '__custom__')
+                            }
+                            onChange={(e) => {
+                              if (e.target.value === '__custom__') {
+                                updateItemRow(index, 'isCustomGst', true);
+                              } else {
+                                updateItemRow(index, 'isCustomGst', false);
+                                updateItemRow(index, 'gstRate', parseFloat(e.target.value));
+                              }
+                            }}
+                            className="w-full min-w-0 px-1 py-1.5 rounded-lg border border-slate-200 bg-white font-mono font-medium text-xs truncate"
+                          >
+                            {applicableRates.map(r => (
+                              <option key={r} value={r}>{r}%</option>
+                            ))}
+                            {!applicableRates.includes(12) && item.gstRate === 12 && (
+                              <option value={12}>12% (Legacy)</option>
+                            )}
+                            {!applicableRates.includes(28) && item.gstRate === 28 && (
+                              <option value={28}>28% (Legacy)</option>
+                            )}
+                            {item.gstRate !== undefined &&
+                              !applicableRates.includes(item.gstRate) &&
+                              item.gstRate !== 12 &&
+                              item.gstRate !== 28 && (
+                                <option value={item.gstRate}>{item.gstRate}% (Custom)</option>
+                            )}
+                            <option value="__custom__">Custom %</option>
+                          </select>
+                        )}
                       </div>
 
                       {/* Total */}
-                      <div className="col-span-4 sm:col-span-1 text-right">
+                      <div className="col-span-4 sm:col-span-1 text-right flex sm:block items-center justify-between bg-slate-50/70 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg">
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">Amount</span>
                         <span className="font-mono font-black text-indigo-700 text-xs block py-1.5">
                           ₹{lineTotal.toFixed(2)}
                         </span>
                       </div>
                     </div>
+
+                    {/* Inline Warning for Legacy 12%/28% on bills dated on/after 22 Sep 2025 */}
+                    {isLegacyGstRate(item.gstRate, invoiceDate) && (
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs mt-2">
+                        <div className="flex items-center gap-1.5 font-medium text-amber-800">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                          <span>This rate is not applicable for bills dated after 22 Sep 2025. Please confirm the rate.</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                          <span className="text-[10px] text-amber-700 font-bold uppercase">Change to:</span>
+                          {item.gstRate === 12 ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => updateItemRow(index, 'gstRate', 5)}
+                                className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs transition-colors"
+                              >
+                                5%
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updateItemRow(index, 'gstRate', 18)}
+                                className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors shadow-xs"
+                              >
+                                18%
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => updateItemRow(index, 'gstRate', 18)}
+                                className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors shadow-xs"
+                              >
+                                18%
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updateItemRow(index, 'gstRate', 40)}
+                                className="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs transition-colors"
+                              >
+                                40%
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

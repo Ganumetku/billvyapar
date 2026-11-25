@@ -13,7 +13,8 @@ import {
   Store, 
   Boxes, 
   Receipt,
-  Users
+  Users,
+  AlertCircle
 } from 'lucide-react';
 
 export default function FreeBillingSoftwareForShop() {
@@ -26,7 +27,7 @@ export default function FreeBillingSoftwareForShop() {
   const dukaanTypes = [
     { title: "Kirana & Grocery Store", desc: "Daily items, loose dal/rice, packed foods aur fast counter checkout." },
     { title: "Mobile & Electronics Shop", desc: "IMEI tracking, accessories, repair bills aur GST warranty invoices." },
-    { title: "Garments & Footwear", desc: "Size/color variants, retail discount bills aur thermal cash memo." },
+    { title: "Garments & Footwear", desc: "Size/color variants, retail discount bills, aur applicable GST slabs (rates depend on product value and notified rules; check current notification)." },
     { title: "Hardware & Electricals", desc: "Plumbing, wires, paints, B2B wholesale bills aur ITC tax invoices." },
     { title: "Pharmacy / Medical Store", desc: "Batch numbers, medicine bills aur prescription slips." },
     { title: "Bakery, Sweets & Cafe", desc: "KOT receipt, fast 2-inch thermal printing aur UPI payment QR." }
@@ -92,12 +93,7 @@ export default function FreeBillingSoftwareForShop() {
         "name": "GSTBillo - Free Billing Software for Shop",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
-        "url": "https://gstbillo.com/free-billing-software-for-shop",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        }
+        "url": "https://gstbillo.com/free-billing-software-for-shop"
       },
       {
         "@type": "BreadcrumbList",
@@ -179,6 +175,36 @@ export default function FreeBillingSoftwareForShop() {
             </a>
           </div>
         </header>
+
+        {/* Tax Rules Disclaimer Banner */}
+        <div className="p-3.5 mb-8 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Important Notice:</strong> Rates and rules change. Confirm with the latest GST notification or your tax advisor.
+          </div>
+        </div>
+
+        {/* Real Product Screenshots Preview */}
+        <div className="grid md:grid-cols-2 gap-4 mb-10">
+          <div className="bg-white border border-slate-200 p-4 rounded shadow-xs">
+            <span className="text-xs font-semibold text-slate-800">Fast Counter Item & Tax Selection</span>
+            <img 
+              src="/images/landing/step2-add-items.webp" 
+              alt="Fast counter billing interface on GSTBillo" 
+              className="w-full rounded border border-slate-200 mt-2" 
+              loading="lazy" 
+            />
+          </div>
+          <div className="bg-white border border-slate-200 p-4 rounded shadow-xs">
+            <span className="text-xs font-semibold text-slate-800">Instant UPI Payment QR on Invoices</span>
+            <img 
+              src="/images/landing/feature-upi-qr.webp" 
+              alt="UPI payment QR code generated on invoice" 
+              className="w-full rounded border border-slate-200 mt-2" 
+              loading="lazy" 
+            />
+          </div>
+        </div>
 
         {/* 6 Core Features Grid */}
         <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">

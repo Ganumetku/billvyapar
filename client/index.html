@@ -45,10 +45,15 @@
     <meta name="twitter:description" content="GST bill kaise banaye? GSTBillo par 20 second me free GST &amp; Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative." />
     <meta name="twitter:image" content="https://gstbillo.com/og-image.png" />
 
+    <!-- LCP Preload for Hero Image -->
+    <link rel="preload" as="image" href="/images/landing/hero-billing-desk.webp" fetchpriority="high" type="image/webp" media="(min-width: 641px)" />
+    <link rel="preload" as="image" href="/images/landing/hero-billing-desk-mobile.webp" fetchpriority="high" type="image/webp" media="(max-width: 640px)" />
+
     <!-- Preconnect & Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
 
     <!-- Base Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -64,11 +69,6 @@
             "image": "https://gstbillo.com/og-image.png",
             "operatingSystem": "Web, iOS, Android, Windows, macOS",
             "applicationCategory": "BusinessApplication",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "INR"
-            },
             "description": "Free GST bill maker and online invoice generator for Indian shopkeepers and businesses. 20-second fast billing, WhatsApp share, dynamic UPI QR code, and zero watermark."
           },
           {

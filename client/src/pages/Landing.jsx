@@ -100,7 +100,7 @@ export default function Landing() {
           {
             number: "2",
             title: "Add Products & Tax Slabs",
-            desc: "Type item name, quantity, and price. Select GST rate (0%, 5%, 12%, 18%, 28%) or Non-GST. CGST, SGST, IGST, and round-off calculate automatically.",
+            desc: "Type item name, quantity, and price. Select applicable GST rate (0%, 5%, 18%, 40%, custom %, or legacy slabs for backdated bills) or Non-GST. CGST, SGST, IGST, and round-off calculate automatically.",
             image: "/images/landing/step2-add-items.webp",
             mobileImage: "/images/landing/step2-add-items-mobile.webp",
             alt: "Step 2: Add line items with automatic CGST and SGST tax calculation"
@@ -180,7 +180,7 @@ export default function Landing() {
         tabs: [
           { id: 'kirana', label: 'Kirana & Grocery', image: '/images/landing/template-kirana.webp', desc: 'FMCG items, food grains, edible oils with 0% & 5% GST breakdown and UPI QR.' },
           { id: 'electronics', label: 'Mobiles & Electronics', image: '/images/landing/template-electronics.webp', desc: 'Smartphones, earbuds, fast chargers with HSN codes, warranty serial numbers & 18% GST.' },
-          { id: 'clothing', label: 'Clothing & Garments', image: '/images/landing/template-clothing.webp', desc: 'Kurtis, jeans, readymade apparel with sizes, MRP discounts, and 5% / 12% GST slabs.' },
+          { id: 'clothing', label: 'Clothing & Garments', image: '/images/landing/template-clothing.webp', desc: 'Kurtis, jeans, readymade apparel with sizes, MRP discounts, and applicable GST slabs (rates depend on the product value and notified rules; check the current notification).' },
           { id: 'hardware', label: 'Hardware & Electricals', image: '/images/landing/template-hardware.webp', desc: 'PVC pipes, modular switches, paints with HSN codes, 18% GST breakdown and UPI QR.' }
         ]
       },
@@ -191,7 +191,7 @@ export default function Landing() {
         items: [
           {
             question: "GST bill kaise banaye?",
-            answer: "Click 'Create New Bill', enter your shop details, add the customer name, add products with their applicable GST rate (0%, 5%, 12%, 18%, 28%), and click Download PDF or WhatsApp. You can download the A4 invoice immediately without registration."
+            answer: "Click 'Create New Bill', enter your shop details, add the customer name, add products with their applicable GST rate (0%, 5%, 18%, 40%, or custom %), and click Download PDF or WhatsApp. You can download the A4 invoice immediately without registration."
           },
           {
             question: "Can I create bills without creating an account?",
@@ -278,7 +278,7 @@ export default function Landing() {
           {
             number: "2",
             title: "सामान और जीएसटी दर जोड़ें",
-            desc: "सामान का नाम, मात्रा और भाव दर्ज करें। जीएसटी दर (0%, 5%, 12%, 18%, 28%) चुनें। टैक्स अपने-आप कैलकुलेट होता है।",
+            desc: "सामान का नाम, मात्रा और भाव दर्ज करें। लागू जीएसटी दर (0%, 5%, 18%, 40%, कस्टम % या पुरानी दरें) चुनें। टैक्स अपने-आप कैलकुलेट होता है।",
             image: "/images/landing/step2-add-items.webp",
             mobileImage: "/images/landing/step2-add-items-mobile.webp",
             alt: "स्टेप 2: सामान जोड़ें और टैक्स का हिसाब पाएं"
@@ -358,7 +358,7 @@ export default function Landing() {
         tabs: [
           { id: 'kirana', label: 'किराना एवं जनरल स्टोर', image: '/images/landing/template-kirana.webp', desc: 'अनाज, तेल, किराना सामान के लिए 0% और 5% टैक्स एवं यूपीआई क्यूआर।' },
           { id: 'electronics', label: 'मोबाइल एवं इलेक्ट्रॉनिक्स', image: '/images/landing/template-electronics.webp', desc: 'स्मार्टफोन, चार्जर, ईयरबड्स के लिए HSN कोड और 18% टैक्स।' },
-          { id: 'clothing', label: 'कपड़ा एवं गारमेंट्स', image: '/images/landing/template-clothing.webp', desc: 'कुर्ती, जींस, रेडीमेड कपड़ों के लिए साइज और डिस्काउंट के साथ बिल।' },
+          { id: 'clothing', label: 'कपड़ा एवं गारमेंट्स', image: '/images/landing/template-clothing.webp', desc: 'कुर्ती, जींस, रेडीमेड कपड़ों के लिए साइज और डिस्काउंट के साथ बिल (कपड़ों पर दरें उत्पाद मूल्य और सरकारी नियमों पर निर्भर करती हैं; नवीनतम नोटिफिकेशन देखें)।' },
           { id: 'hardware', label: 'हार्डवेयर एवं इलेक्ट्रिकल', image: '/images/landing/template-hardware.webp', desc: 'पीवीसी पाइप, स्विच, पेंट्स के लिए HSN कोड और 18% जीएसटी इनवॉइस।' }
         ]
       },
@@ -369,7 +369,7 @@ export default function Landing() {
         items: [
           {
             question: "GST bill kaise banaye?",
-            answer: "'नया बिल बनाएं' पर क्लिक करें, दुकान का नाम भरें, ग्राहक का नाम जोड़ें, सामान और जीएसटी दर (0%, 5%, 12%, 18%, 28%) चुनें और पीडीएफ डाउनलोड या व्हाट्सएप करें। बिना रजिस्ट्रेशन तुरंत बिल बन जाता है।"
+            answer: "'नया बिल बनाएं' पर क्लिक करें, दुकान का नाम भरें, ग्राहक का नाम जोड़ें, सामान और लागू जीएसटी दर (0%, 5%, 18%, 40% या कस्टम %) चुनें और पीडीएफ डाउनलोड या व्हाट्सएप करें। बिना रजिस्ट्रेशन तुरंत बिल बन जाता है।"
           },
           {
             question: "क्या बिना खाता बनाए बिल बनाया जा सकता है?",
@@ -432,11 +432,6 @@ export default function Landing() {
         "image": "https://gstbillo.com/og-image.png",
         "operatingSystem": "Web, Android, iOS, Windows, macOS",
         "applicationCategory": "BusinessApplication",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        },
         "featureList": [
           "Fast 20-Second Counter Billing",
           "GST Bill Maker with Instant WhatsApp Share",
@@ -607,6 +602,7 @@ export default function Landing() {
                     width="1220"
                     height="750"
                     loading="eager"
+                    fetchpriority="high"
                     className="w-full h-auto block bg-slate-50"
                   />
                 </picture>

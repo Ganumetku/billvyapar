@@ -32,7 +32,7 @@ export default function GstInvoiceFormat() {
     { num: 8, title: "Quantity & Unit", desc: "Maal ki sankhya aur unit (jaise Pcs, Kg, Meter, Box, Litre)." },
     { num: 9, title: "Total Value of Supply", desc: "Gross total value bina kisi tax ke." },
     { num: 10, title: "Taxable Value after Discounts", desc: "Item-level ya bill-level discount ghatane ke baad bachi taxable rashi." },
-    { num: 11, title: "Applicable Tax Rates", desc: "CGST, SGST, IGST ya Cess ka percentage rate (0%, 5%, 12%, 18%, 28%)." },
+    { num: 11, title: "Applicable Tax Rates", desc: "CGST, SGST, IGST ya Cess ka percentage rate (0%, 5%, 18%, 40%, custom %, ya 22 Sep 2025 se pehle ke bills ke liye purani 12%/28% dar)." },
     { num: 12, title: "Calculated Tax Amount", desc: "CGST, SGST aur IGST ki alag-alag calculate ki hui rashi (in ₹)." },
     { num: 13, title: "Place of Supply & State Name", desc: "Delivery ka rajya (state) jo decide karta hai ki CGST+SGST lagega ya IGST." },
     { num: 14, title: "Delivery Address (agar alag ho)", desc: "Agar recipient ke billing address se shipping address alag hai toh delivery address." },
@@ -154,6 +154,14 @@ export default function GstInvoiceFormat() {
           </div>
         </header>
 
+        {/* Tax Rules Disclaimer Banner */}
+        <div className="p-3.5 mb-8 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Important Notice:</strong> Rates and rules change. Confirm with the latest GST notification or your tax advisor.
+          </div>
+        </div>
+
         {/* 16 Mandatory Rules Section */}
         <section id="rules-list" className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
@@ -190,27 +198,43 @@ export default function GstInvoiceFormat() {
             GST Invoice Ke 2 Lokpriya Formats
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="border border-slate-200 p-5 rounded bg-slate-50">
-              <div className="flex items-center gap-2 font-semibold text-slate-900 mb-2">
-                <FileText className="w-4 h-4 text-blue-700" />
-                <span>1. Standard A4 GST Tax Invoice</span>
+            <div className="border border-slate-200 p-5 rounded bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-semibold text-slate-900 mb-2">
+                  <FileText className="w-4 h-4 text-blue-700" />
+                  <span>1. Standard A4 GST Tax Invoice</span>
+                </div>
+                <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                  Wholesalers, B2B traders, manufacturers aur service providers ke liye. Isme full party details, bank accounts, UPI QR aur terms & conditions ki poori jagah hoti hai.
+                </p>
+                <img 
+                  src="/images/landing/template-kirana.webp" 
+                  alt="Standard A4 GST Tax Invoice layout preview" 
+                  className="w-full rounded border border-slate-200 my-3 shadow-xs" 
+                  loading="lazy" 
+                />
               </div>
-              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                Wholesalers, B2B traders, manufacturers aur service providers ke liye. Isme full party details, bank accounts, UPI QR aur terms & conditions ki poori jagah hoti hai.
-              </p>
               <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
                 <li>B2B Input Tax Credit (ITC) claims ke liye best.</li>
                 <li>WhatsApp PDF aur email ke liye perfect format.</li>
               </ul>
             </div>
-            <div className="border border-slate-200 p-5 rounded bg-slate-50">
-              <div className="flex items-center gap-2 font-semibold text-slate-900 mb-2">
-                <Printer className="w-4 h-4 text-blue-700" />
-                <span>2. 2-Inch / 3-Inch Thermal Receipt (POS)</span>
+            <div className="border border-slate-200 p-5 rounded bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-semibold text-slate-900 mb-2">
+                  <Printer className="w-4 h-4 text-blue-700" />
+                  <span>2. 2-Inch / 3-Inch Thermal Receipt (POS)</span>
+                </div>
+                <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                  Kirana dukan, retail clothing, restaurants aur fast counter billing ke liye. Isme compact summary, item list aur QR code print hota hai.
+                </p>
+                <img 
+                  src="/images/landing/feature-thermal-print.webp" 
+                  alt="POS Thermal Receipt slip layout preview" 
+                  className="w-full rounded border border-slate-200 my-3 shadow-xs" 
+                  loading="lazy" 
+                />
               </div>
-              <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                Kirana dukan, retail clothing, restaurants aur fast counter billing ke liye. Isme compact summary, item list aur QR code print hota hai.
-              </p>
               <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
                 <li>Paper bachat aur 3 second printing speed.</li>
                 <li>Bluetooth thermal printer se direct print.</li>

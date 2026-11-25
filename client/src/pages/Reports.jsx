@@ -26,6 +26,8 @@ import {
   FileText, 
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
+  Info,
   FileCode,
   IndianRupee,
   Clock,
@@ -79,6 +81,23 @@ export default function Reports() {
 
   // Active Tab
   const [activeTab, setActiveTab] = useState('SLABS'); // 'SLABS' | 'B2B' | 'B2CS' | 'HSN' | 'CDNR'
+
+  // UNVERIFIED: Rate list derived from statutory tax schedules and general tax commentary.
+  // Not extracted from an authenticated official GSTN schema definition.
+  const OFFICIAL_PORTAL_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+
+  const nonStandardRates = useMemo(() => {
+    const ratesSet = new Set();
+    filteredInvoices.forEach(inv => {
+      (inv.items || []).forEach(it => {
+        const r = parseFloat(it.gstRate);
+        if (!isNaN(r) && !OFFICIAL_PORTAL_RATES.includes(r)) {
+          ratesSet.add(r);
+        }
+      });
+    });
+    return Array.from(ratesSet).sort((a, b) => a - b);
+  }, [filteredInvoices]);
 
   useEffect(() => {
     async function loadReportsData() {
@@ -334,7 +353,7 @@ export default function Reports() {
             GSTR-1 Reports &amp; Sales Register
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            Generate official GST Portal upload JSON, B2B/B2C summaries, HSN Table 12, and full Sales Register spreadsheets
+            Generate GSTR-1 helper JSON, B2B/B2C summaries, HSN Table 12, and full Sales Register spreadsheets
           </p>
         </div>
 
@@ -343,10 +362,10 @@ export default function Reports() {
           <button
             onClick={handleExportGstr1Json}
             className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all"
-            title="Download JSON ready for gst.gov.in offline upload tool"
+            title="Download helper JSON for GSTR-1 review"
           >
             <FileCode className="w-4 h-4" />
-            <span>GSTR-1 JSON (Portal Ready)</span>
+            <span>GSTR-1 JSON (Helper)</span>
           </button>
 
           <button
@@ -376,6 +395,27 @@ export default function Reports() {
             <span>HSN Table</span>
           </button>
         </div>
+      </div>
+
+      {/* Non-Standard Rates Warning Banner (if custom rates exist) */}
+      {nonStandardRates.length > 0 && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold">Non-Standard GST Rates Detected: </span>
+            <span>
+              Your selected invoices include custom rate(s): <strong>{nonStandardRates.map(r => `${r}%`).join(', ')}</strong>. The GST portal only accepts standard rate slabs (0%, 0.1%, 0.25%, 1%, 1.5%, 3%, 5%, 6%, 7.5%, 12%, 18%, 28%, 40%). Direct upload of these items may be rejected by the portal offline utility unless mapped to standard slabs.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Official Helper Disclaimer Note */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 px-4 py-3 rounded-xl bg-amber-50/60 border border-amber-200 text-amber-900 text-xs">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
+        <span>
+          <strong>Notice:</strong> GSTR-1 JSON export is an experimental helper format that has <strong>NOT been validated</strong> with the official GST Offline Utility. Sub-keys like <code>b2b_hsn</code> / <code>b2c_hsn</code> and accepted rate lists are UNVERIFIED against live portal schema files. Please have your accountant test it on a small sample first before uploading to the GST portal. CSV exports provide raw ledger data.
+        </span>
       </div>
 
       {/* Date Range / Period Filter Bar */}
@@ -542,7 +582,7 @@ export default function Reports() {
           }`}
         >
           <Percent className="w-4 h-4" />
-          <span>GST Rate Slabs (0%, 5%, 12%, 18%, 28%)</span>
+          <span>GST Rate Slabs (0%, 5%, 18%, 40% & Legacy Slabs)</span>
         </button>
 
         <button

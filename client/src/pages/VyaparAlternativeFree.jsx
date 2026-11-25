@@ -12,7 +12,8 @@ import {
   Printer, 
   Share2, 
   QrCode,
-  FileText
+  FileText,
+  AlertCircle
 } from 'lucide-react';
 
 export default function VyaparAlternativeFree() {
@@ -25,64 +26,58 @@ export default function VyaparAlternativeFree() {
   const comparisonRows = [
     {
       feature: "GST & Non-GST Invoicing",
-      gstbillo: "Haa (Dono Supported)",
-      traditional: "Haa (Dono Supported)",
-      note: "Tax invoice aur retail estimate dono bana sakte hain"
+      gstbillo: "Supported (Tax Invoices & Cash Memos)",
+      traditional: "Supported",
+      note: "Generate full tax invoices or simple non-tax estimates"
     },
     {
-      feature: "Watermark on Invoices",
-      gstbillo: "Zero Watermark",
-      traditional: "Paid plan ke bina watermark rehta hai",
-      note: "GSTBillo par clean professional format milta hai"
+      feature: "Watermark Policy",
+      gstbillo: "Zero Promotional Watermarks",
+      traditional: "Varies by software version",
+      note: "Clean, professional A4 PDF and thermal slip output"
     },
     {
-      feature: "Instant WhatsApp Share",
-      gstbillo: "Direct 1-Click WhatsApp",
+      feature: "Instant WhatsApp Sharing",
+      gstbillo: "Direct 1-Click WhatsApp Share",
       traditional: "Available",
-      note: "Customer ke number par seedha message bhejta hai"
+      note: "Customer receives PDF and billing details directly on their phone"
     },
     {
       feature: "UPI Payment QR Code",
-      gstbillo: "Dynamic QR on Bills",
+      gstbillo: "Dynamic Amount QR Code on Every Bill",
       traditional: "Supported",
-      note: "GPay, PhonePe, Paytm se seedha payment lene ke liye"
+      note: "Direct bank settlement via PhonePe, Google Pay, or Paytm"
     },
     {
       feature: "Thermal POS Printing",
-      gstbillo: "2-inch & 3-inch Supported",
+      gstbillo: "Standard 2-inch & 3-inch ESC/POS",
       traditional: "Supported",
-      note: "Counter receipt aur retail thermal printers ke anukool"
+      note: "Fast printing for busy retail billing counters"
     },
     {
-      feature: "Software Installation",
-      gstbillo: "No Install Needed (Runs in Browser)",
-      traditional: "Heavy App / PC Setup Zaroori",
-      note: "Kisi bhi phone ya computer ke browser me khulta hai"
-    },
-    {
-      feature: "Pricing Model",
-      gstbillo: "Free Billing Access (1 Year Promo)",
-      traditional: "Annual Subscription Required",
-      note: "Bina kisi credit card ya hidden charge ke shuru karein"
+      feature: "Platform Access",
+      gstbillo: "Runs in Any Modern Web Browser",
+      traditional: "Dedicated Desktop / Device Installation",
+      note: "Access from mobile, tablet, or PC without manual software setup"
     }
   ];
 
   const faqs = [
     {
-      question: "Vyapar ke mukable GSTBillo me kya fayda hai?",
-      answer: "GSTBillo un shopkeepers ke liye behtar hai jinhe bina kisi heavy software download ke, seedha mobile ya PC browser me 20 second me bill banana hota hai. Isme zero watermark, instant WhatsApp share aur dynamic UPI QR code bilkul free milta hai."
+      question: "What makes GSTBillo a convenient billing software?",
+      answer: "GSTBillo is built for small business owners and retail shops who want to create bills quickly without downloading heavy software. It offers instant PDF creation, WhatsApp sharing, dynamic UPI QR codes, and thermal printing directly from the web browser."
     },
     {
-      question: "Kya mujhe koi annual license ya renewal fee deni hogi?",
-      answer: "Nahi, GSTBillo shopkeepers ke liye free promotional period ke sath uplabdh hai. Aap bina kisi renewal pressure ya lock-in ke daily billing kar sakte hain."
+      question: "Can I use GSTBillo without installing an application?",
+      answer: "Yes. GSTBillo runs entirely inside modern web browsers on mobile phones, tablets, and computers without requiring local installation or software updates."
     },
     {
-      question: "Kya mera billing data safe aur private rahega?",
-      answer: "Haa, GSTBillo aapke data ko secure encrypted servers par rakhta hai. Aapka customer aur transaction data kisi teesre paksh (third party) ke sath share nahi kiya jata."
+      question: "Is my billing data secure?",
+      answer: "Yes. Guest bills are stored securely in your browser, and registered accounts synchronize with encrypted cloud storage so you can access your bills safely."
     },
     {
-      question: "Kya purane Vyapar ya Excel ke items import ho sakte hain?",
-      answer: "Haa, aap apne customer directory aur item catalog ko CSV ya Excel ke jariye aasani se import kar sakte hain."
+      question: "Can I import existing customer and item catalogs?",
+      answer: "Yes, you can import item catalogs and customer directories via CSV spreadsheet formats."
     }
   ];
 
@@ -94,12 +89,7 @@ export default function VyaparAlternativeFree() {
         "name": "GSTBillo - Free Vyapar Alternative",
         "url": "https://gstbillo.com/vyapar-alternative-free",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        }
+        "operatingSystem": "Web Browser, Android, iOS, Windows, macOS"
       },
       {
         "@type": "BreadcrumbList",
@@ -182,10 +172,45 @@ export default function VyaparAlternativeFree() {
           </div>
         </header>
 
+        {/* Tax Rules Disclaimer Banner */}
+        <div className="p-3.5 mb-4 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Important Notice:</strong> Rates and rules change. Confirm with the latest GST notification or your tax advisor.
+          </div>
+        </div>
+
+        {/* Trademark Disclaimer */}
+        <div className="p-3 mb-8 rounded bg-slate-100 border border-slate-200 text-slate-600 text-xs">
+          <strong>Trademark Disclaimer:</strong> Vyapar is a registered trademark of Simply Vyapar Apps Pvt. Ltd. GSTBillo is an independent invoicing software and is not affiliated with, endorsed by, or sponsored by Vyapar. All brand names are used strictly for factual identification and descriptive comparison.
+        </div>
+
+        {/* Real Screenshots Preview */}
+        <div className="grid md:grid-cols-2 gap-4 mb-10">
+          <div className="bg-white border border-slate-200 p-4 rounded shadow-xs">
+            <span className="text-xs font-semibold text-slate-800">Online Web Billing Desk</span>
+            <img 
+              src="/images/landing/hero-billing-desk-sm.webp" 
+              alt="GSTBillo browser billing desk preview" 
+              className="w-full rounded border border-slate-200 mt-2" 
+              loading="lazy" 
+            />
+          </div>
+          <div className="bg-white border border-slate-200 p-4 rounded shadow-xs">
+            <span className="text-xs font-semibold text-slate-800">Thermal POS Receipt Printing</span>
+            <img 
+              src="/images/landing/feature-thermal-print.webp" 
+              alt="Thermal receipt POS printing preview" 
+              className="w-full rounded border border-slate-200 mt-2" 
+              loading="lazy" 
+            />
+          </div>
+        </div>
+
         {/* Comparison Table */}
         <section id="comparison-table" className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
-            Feature Comparison: GSTBillo vs Traditional Paid Apps
+            Architecture Comparison: Web Browser Billing vs Desktop Installed Software
           </h2>
           <p className="text-sm text-slate-600 mb-6">
             Dono platforms ki mukhya suvidhaon ka nishpaksh (neutral) vishleshan:
@@ -195,8 +220,8 @@ export default function VyaparAlternativeFree() {
               <thead>
                 <tr className="border-b border-slate-300 bg-slate-50">
                   <th className="py-3 px-4 font-semibold text-slate-900">Feature</th>
-                  <th className="py-3 px-4 font-semibold text-blue-700">GSTBillo</th>
-                  <th className="py-3 px-4 font-semibold text-slate-600">Traditional Paid Apps (Jaise Vyapar)</th>
+                  <th className="py-3 px-4 font-semibold text-blue-700">GSTBillo (Web Browser)</th>
+                  <th className="py-3 px-4 font-semibold text-slate-600">Traditional Desktop / Installed Software</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">

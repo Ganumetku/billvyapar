@@ -63,7 +63,7 @@ export default function GstBillKaiseBanaye() {
     { title: "HSN / SAC Code", desc: "Harmonized System code for goods or Service Accounting Code." },
     { title: "Item Description & Quantity", desc: "Clear description, quantity, and unit of measurement (Pcs, Kg)." },
     { title: "Taxable Value & Discounts", desc: "Price per item, applicable trade discount, and net taxable sum." },
-    { title: "Applicable GST Slabs", desc: "Explicit rate of tax applied (0%, 5%, 12%, 18%, or 28%)." },
+    { title: "Applicable GST Slabs", desc: "Explicit rate of tax applied (0%, 5%, 18%, 40%, custom %, or legacy 12%/28% for bills prior to 22 Sep 2025)." },
     { title: "Tax Breakdown", desc: "Segregated CGST and SGST amounts (or single IGST amount)." },
     { title: "Total Invoice Value", desc: "Total payable amount shown in figures and INR words." },
     { title: "Place of Supply", desc: "Name and code of the destination state for delivery." },
@@ -212,6 +212,14 @@ export default function GstBillKaiseBanaye() {
             </a>
           </div>
         </header>
+
+        {/* Tax Rules Disclaimer Banner */}
+        <div className="p-3.5 mb-8 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Important Notice:</strong> Rates and rules change. Confirm with the latest GST notification or your tax advisor.
+          </div>
+        </div>
 
         {/* Section 1: What a GST Bill Must Contain */}
         <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">

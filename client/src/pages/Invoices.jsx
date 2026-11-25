@@ -1592,6 +1592,14 @@ export default function Invoices() {
               </div>
             </div>
 
+            {/* Experimental Helper Notice */}
+            <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs flex items-start gap-2 text-amber-900">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                <strong>Notice:</strong> E-Way Bill JSON export is an experimental helper format that has <strong>NOT been validated</strong> with the official NIC offline tool. Please test with your transporter or accountant first.
+              </span>
+            </div>
+
             {/* Modal Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
               <button

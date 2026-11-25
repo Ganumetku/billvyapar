@@ -1,6 +1,6 @@
 /**
- * GSTR-1 Official Portal JSON & Multi-Table CSV Generator
- * Generates Government of India GST Portal compliant GSTR-1 JSON schema and CSV tables.
+ * GSTR-1 Helper JSON & Multi-Table CSV Generator
+ * Generates helper GSTR-1 JSON structure and CSV tables.
  */
 
 // Helper to format date into DD-MM-YYYY required by GST Portal
@@ -23,14 +23,15 @@ export function getFilingPeriod(dateObj = new Date()) {
 }
 
 /**
- * Generate Official GSTR-1 JSON payload
+ * Generate GSTR-1 Helper JSON payload
  */
 export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '') {
   const fp = filingPeriod || getFilingPeriod();
-  const sellerGstin = business.gstin || '27AAAAA0000A1Z5';
-  const sellerStateCode = business.stateCode || '27';
+  const sellerGstin = (business.gstin || '27AAAAA0000A1Z5').trim().toUpperCase();
+  const sellerStateCode = String(business.stateCode || '27').padStart(2, '0');
 
   const b2bMap = {};
+  const b2clMap = {};
   const b2csMap = {};
   const hsnMap = {};
   const cdnrMap = {};
@@ -45,10 +46,11 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
 
     const invType = inv.invoiceType || 'TAX_INVOICE';
     const custGstin = inv.customer?.gstin ? inv.customer.gstin.trim().toUpperCase() : '';
-    const pos = inv.customer?.stateCode || sellerStateCode;
+    const pos = String(inv.customer?.stateCode || sellerStateCode).padStart(2, '0');
     const isInterState = String(pos) !== String(sellerStateCode);
     const inum = inv.invoiceNumber || 'INV-001';
     const idt = formatGstDate(inv.invoiceDate);
+    const rchrg = inv.reverseCharge ? 'Y' : 'N';
 
     // 1. Credit / Debit Notes
     if (invType === 'CREDIT_NOTE' || invType === 'DEBIT_NOTE') {
@@ -84,13 +86,14 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
           idt: origIdt,
           val: invTotal,
           pos,
-          rchrg: 'N',
+          rchrg,
           inv_typ: 'R',
           itms
         });
       } else {
+        const isB2cl = isInterState && invTotal > 100000;
         cdnurList.push({
-          typ: 'B2CL',
+          typ: isB2cl ? 'B2CL' : 'B2CS',
           ntty,
           nt_num: inum,
           nt_dt: idt,
@@ -98,7 +101,7 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
           idt: origIdt,
           val: invTotal,
           pos,
-          rchrg: 'N',
+          rchrg,
           itms
         });
       }
@@ -159,12 +162,38 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
         idt,
         val: invTotal,
         pos,
-        rchrg: 'N',
+        rchrg,
         inv_typ: 'R',
         itms
       });
     } 
-    // 4. B2C Small Supplies (Unregistered Customers)
+    // 4. B2C Large Supplies (Unregistered Customers, Inter-state > Rs 1,00,000 threshold)
+    else if (isInterState && invTotal > 100000) {
+      if (!b2clMap[pos]) b2clMap[pos] = [];
+
+      const itms = (inv.items || []).map((it, idx) => {
+        const rate = parseFloat(it.gstRate) || 0;
+        const txval = parseFloat(it.taxableValue) || 0;
+        const taxAmt = Math.round(txval * (rate / 100) * 100) / 100;
+        return {
+          num: idx + 1,
+          itm_det: {
+            rt: rate,
+            txval: txval,
+            iamt: taxAmt,
+            csamt: 0
+          }
+        };
+      });
+
+      b2clMap[pos].push({
+        inum,
+        idt,
+        val: invTotal,
+        itms
+      });
+    }
+    // 5. B2C Small Supplies (Unregistered Customers, Intra-state OR Inter-state <= Rs 1,00,000)
     else {
       (inv.items || []).forEach(it => {
         const rate = parseFloat(it.gstRate) || 0;
@@ -196,7 +225,7 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
       });
     }
 
-    // 5. Aggregate HSN Summary (Table 12)
+    // 6. Aggregate HSN Summary (Table 12 - unique by HSN, UQC, and Rate)
     (inv.items || []).forEach(it => {
       const hsn = (it.hsnCode || '9999').trim();
       const desc = it.name || 'Goods/Services';
@@ -206,12 +235,14 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
       const txval = parseFloat(it.taxableValue) || 0;
       const taxAmt = Math.round(txval * (rate / 100) * 100) / 100;
       const totalVal = txval + taxAmt;
+      const hsnKey = `${hsn}_${uqc}_${rate}`;
 
-      if (!hsnMap[hsn]) {
-        hsnMap[hsn] = {
+      if (!hsnMap[hsnKey]) {
+        hsnMap[hsnKey] = {
           hsn_sc: hsn,
           desc,
           uqc,
+          rt: rate,
           qty: 0,
           val: 0,
           txval: 0,
@@ -221,15 +252,14 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
           csamt: 0
         };
       }
-
-      hsnMap[hsn].qty += qty;
-      hsnMap[hsn].val += totalVal;
-      hsnMap[hsn].txval += txval;
+      hsnMap[hsnKey].qty += qty;
+      hsnMap[hsnKey].val += totalVal;
+      hsnMap[hsnKey].txval += txval;
       if (isInterState) {
-        hsnMap[hsn].iamt += taxAmt;
+        hsnMap[hsnKey].iamt += taxAmt;
       } else {
-        hsnMap[hsn].camt += Math.round((taxAmt / 2) * 100) / 100;
-        hsnMap[hsn].samt += Math.round((taxAmt / 2) * 100) / 100;
+        hsnMap[hsnKey].camt += Math.round((taxAmt / 2) * 100) / 100;
+        hsnMap[hsnKey].samt += Math.round((taxAmt / 2) * 100) / 100;
       }
     });
   });
@@ -244,6 +274,10 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
       ctin,
       inv: b2bMap[ctin]
     })),
+    b2cl: Object.keys(b2clMap).map(pos => ({
+      pos,
+      inv: b2clMap[pos]
+    })),
     b2cs: Object.values(b2csMap).map(row => ({
       ...row,
       txval: Math.round(row.txval * 100) / 100,
@@ -257,6 +291,7 @@ export function generateGstr1Json(invoices = [], business = {}, filingPeriod = '
         hsn_sc: row.hsn_sc,
         desc: row.desc,
         uqc: row.uqc,
+        rt: row.rt,
         qty: row.qty,
         val: Math.round(row.val * 100) / 100,
         txval: Math.round(row.txval * 100) / 100,
@@ -346,17 +381,18 @@ export function generateB2bCsv(invoices = []) {
 
   const rows = [];
   invoices
-    .filter(inv => inv.customer?.gstin && inv.customer.gstin.length === 15)
+    .filter(inv => inv.customer?.gstin && inv.customer.gstin.trim().length === 15)
     .forEach(inv => {
+      const rchrg = inv.reverseCharge ? '"Y"' : '"N"';
       (inv.items || []).forEach(it => {
         rows.push([
-          `"${inv.customer.gstin}"`,
+          `"${inv.customer.gstin.trim().toUpperCase()}"`,
           `"${(inv.customer.name || '').replace(/"/g, '""')}"`,
           `"${inv.invoiceNumber}"`,
           `"${formatGstDate(inv.invoiceDate)}"`,
           parseFloat(inv.grandTotal || 0).toFixed(2),
-          `"${inv.customer.stateCode || '27'}-${inv.customer.stateName || 'Maharashtra'}"`,
-          '"N"',
+          `"${String(inv.customer.stateCode || '27').padStart(2, '0')}-${inv.customer.stateName || 'Maharashtra'}"`,
+          rchrg,
           '"Regular"',
           parseFloat(it.gstRate || 0),
           parseFloat(it.taxableValue || 0).toFixed(2),
@@ -369,17 +405,19 @@ export function generateB2bCsv(invoices = []) {
 }
 
 /**
- * Generate CSV for HSN Summary Table
+ * Generate CSV for HSN Summary Table (Table 12)
  */
 export function generateHsnCsv(invoices = [], business = {}) {
-  const sellerStateCode = business.stateCode || '27';
+  const sellerStateCode = String(business.stateCode || '27').padStart(2, '0');
   const headers = [
+    'Category',
     'HSN',
     'Description',
     'UQC',
     'Total Quantity',
     'Total Value',
     'Taxable Value',
+    'Rate (%)',
     'Integrated Tax Amount',
     'Central Tax Amount',
     'State/UT Tax Amount',
@@ -388,8 +426,9 @@ export function generateHsnCsv(invoices = [], business = {}) {
 
   const hsnMap = {};
   invoices.forEach(inv => {
-    const pos = inv.customer?.stateCode || sellerStateCode;
+    const pos = String(inv.customer?.stateCode || sellerStateCode).padStart(2, '0');
     const isInterState = String(pos) !== String(sellerStateCode);
+    const category = inv.customer?.gstin && inv.customer.gstin.trim().length === 15 ? 'B2B' : 'B2C';
 
     (inv.items || []).forEach(it => {
       const hsn = (it.hsnCode || '9999').trim();
@@ -400,30 +439,33 @@ export function generateHsnCsv(invoices = [], business = {}) {
       const txval = parseFloat(it.taxableValue) || 0;
       const taxAmt = Math.round(txval * (rate / 100) * 100) / 100;
       const totalVal = txval + taxAmt;
+      const key = `${category}_${hsn}_${uqc}_${rate}`;
 
-      if (!hsnMap[hsn]) {
-        hsnMap[hsn] = { hsn, desc, uqc, qty: 0, val: 0, txval: 0, iamt: 0, camt: 0, samt: 0 };
+      if (!hsnMap[key]) {
+        hsnMap[key] = { category, hsn, desc, uqc, rt: rate, qty: 0, val: 0, txval: 0, iamt: 0, camt: 0, samt: 0 };
       }
 
-      hsnMap[hsn].qty += qty;
-      hsnMap[hsn].val += totalVal;
-      hsnMap[hsn].txval += txval;
+      hsnMap[key].qty += qty;
+      hsnMap[key].val += totalVal;
+      hsnMap[key].txval += txval;
       if (isInterState) {
-        hsnMap[hsn].iamt += taxAmt;
+        hsnMap[key].iamt += taxAmt;
       } else {
-        hsnMap[hsn].camt += Math.round((taxAmt / 2) * 100) / 100;
-        hsnMap[hsn].samt += Math.round((taxAmt / 2) * 100) / 100;
+        hsnMap[key].camt += Math.round((taxAmt / 2) * 100) / 100;
+        hsnMap[key].samt += Math.round((taxAmt / 2) * 100) / 100;
       }
     });
   });
 
   const rows = Object.values(hsnMap).map(row => [
+    `"${row.category}"`,
     `"${row.hsn}"`,
     `"${row.desc}"`,
     `"${row.uqc}"`,
     row.qty,
     row.val.toFixed(2),
     row.txval.toFixed(2),
+    row.rt,
     row.iamt.toFixed(2),
     row.camt.toFixed(2),
     row.samt.toFixed(2),

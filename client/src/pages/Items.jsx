@@ -1045,8 +1045,10 @@ export default function Items() {
                   onChange={(e) => setGstRate(Number(e.target.value))}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:border-indigo-500"
                 >
-                  {GST_RATES.map(r => (
-                    <option key={r} value={r}>{r}% GST</option>
+                  {(!GST_RATES.includes(gstRate) ? [gstRate, ...GST_RATES].sort((a,b)=>a-b) : GST_RATES).map(r => (
+                    <option key={r} value={r}>
+                      {r}% GST {(r === 12 || r === 28) ? '(Legacy)' : (!GST_RATES.includes(r) ? '(Custom)' : '')}
+                    </option>
                   ))}
                 </select>
               </div>

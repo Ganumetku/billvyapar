@@ -1,6 +1,6 @@
 /**
- * Official NIC E-Way Bill JSON Generator for ewaybillgst.gov.in
- * Formats invoices into the official Government of India bulk E-Way Bill generation schema (v1.0.0621).
+ * E-Way Bill JSON Generator
+ * Formats invoices for bulk E-Way Bill generation (format v1.0.0621).
  */
 
 // Helper to format date into DD/MM/YYYY required by NIC E-Way Bill portal
