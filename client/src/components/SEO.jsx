@@ -34,13 +34,7 @@ const DEFAULT_SCHEMA = {
       "@type": "Organization",
       "name": "GSTBillo",
       "url": "https://gstbillo.com",
-      "logo": `${SITE_URL}/og-image.png`,
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "email": "developertechx@gmail.com",
-        "contactType": "customer support",
-        "areaServed": "IN"
-      }
+      "logo": `${SITE_URL}/og-image.png`
     }
   ]
 };

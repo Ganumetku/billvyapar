@@ -227,7 +227,7 @@ export default function Landing() {
         guestNotice: "Important Notice for Guests: Bills created without an account are stored directly in your local browser storage. Clearing your browser cookies or cache will erase them. Create a free account in 30 seconds to back up your records permanently in our secure database.",
         supportTitle: "Customer & Technical Support",
         supportDesc: "Our team is available to assist you with printer configuration, GST rate slabs, and counter billing workflows.",
-        email: "developertechx@gmail.com",
+        email: "",
         storageTitle: "Data Storage & Privacy Standards",
         storageDesc: "Guest bills remain strictly in your browser storage. Registered accounts are protected with row-level database encryption and backed up continuously.",
         legalTitle: "Regulatory Compliance",
@@ -406,7 +406,7 @@ export default function Landing() {
         guestNotice: "गेस्ट यूज़र्स के लिए महत्वपूर्ण सूचना: बिना खाते के बने बिल केवल आपके इस डिवाइस के ब्राउज़र में रहते हैं। ब्राउज़र डेटा साफ़ करने पर वे हट सकते हैं। अपने बिलों को सुरक्षित रखने के लिए 30 सेकंड में मुफ्त खाता बना लें।",
         supportTitle: "ग्राहक एवं तकनीकी सहायता",
         supportDesc: "प्रिंटर सेटअप, जीएसटी दर या काउंटर बिलिंग में किसी भी सहायता के लिए हमारी टीम तत्पर है।",
-        email: "developertechx@gmail.com",
+        email: "",
         storageTitle: "डेटा स्टोरेज एवं सुरक्षा मानक",
         storageDesc: "गेस्ट डेटा केवल आपके ब्राउज़र में रहता है। रजिस्टर्ड खाते सुरक्षित डेटाबेस एन्क्रिप्शन द्वारा सुरक्षित रहते हैं।",
         legalTitle: "कानूनी अनुपालन",
@@ -448,13 +448,7 @@ export default function Landing() {
         "@type": "Organization",
         "name": "GSTBillo",
         "url": "https://gstbillo.com",
-        "logo": "https://gstbillo.com/og-image.png",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "email": "developertechx@gmail.com",
-          "contactType": "customer support",
-          "areaServed": "IN"
-        }
+        "logo": "https://gstbillo.com/og-image.png"
       },
       {
         "@type": "BreadcrumbList",
@@ -876,12 +870,14 @@ export default function Landing() {
                 {t.trustSection.supportDesc}
               </p>
               <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
-                <div>
-                  <span className="text-slate-500 block text-[10px] font-bold uppercase">Official Email</span>
-                  <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline break-all">
-                    {t.trustSection.email}
-                  </a>
-                </div>
+                {t.trustSection.email ? (
+                  <div>
+                    <span className="text-slate-500 block text-[10px] font-bold uppercase">Official Email</span>
+                    <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline break-all">
+                      {t.trustSection.email}
+                    </a>
+                  </div>
+                ) : null}
                 <div>
                   <span className="text-slate-500 block text-[10px] font-bold uppercase">Help Desk</span>
                   <Link to="/support" className="text-blue-700 font-semibold hover:underline flex items-center gap-1">
@@ -955,84 +951,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
-      {/* Clean Structured Trust Footer */}
-      <footer className="bg-white text-slate-600 text-xs py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-          
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-            
-            {/* Column 1: Brand Info */}
-            <div className="col-span-2 space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded bg-blue-700 flex items-center justify-center text-white font-black text-xs shadow-xs">
-                  GB
-                </div>
-                <span className="font-extrabold text-slate-900 text-base tracking-tight">
-                  GSTBillo
-                </span>
-                <span className="text-[10px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded border border-blue-200">
-                  Free
-                </span>
-              </div>
-              <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
-                Fast, professional GST and Non-GST invoice maker for Indian retailers, shopkeepers, distributors, and freelancers.
-              </p>
-              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
-                <span>Made in India • Compliant with Indian GST Rule 46</span>
-              </div>
-            </div>
-
-            {/* Column 2: Product */}
-            <div className="space-y-2.5">
-              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Product</div>
-              <ul className="space-y-2">
-                <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Create New Bill</Link></li>
-                <li><a href="#features" className="hover:text-blue-700 transition-colors">Features</a></li>
-                <li><a href="#how-it-works" className="hover:text-blue-700 transition-colors">How It Works</a></li>
-                <li><a href="#templates" className="hover:text-blue-700 transition-colors">Bill Templates</a></li>
-                <li><a href="#faq" className="hover:text-blue-700 transition-colors">FAQ</a></li>
-              </ul>
-            </div>
-
-            {/* Column 3: Free Tools & Guides (Only Valid Routes) */}
-            <div className="space-y-2.5">
-              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Free Tools &amp; Guides</div>
-              <ul className="space-y-2">
-                <li><Link to="/gst-bill-kaise-banaye" className="hover:text-blue-700 transition-colors">GST Bill Kaise Banaye</Link></li>
-                <li><Link to="/vyapar-alternative-free" className="hover:text-blue-700 transition-colors">Free Vyapar Alternative</Link></li>
-                <li><Link to="/gst-invoice-format" className="hover:text-blue-700 transition-colors">GST Invoice Format (Rule 46)</Link></li>
-                <li><Link to="/free-billing-software-for-shop" className="hover:text-blue-700 transition-colors">Shop Billing Software</Link></li>
-                <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Free Invoice Generator</Link></li>
-              </ul>
-            </div>
-
-            {/* Column 4: Legal & Support */}
-            <div className="space-y-2.5">
-              <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Legal &amp; Support</div>
-              <ul className="space-y-2">
-                <li><Link to="/privacy-policy" className="hover:text-blue-700 transition-colors">Privacy Policy</Link></li>
-                <li><Link to="/terms-of-use" className="hover:text-blue-700 transition-colors">Terms of Use</Link></li>
-                <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
-                <li><Link to="/contact" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
-                <li><a href="mailto:developertechx@gmail.com" className="text-blue-700 font-semibold hover:underline break-all">developertechx@gmail.com</a></li>
-              </ul>
-            </div>
-
-          </div>
-
-          <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
-            <div>
-              © 2026 GSTBillo. Free GST Bill Maker &amp; Invoice Generator. All rights reserved.
-            </div>
-            <div>
-              Made for Indian Retailers, Shopkeepers &amp; Small Businesses
-            </div>
-          </div>
-
-        </div>
-      </footer>
 
     </div>
   );

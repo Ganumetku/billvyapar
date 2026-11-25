@@ -24,7 +24,7 @@ import {
 export default function ContactSupport() {
   const auth = useAuth() || {};
   const user = auth.user || auth.currentUser;
-  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'developertechx@gmail.com';
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || '';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -209,7 +209,7 @@ export default function ContactSupport() {
               <MessageSquare className="w-5 h-5 text-indigo-600" /> Send Support Message
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Please provide details about your query. The information will be delivered to <strong className="text-slate-800">{supportEmail}</strong>.
+              Please provide details about your query. The information will be delivered to {supportEmail ? <strong className="text-slate-800">{supportEmail}</strong> : 'our support team'}.
             </p>
           </div>
 
@@ -221,7 +221,7 @@ export default function ContactSupport() {
                 <div className="space-y-1">
                   <h4 className="font-extrabold text-base text-emerald-900">Support Request Sent Successfully!</h4>
                   <p className="text-xs text-emerald-700 leading-relaxed">
-                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been logged. Details have been dispatched to <strong>{supportEmail}</strong>. We will get back to you shortly!
+                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been logged. {supportEmail ? <>Details have been dispatched to <strong>{supportEmail}</strong>. </> : ''}We will get back to you shortly!
                   </p>
                 </div>
               </div>
@@ -233,12 +233,14 @@ export default function ContactSupport() {
                 >
                   Submit Another Ticket
                 </button>
-                <a
-                  href="mailto:{supportEmail}"
-                  className="text-xs font-bold text-emerald-700 underline hover:text-emerald-900"
-                >
-                  Email Directly
-                </a>
+                {supportEmail ? (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="text-xs font-bold text-emerald-700 underline hover:text-emerald-900"
+                  >
+                    Email Directly
+                  </a>
+                ) : null}
               </div>
             </div>
           )}

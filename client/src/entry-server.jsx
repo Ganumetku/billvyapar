@@ -43,13 +43,7 @@ export const routesConfig = {
           "@type": "Organization",
           "name": "GSTBillo",
           "url": "https://gstbillo.com",
-          "logo": "https://gstbillo.com/og-image.png",
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "email": "developertechx@gmail.com",
-            "contactType": "customer support",
-            "areaServed": "IN"
-          }
+          "logo": "https://gstbillo.com/og-image.png"
         },
         {
           "@type": "BreadcrumbList",
@@ -414,7 +408,7 @@ export const routesConfig = {
   },
   '/support': {
     title: 'Contact Support & Help | GSTBillo',
-    description: 'Customer support, email and WhatsApp help for GSTBillo free invoice generator. Contact developertechx@gmail.com.',
+    description: 'Customer support and WhatsApp help for GSTBillo free GST invoice generator.',
     canonical: 'https://gstbillo.com/support',
     component: ContactSupport
   }

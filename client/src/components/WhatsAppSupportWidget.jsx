@@ -72,13 +72,14 @@ export default function WhatsAppSupportWidget() {
         </div>
       )}
 
-      {/* Floating Pill Button */}
+      {/* Floating Action Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-200/80 active:scale-95 transition-all"
+        className="flex items-center justify-center gap-2 p-2.5 sm:px-3.5 sm:py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-200/80 active:scale-95 transition-all w-11 h-11 sm:w-auto sm:h-auto"
         title="Chat on WhatsApp"
+        aria-label="Chat on WhatsApp"
       >
-        <MessageCircle className="w-5 h-5 fill-white stroke-none" />
+        <MessageCircle className="w-5 h-5 fill-white stroke-none shrink-0" />
         <span className="hidden sm:inline">WhatsApp Support</span>
       </button>
     </div>
