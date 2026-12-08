@@ -38,11 +38,11 @@ async function prerender() {
     if (metadata.title) {
       pageHtml = pageHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${metadata.title}</title>`);
       pageHtml = pageHtml.replace(
-        /<meta property="og:title" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+property="og:title"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta property="og:title" content="${metadata.title}" />`
       );
       pageHtml = pageHtml.replace(
-        /<meta name="twitter:title" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta name="twitter:title" content="${metadata.title}" />`
       );
     }
@@ -50,28 +50,32 @@ async function prerender() {
     // 3. Replace Meta Description
     if (metadata.description) {
       pageHtml = pageHtml.replace(
-        /<meta name="description" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta name="description" content="${metadata.description}" />`
       );
       pageHtml = pageHtml.replace(
-        /<meta property="og:description" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta property="og:description" content="${metadata.description}" />`
       );
       pageHtml = pageHtml.replace(
-        /<meta name="twitter:description" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta name="twitter:description" content="${metadata.description}" />`
       );
     }
 
-    // 4. Replace Canonical URL & og:url
+    // 4. Replace Canonical URL, og:url & twitter:url
     if (metadata.canonical) {
       pageHtml = pageHtml.replace(
-        /<link rel="canonical" href="[\s\S]*?"\s*\/?>/i,
+        /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
         `<link rel="canonical" href="${metadata.canonical}" />`
       );
       pageHtml = pageHtml.replace(
-        /<meta property="og:url" content="[\s\S]*?"\s*\/?>/i,
+        /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
         `<meta property="og:url" content="${metadata.canonical}" />`
+      );
+      pageHtml = pageHtml.replace(
+        /<meta\s+name="twitter:url"\s+content="[\s\S]*?"\s*\/?>/i,
+        `<meta name="twitter:url" content="${metadata.canonical}" />`
       );
     }
 

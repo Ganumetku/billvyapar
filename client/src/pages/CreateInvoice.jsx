@@ -663,8 +663,8 @@ export default function CreateInvoice() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6 text-slate-900 font-sans pb-24 lg:pb-12">
       <SEO 
-        title="Create GST Bill Online - 20-Sec Fast Billing | GSTBillo" 
-        description="Fast 20-second online GST bill maker with real-time live invoice preview and WhatsApp 1-click sharing. 100% Free."
+        title="Free Online GST Bill Generator (20-Sec Maker) | GSTBillo" 
+        description="Generate free GST tax invoices & Non-GST cash memos online without signup. Auto CGST/SGST/IGST, UPI QR code, A4 PDF, thermal print & WhatsApp share."
         canonicalUrl="https://gstbillo.com/invoices/new"
       />
 

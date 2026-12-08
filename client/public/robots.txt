@@ -2,25 +2,26 @@
 User-agent: *
 Allow: /
 Allow: /invoices/new
-Allow: /invoice-generator
 Allow: /gst-bill-kaise-banaye
 Allow: /vyapar-alternative-free
 Allow: /gst-invoice-format
 Allow: /free-billing-software-for-shop
-Allow: /signup
-Allow: /login
+Allow: /support
 Allow: /privacy-policy
 Allow: /terms-of-use
-Allow: /support
-Allow: /contact
 
-# Disallow private user workspace & backend APIs
+# Disallow private user workspace & backend APIs (without trailing slash so exact paths are also blocked)
 Disallow: /api/
-Disallow: /customers/
-Disallow: /items/
-Disallow: /reports/
+Disallow: /invoices
+Disallow: /customers
+Disallow: /parties
+Disallow: /clients
+Disallow: /items
+Disallow: /inventory
+Disallow: /reports
 Disallow: /profile
 Disallow: /admin
+Disallow: /subscription
 
 # Sitemap directive
 Sitemap: https://gstbillo.com/sitemap.xml

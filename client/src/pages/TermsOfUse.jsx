@@ -6,9 +6,8 @@ export default function TermsOfUse() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <SEO 
-        title="Terms of Use - GSTBillo GST Bill Maker"
-        description="Terms of service and user agreement for using GSTBillo GST billing platform in India."
-        keywords="GSTBillo terms of use, GST software terms, billing SaaS agreement"
+        title="Terms of Use | GSTBillo Free GST Billing"
+        description="Terms and conditions for using GSTBillo free GST billing and invoice generator platform."
         canonicalUrl="https://gstbillo.com/terms-of-use"
       />
       

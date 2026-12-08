@@ -9,9 +9,22 @@ export default {
       });
     }
 
-    // Direct alias for invoice generator (Vyapar competitor keyword slug)
-    if (url.pathname === '/invoice-generator') {
-      return Response.redirect(`${url.origin}/invoices/new`, 301);
+    // Canonical 301 redirects to eliminate duplicate/dead URLs in Google Search
+    const redirects = {
+      '/invoice-generator': '/invoices/new',
+      '/invoice-generator/': '/invoices/new',
+      '/invoice-templates': '/gst-invoice-format',
+      '/invoice-templates/': '/gst-invoice-format',
+      '/contact': '/support',
+      '/contact/': '/support',
+      '/about': '/',
+      '/about/': '/',
+      '/landing': '/',
+      '/landing/': '/'
+    };
+
+    if (redirects[url.pathname]) {
+      return Response.redirect(`${url.origin}${redirects[url.pathname]}`, 301);
     }
 
     const response = await env.ASSETS.fetch(request);

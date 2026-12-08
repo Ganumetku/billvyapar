@@ -15,6 +15,7 @@ import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
+import NotFound from './pages/NotFound';
 
 // Code-split heavy interactive and protected workspace pages
 const CreateInvoice = lazy(() => import('./pages/CreateInvoice'));
@@ -46,22 +47,23 @@ export default function App() {
               <Routes>
                 {/* Homepage for logged-out visitors is Landing; for logged-in users is Dashboard */}
                 <Route path="/" element={<HomeRoute />} />
-                <Route path="/landing" element={<Landing />} />
+                <Route path="/landing" element={<Navigate to="/" replace />} />
 
                 {/* High-Intent Keyword Landing Pages */}
                 <Route path="/gst-bill-kaise-banaye" element={<GstBillKaiseBanaye />} />
                 <Route path="/vyapar-alternative-free" element={<VyaparAlternativeFree />} />
                 <Route path="/gst-invoice-format" element={<GstInvoiceFormat />} />
+                <Route path="/invoice-templates" element={<Navigate to="/gst-invoice-format" replace />} />
                 <Route path="/free-billing-software-for-shop" element={<FreeBillingSoftwareForShop />} />
 
                 {/* Instant Guest Billing Routes */}
                 <Route path="/invoices/new" element={<CreateInvoice />} />
-                <Route path="/invoice-generator" element={<CreateInvoice />} />
+                <Route path="/invoice-generator" element={<Navigate to="/invoices/new" replace />} />
 
                 {/* Public Policy & Support Pages */}
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms-of-use" element={<TermsOfUse />} />
-                <Route path="/contact" element={<ContactSupport />} />
+                <Route path="/contact" element={<Navigate to="/support" replace />} />
                 <Route path="/support" element={<ContactSupport />} />
 
                 {/* Auth Routes */}
@@ -144,8 +146,8 @@ export default function App() {
                   } 
                 />
 
-                {/* Catch-all redirect */}
-                <Route path="*" element={<Navigate to="/" replace />} />
+                {/* Catch-all 404 with noindex to prevent soft-404 indexing */}
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
           </main>

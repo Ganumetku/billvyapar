@@ -55,8 +55,8 @@ export default function Signup() {
       <SEO 
         title="Create Free Business Account - GSTBillo GST Bill Maker"
         description="Register for GSTBillo's free online GST invoice generator and billing software. Start creating professional tax invoices in under 20 seconds."
-        keywords="GST bill maker, free GST bill kaise banaye, online invoice maker, register GST billing app"
         canonicalUrl="https://gstbillo.com/signup"
+        noindex={true}
       />
 
       <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import RelatedGuides from '../components/RelatedGuides';
 import { 
   ArrowRight, 
   Check, 
@@ -23,7 +24,7 @@ export default function GstInvoiceFormat() {
 
   const mandatoryFields = [
     { num: 1, title: "Supplier Name, Address & GSTIN", desc: "Aapki dukaan ya company ka poora naam, physical address aur 15-digit GSTIN number." },
-    { num: 2, title: "Consecutive Invoice Number", desc: "Unique serial number jo ek financial year ke liye specific ho (max 16 characters, alphanumeric)." },
+    { num: 2, title: "Consecutive Invoice Number — Rule 46(b)", desc: "Under Rule 46(b) of the CGST Rules, 2017, every tax invoice must have a consecutive serial number not exceeding 16 characters, unique for a financial year (alphabets, numerals, '-' or '/')." },
     { num: 3, title: "Invoice Issue Date", desc: "Bill banne ki exact date." },
     { num: 4, title: "Recipient Name & Address", desc: "Customer ya buyer ka naam aur pata (B2B aur B2C dono ke liye)." },
     { num: 5, title: "Recipient GSTIN / UIN", desc: "Agar customer GST registered hai, toh unka GSTIN Input Tax Credit (ITC) claim karne ke liye anivarya hai." },
@@ -107,8 +108,8 @@ export default function GstInvoiceFormat() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="GST Invoice Format (Rule 46 Checklist) | GSTBillo"
-        description="GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create tax invoices with the Rule 46 fields online."
+        title="GST Invoice Format (Rule 46) & Bill Templates | GSTBillo"
+        description="Complete GST invoice format under Rule 46 of CGST Rules, 2017 (including Rule 46(b) serial number). Compare Excel, Word, bill book & free online templates."
         canonicalUrl="https://gstbillo.com/gst-invoice-format"
         schemaData={pageSchema}
       />
@@ -132,10 +133,10 @@ export default function GstInvoiceFormat() {
             <span>Rule 46 CGST Rules Compliant | Free Generator</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight mb-4">
-            GST Invoice Format in India: 16 Mandatory Rules & Online Generator
+            GST Invoice Format in India: Rule 46 Checklist &amp; Free Templates
           </h1>
           <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
-            Indian GST Kanoon (Rule 46) ke anusaar banaye gaye sahi bill format ke sabhi 16 niyam samjhein. GSTBillo par aap bina Excel template ke 20 second me auto-calculated bill bana sakte hain.
+            Complete guide to the official GST tax invoice format under Rule 46 of the CGST Rules, 2017 (including Rule 46(b) consecutive serial number). Skip fragile Excel or Word templates and generate compliant A4 PDF or thermal GST bills online in 20 seconds.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -189,6 +190,36 @@ export default function GstInvoiceFormat() {
           </div>
           <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded text-xs text-blue-900">
             <strong>Kanooni Jankari:</strong> Agar bill par HSN code, correct tax split ya valid GSTIN missing hota hai, toh customer ko Input Tax Credit (ITC) claim karne me dikkat aati hai aur invoice invalid mana ja sakta hai.
+          </div>
+        </section>
+
+        {/* Excel / Word / Handwritten vs Online Format Comparison */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-sm">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+            Excel, Word &amp; Handwritten Bill Book vs. Online GST Bill Format
+          </h2>
+          <p className="text-sm text-slate-600 mb-5 leading-relaxed">
+            Many businesses start with a Word GST bill format, an invoice format in Excel with GST formulas, or a handwritten GST bill book. Compare the options before choosing your daily billing workflow:
+          </p>
+          <div className="grid sm:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded border border-slate-200 bg-slate-50 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Word &amp; Handwritten Bill Book</h3>
+              <p className="text-slate-600 leading-relaxed">
+                Simple to start, but requires manual CGST/SGST/IGST math, manual rounding, and carries risk of duplicate Rule 46(b) invoice numbers.
+              </p>
+            </div>
+            <div className="p-4 rounded border border-slate-200 bg-slate-50 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Excel GST Invoice Format</h3>
+              <p className="text-slate-600 leading-relaxed">
+                Good for desktop use, but spreadsheet formulas break easily on mobile and do not generate dynamic UPI payment QR codes or 2-inch thermal slips.
+              </p>
+            </div>
+            <div className="p-4 rounded border border-blue-200 bg-blue-50/50 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">GSTBillo Online Format</h3>
+              <p className="text-slate-700 leading-relaxed">
+                Auto-formats all 16 Rule 46 fields, calculates taxes accurately, adds a scan-to-pay UPI QR code, and exports clean PDFs with zero watermark.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -275,6 +306,8 @@ export default function GstInvoiceFormat() {
             })}
           </div>
         </section>
+
+        <RelatedGuides currentPath="/gst-invoice-format" />
 
         {/* Final CTA Bar */}
         <section className="bg-blue-700 text-white rounded p-6 sm:p-8 text-center">

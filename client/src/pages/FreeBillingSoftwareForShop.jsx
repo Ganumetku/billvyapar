@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import RelatedGuides from '../components/RelatedGuides';
 import { 
   ArrowRight, 
   Check, 
@@ -129,8 +130,8 @@ export default function FreeBillingSoftwareForShop() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="Free Billing Software for Retail Shop & Dukaan | GSTBillo"
-        description="Best free billing software for retail shops in India. Fast barcode billing, thermal printer support, UPI QR payment, and WhatsApp invoice sharing."
+        title="Free Billing Software for Retail Shop & Kirana | GSTBillo"
+        description="Free billing software for retail shops, kirana & dukaan in India. Make GST/Non-GST bills in 20 sec, 2-inch thermal print, UPI QR & WhatsApp bill share."
         canonicalUrl="https://gstbillo.com/free-billing-software-for-shop"
         schemaData={pageSchema}
       />
@@ -283,6 +284,8 @@ export default function FreeBillingSoftwareForShop() {
             })}
           </div>
         </section>
+
+        <RelatedGuides currentPath="/free-billing-software-for-shop" />
 
         {/* Final CTA Bar */}
         <section className="bg-blue-700 text-white rounded p-6 sm:p-8 text-center">

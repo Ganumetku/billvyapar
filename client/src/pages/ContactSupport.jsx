@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import SEO from '../components/SEO';
 import { 
   Headphones, 
   Mail, 
@@ -117,8 +118,10 @@ export default function ContactSupport() {
 
   const faqs = [
     {
-      q: "How fast will support respond to my email?",
-      a: "Our dedicated support team reviews all inquiries sent to {supportEmail} within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
+      q: "How fast will support respond to my inquiry?",
+      a: supportEmail
+        ? `Our dedicated support team reviews all inquiries sent to ${supportEmail} within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers.`
+        : "Our dedicated support team reviews all support tickets submitted here within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
     },
     {
       q: "How do I upgrade to GSTBillo Pro Unlimited?",
@@ -136,6 +139,11 @@ export default function ContactSupport() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
+      <SEO
+        title="Contact Support & Help | GSTBillo"
+        description="Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help."
+        canonicalUrl="https://gstbillo.com/support"
+      />
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* Header Banner */}
@@ -143,13 +151,16 @@ export default function ContactSupport() {
           <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none" />
           <div className="relative z-10 space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide text-indigo-100">
-              <Headphones className="w-4 h-4 text-amber-300" /> 24/7 Dedicated Customer Care
+              <Headphones className="w-4 h-4 text-amber-300" /> Dedicated Customer Care
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               How can we help you today?
             </h1>
             <p className="text-indigo-100 text-sm sm:text-base leading-relaxed">
-              Have a question about GST billing, your subscription, or technical support? Fill out the form below or email us directly at <span className="font-bold underline decoration-amber-400 underline-offset-4 text-white">{supportEmail}</span>.
+              Have a question about GST billing, thermal printing, or your account? Fill out the support form below
+              {supportEmail ? (
+                <> or email us directly at <span className="font-bold underline decoration-amber-400 underline-offset-4 text-white">{supportEmail}</span></>
+              ) : null}.
             </p>
           </div>
         </div>
@@ -161,16 +172,29 @@ export default function ContactSupport() {
               <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
                 <Mail className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Official Support Email</h3>
-              <p className="text-xs text-slate-500">Send us a direct email anytime</p>
-              <p className="font-bold text-indigo-600 text-sm break-all">{supportEmail}</p>
+              <h3 className="font-bold text-slate-900 text-base">Support Ticket Desk</h3>
+              <p className="text-xs text-slate-500">
+                {supportEmail ? 'Send us a direct email anytime' : 'Submit your question using the ticket form below'}
+              </p>
+              {supportEmail ? (
+                <p className="font-bold text-indigo-600 text-sm break-all">{supportEmail}</p>
+              ) : null}
             </div>
-            <a 
-              href={`mailto:${supportEmail}?subject=GSTBillo%20Support%20Inquiry`}
-              className="inline-flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition-colors"
-            >
-              <Send className="w-3.5 h-3.5" /> Send Direct Email
-            </a>
+            {supportEmail ? (
+              <a 
+                href={`mailto:${supportEmail}?subject=GSTBillo%20Support%20Inquiry`}
+                className="inline-flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition-colors"
+              >
+                <Send className="w-3.5 h-3.5" /> Send Direct Email
+              </a>
+            ) : (
+              <a 
+                href="#support-form"
+                className="inline-flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition-colors"
+              >
+                <Send className="w-3.5 h-3.5" /> Open Ticket Form
+              </a>
+            )}
           </div>
 
           <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4">
@@ -203,7 +227,7 @@ export default function ContactSupport() {
         </div>
 
         {/* Contact Form Section */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-lg p-6 sm:p-10 space-y-6">
+        <div id="support-form" className="bg-white rounded-3xl border border-slate-200/80 shadow-lg p-6 sm:p-10 space-y-6">
           <div className="border-b border-slate-100 pb-5">
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-indigo-600" /> Send Support Message
@@ -361,7 +385,11 @@ export default function ContactSupport() {
               {/* Submit Button */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-slate-400 font-medium">
-                  Support details will be sent directly to <strong className="text-slate-600">{supportEmail}</strong>
+                  {supportEmail ? (
+                    <>Support details will be sent directly to <strong className="text-slate-600">{supportEmail}</strong></>
+                  ) : (
+                    <>Your ticket is logged securely with our support desk.</>
+                  )}
                 </p>
                 <button
                   type="submit"

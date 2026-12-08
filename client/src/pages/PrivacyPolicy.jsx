@@ -6,9 +6,8 @@ export default function PrivacyPolicy() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <SEO 
-        title="Privacy Policy - GSTBillo GST Bill Maker"
-        description="Learn how GSTBillo protects Indian business data with Supabase Row-Level Security (RLS), end-to-end multi-tenant isolation, and DPDP Act 2023 compliance."
-        keywords="GSTBillo privacy policy, GST data protection, business billing security, DPDP Act 2023 compliance"
+        title="Privacy Policy | GSTBillo Free GST Billing"
+        description="Privacy policy and user data storage protection standards for GSTBillo free GST invoice generator."
         canonicalUrl="https://gstbillo.com/privacy-policy"
       />
       

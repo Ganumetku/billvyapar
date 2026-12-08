@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import RelatedGuides from '../components/RelatedGuides';
 import { 
   ArrowRight, 
   Check, 
@@ -113,6 +114,10 @@ export default function GstBillKaiseBanaye() {
     {
       question: "Can I print bills on a small thermal receipt printer?",
       answer: "Yes. GSTBillo supports standard full-page A4 printouts as well as 2-inch (58mm) and 3-inch (80mm) POS thermal receipts suitable for retail counters and kirana shops."
+    },
+    {
+      question: "Can I make a handwritten or manual GST bill in a bill book?",
+      answer: "Yes, handwritten GST invoices in a pre-printed bill book are valid under CGST Rule 46 if they include a consecutive serial number, date, supplier GSTIN, HSN code, taxable value, and CGST/SGST or IGST breakdown. However, manual bills take longer and risk calculation errors, whereas GSTBillo creates an error-free PDF and WhatsApp bill in 20 seconds."
     }
   ];
 
@@ -165,8 +170,8 @@ export default function GstBillKaiseBanaye() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="GST Bill Kaise Banaye? Step-by-Step Guide | GSTBillo"
-        description="GST bill kaise banaye? Step-by-step guide to make GST and Non-GST bills online in 20 seconds. Download A4 PDF or share via WhatsApp on GSTBillo."
+        title="GST Bill Kaise Banaye? Free Online Bill Maker | GSTBillo"
+        description="GST bill kaise banaye (online & manually)? Step-by-step guide + free GST bill maker. Auto CGST/SGST, A4 PDF, UPI QR & WhatsApp share. Zero watermark."
         canonicalUrl="https://gstbillo.com/gst-bill-kaise-banaye"
         schemaData={pageSchema}
       />
@@ -409,6 +414,45 @@ export default function GstBillKaiseBanaye() {
           </div>
         </section>
 
+        {/* Section 4b: Manual / Handwritten GST Bill Book vs Online */}
+        <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">Manual vs. Digital Billing</span>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">
+            How to Make a GST Bill Manually (Handwritten Bill Book) vs. Online
+          </h2>
+          <p className="text-sm text-slate-600 mb-5 leading-relaxed">
+            A handwritten GST invoice on a printed bill book is legally valid if it follows <Link to="/gst-invoice-format" className="text-blue-700 font-semibold hover:underline">CGST Rule 46 invoice format</Link>, but every field must be written and calculated by hand:
+          </p>
+          <div className="grid md:grid-cols-2 gap-4 text-xs">
+            <div className="p-4 rounded border border-slate-200 bg-slate-50 space-y-2">
+              <h3 className="font-bold text-slate-900 text-sm">Making a Handwritten GST Bill Manually</h3>
+              <ul className="space-y-1.5 text-slate-700 list-disc list-inside">
+                <li>Write a unique consecutive invoice number (Rule 46(b)) and bill date.</li>
+                <li>Ensure your shop name, address, and 15-digit GSTIN are pre-printed or stamped.</li>
+                <li>Fill customer name, address, and buyer GSTIN (for B2B Input Tax Credit).</li>
+                <li>Write item description, HSN code, quantity, rate, and taxable value.</li>
+                <li>Manually calculate and split tax into CGST + SGST (same state) or IGST (other state).</li>
+                <li>Write the grand total in figures and words, plus your signature.</li>
+              </ul>
+            </div>
+            <div className="p-4 rounded border border-blue-200 bg-blue-50/50 space-y-2">
+              <h3 className="font-bold text-slate-900 text-sm">Why Shopkeepers Switch to GSTBillo Online</h3>
+              <ul className="space-y-1.5 text-slate-700 list-disc list-inside">
+                <li>Zero manual math — CGST, SGST, IGST, and round-off compute automatically.</li>
+                <li>No printing cost for physical GST bill books; share PDF bills on WhatsApp.</li>
+                <li>Dynamic UPI QR code lets customers scan and pay the exact bill amount.</li>
+                <li>Clean A4 PDF or 2-inch / 3-inch thermal receipt ready in 20 seconds.</li>
+              </ul>
+              <div className="pt-2">
+                <Link to="/invoices/new" className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:underline">
+                  <span>Try Free Online Bill Maker</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Section 5: Common Billing Mistakes */}
         <section className="bg-white border border-slate-200 rounded p-6 sm:p-8 mb-10 shadow-xs">
           <div className="flex items-center gap-2 text-amber-700 mb-2">
@@ -479,6 +523,8 @@ export default function GstBillKaiseBanaye() {
             This guide provides general commercial billing information under Indian Goods and Services Tax (GST) provisions (CBIC Rule 46) and is intended for informational reference only. It does not constitute formal legal, taxation, or accounting advice. GST rules, turnover limits, and HSN requirements are subject to periodic CBIC notifications. Please consult a qualified chartered accountant (CA) or certified tax practitioner for specific compliance or return filing matters.
           </p>
         </section>
+
+        <RelatedGuides currentPath="/gst-bill-kaise-banaye" />
 
         {/* Final CTA Card */}
         <section className="bg-blue-700 text-white rounded p-8 sm:p-10 text-center shadow-xs">

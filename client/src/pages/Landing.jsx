@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import RelatedGuides from '../components/RelatedGuides';
 import { 
   Check, 
   ArrowRight, 
@@ -480,8 +481,8 @@ export default function Landing() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
       <SEO 
-        title="GSTBillo - Free GST Bill Maker & Invoice Generator"
-        description="GST bill kaise banaye? GSTBillo par 20 second me free GST & Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative."
+        title="Free GST Bill Maker & Online Invoice Generator | GSTBillo"
+        description="Create free GST & Non-GST bills online in 20 seconds. Instant A4 PDF download, WhatsApp share, dynamic UPI QR code, thermal print & zero watermark."
         canonicalUrl="https://gstbillo.com/"
         schemaData={landingSchema}
       />
@@ -928,6 +929,13 @@ export default function Landing() {
             </div>
 
           </div>
+        </div>
+      </section>
+
+      {/* Internal SEO Resource Links Strip */}
+      <section className="py-12 bg-[#fafafa] border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <RelatedGuides currentPath="/" />
         </div>
       </section>
 

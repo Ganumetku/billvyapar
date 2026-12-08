@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import RelatedGuides from '../components/RelatedGuides';
 import { 
   ArrowRight, 
   Check, 
@@ -125,8 +126,8 @@ export default function VyaparAlternativeFree() {
   return (
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO 
-        title="Free Vyapar Alternative - GST Bill Maker | GSTBillo"
-        description="Looking for a free Vyapar alternative? GSTBillo offers fast GST & Non-GST billing, WhatsApp sharing, UPI QR codes, and thermal printing without subscriptions."
+        title="Free Vyapar Alternative - Online GST Billing | GSTBillo"
+        description="Looking for a free Vyapar alternative? Create GST & Non-GST bills in your browser in 20 sec with WhatsApp share, UPI QR, thermal print & zero watermark."
         canonicalUrl="https://gstbillo.com/vyapar-alternative-free"
         schemaData={pageSchema}
       />
@@ -321,6 +322,8 @@ export default function VyaparAlternativeFree() {
             })}
           </div>
         </section>
+
+        <RelatedGuides currentPath="/vyapar-alternative-free" />
 
         {/* Final CTA Bar */}
         <section className="bg-blue-700 text-white rounded p-6 sm:p-8 text-center">

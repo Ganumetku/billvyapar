@@ -10,13 +10,35 @@ import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
+import RelatedGuides from './components/RelatedGuides';
 import Footer from './components/Footer';
+
+// Lightweight SSR shell for /invoices/new so crawlers see accurate metadata and tool overview
+// without bundling heavy client-only PDF/QR libraries into the SSR pass.
+function CreateInvoiceSSRShell() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-slate-900">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="inline-block px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">
+          20-Second Fast Billing • No Signup Required
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Free Online GST Bill Generator &amp; Invoice Maker
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+          Create Rule 46 compliant GST tax invoices and Non-GST retail cash memos online in 20 seconds. Automatic CGST, SGST, and IGST calculation, dynamic UPI payment QR code, 2-inch and 3-inch thermal printing, A4 PDF download with zero watermark, and 1-click WhatsApp sharing.
+        </p>
+      </div>
+      <RelatedGuides currentPath="/invoices/new" />
+    </div>
+  );
+}
 
 // Define the public routes to pre-render along with their SEO metadata
 export const routesConfig = {
   '/': {
-    title: 'GSTBillo - Free GST Bill Maker & Invoice Generator',
-    description: 'GST bill kaise banaye? GSTBillo par 20 second me free GST & Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative.',
+    title: 'Free GST Bill Maker & Online Invoice Generator | GSTBillo',
+    description: 'Create free GST & Non-GST bills online in 20 seconds. Instant A4 PDF download, WhatsApp share, dynamic UPI QR code, thermal print & zero watermark.',
     canonical: 'https://gstbillo.com/',
     component: Landing,
     schema: {
@@ -112,9 +134,39 @@ export const routesConfig = {
       ]
     }
   },
+  '/invoices/new': {
+    title: 'Free Online GST Bill Generator (20-Sec Maker) | GSTBillo',
+    description: 'Generate free GST tax invoices & Non-GST cash memos online without signup. Auto CGST/SGST/IGST, UPI QR code, A4 PDF, thermal print & WhatsApp share.',
+    canonical: 'https://gstbillo.com/invoices/new',
+    component: CreateInvoiceSSRShell,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "GSTBillo Online GST Bill Generator",
+          "url": "https://gstbillo.com/invoices/new",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web Browser, Android, iOS, Windows, macOS",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "INR"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Create GST Bill Online", "item": "https://gstbillo.com/invoices/new" }
+          ]
+        }
+      ]
+    }
+  },
   '/gst-bill-kaise-banaye': {
-    title: 'GST Bill Kaise Banaye? Step-by-Step Guide | GSTBillo',
-    description: 'GST bill kaise banaye? Step-by-step guide to make GST and Non-GST bills online in 20 seconds. Download A4 PDF or share via WhatsApp on GSTBillo.',
+    title: 'GST Bill Kaise Banaye? Free Online Bill Maker | GSTBillo',
+    description: 'GST bill kaise banaye (online & manually)? Step-by-step guide + free GST bill maker. Auto CGST/SGST, A4 PDF, UPI QR & WhatsApp share. Zero watermark.',
     canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
     component: GstBillKaiseBanaye,
     schema: {
@@ -204,6 +256,14 @@ export const routesConfig = {
                 "@type": "Answer",
                 "text": "Yes. GSTBillo supports standard full-page A4 printouts as well as 2-inch (58mm) and 3-inch (80mm) POS thermal receipts suitable for retail counters and kirana shops."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I make a handwritten or manual GST bill in a bill book?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, handwritten GST invoices in a pre-printed bill book are valid under CGST Rule 46 if they include a consecutive serial number, date, supplier GSTIN, HSN code, taxable value, and CGST/SGST or IGST breakdown. However, manual bills take longer and risk calculation errors, whereas GSTBillo creates an error-free PDF and WhatsApp bill in 20 seconds."
+              }
             }
           ]
         }
@@ -211,8 +271,8 @@ export const routesConfig = {
     }
   },
   '/vyapar-alternative-free': {
-    title: 'Free Vyapar Alternative - GST Bill Maker | GSTBillo',
-    description: 'Looking for a free Vyapar alternative? GSTBillo offers fast GST & Non-GST billing, WhatsApp sharing, UPI QR codes, and thermal printing without subscriptions.',
+    title: 'Free Vyapar Alternative - Online GST Billing | GSTBillo',
+    description: 'Looking for a free Vyapar alternative? Create GST & Non-GST bills in your browser in 20 sec with WhatsApp share, UPI QR, thermal print & zero watermark.',
     canonical: 'https://gstbillo.com/vyapar-alternative-free',
     component: VyaparAlternativeFree,
     schema: {
@@ -273,8 +333,8 @@ export const routesConfig = {
     }
   },
   '/gst-invoice-format': {
-    title: 'GST Invoice Format (Rule 46 Checklist) | GSTBillo',
-    description: 'GST invoice format checklist with all 16 mandatory fields required under Indian GST law (Rule 46). Create tax invoices with the Rule 46 fields online.',
+    title: 'GST Invoice Format (Rule 46) & Bill Templates | GSTBillo',
+    description: 'Complete GST invoice format under Rule 46 of CGST Rules, 2017 (including Rule 46(b) serial number). Compare Excel, Word, bill book & free online templates.',
     canonical: 'https://gstbillo.com/gst-invoice-format',
     component: GstInvoiceFormat,
     schema: {
@@ -333,8 +393,8 @@ export const routesConfig = {
     }
   },
   '/free-billing-software-for-shop': {
-    title: 'Free Billing Software for Retail Shop & Dukaan | GSTBillo',
-    description: 'Best free billing software for retail shops in India. Fast barcode billing, thermal printer support, UPI QR payment, and WhatsApp invoice sharing.',
+    title: 'Free Billing Software for Retail Shop & Kirana | GSTBillo',
+    description: 'Free billing software for retail shops, kirana & dukaan in India. Make GST/Non-GST bills in 20 sec, 2-inch thermal print, UPI QR & WhatsApp bill share.',
     canonical: 'https://gstbillo.com/free-billing-software-for-shop',
     component: FreeBillingSoftwareForShop,
     schema: {
@@ -408,7 +468,7 @@ export const routesConfig = {
   },
   '/support': {
     title: 'Contact Support & Help | GSTBillo',
-    description: 'Customer support and WhatsApp help for GSTBillo free GST invoice generator.',
+    description: 'Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help.',
     canonical: 'https://gstbillo.com/support',
     component: ContactSupport
   }

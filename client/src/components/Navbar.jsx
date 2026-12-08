@@ -279,9 +279,9 @@ export default function Navbar() {
                 GSTR Reports
               </Link>
               <Link
-                to="/contact"
+                to="/support"
                 className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
-                  isActive('/contact') 
+                  isActive('/support') 
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
                 }`}
@@ -507,10 +507,10 @@ export default function Navbar() {
                     GSTR Reports
                   </Link>
                   <Link
-                    to="/contact"
+                    to="/support"
                     onClick={() => setMobileMenuOpen(false)}
                     className={`p-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${
-                      isActive('/contact') ? 'bg-blue-50 text-blue-800' : 'bg-slate-50 text-slate-700'
+                      isActive('/support') ? 'bg-blue-50 text-blue-800' : 'bg-slate-50 text-slate-700'
                     }`}
                   >
                     Support
@@ -546,11 +546,11 @@ export default function Navbar() {
                     How It Works
                   </a>
                   <a
-                    href="/#sample-bill"
+                    href="/#templates"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block py-2.5 px-2 hover:text-blue-700"
                   >
-                    Sample Bill
+                    Sample Bills
                   </a>
                   <a
                     href="/#features"
@@ -567,7 +567,7 @@ export default function Navbar() {
                     Sawaal-Jawab (FAQ)
                   </a>
                   <Link
-                    to="/contact"
+                    to="/support"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block py-2.5 px-2 hover:text-blue-700"
                   >

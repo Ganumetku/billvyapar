@@ -50,8 +50,8 @@ export default function Login() {
       <SEO 
         title="Sign In - GSTBillo GST Bill Maker"
         description="Sign in to your GSTBillo account to manage invoices, products, customers, and tax returns."
-        keywords="GSTBillo login, GST bill maker sign in, GST invoice login"
         canonicalUrl="https://gstbillo.com/login"
+        noindex={true}
       />
 
       <div className="max-w-md w-full space-y-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-slate-900">

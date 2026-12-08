@@ -65,7 +65,7 @@ export default function Footer() {
               <li><Link to="/privacy-policy" className="hover:text-blue-700 transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms-of-use" className="hover:text-blue-700 transition-colors">Terms of Use</Link></li>
               <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
-              <li><Link to="/contact" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
+              <li><Link to="/support#support-form" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
               {SUPPORT_EMAIL ? (
                 <li>
                   <a href={`mailto:${SUPPORT_EMAIL}`} className="text-blue-700 font-semibold hover:underline break-all">
