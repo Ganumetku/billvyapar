@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getGuestDataSummary, migrateGuestDataToUser } from '../services/api';
+import { parseAuthRedirectError } from '../utils/authRecovery';
 import SEO from '../components/SEO';
 import { LogIn, Mail, Lock, AlertCircle, ArrowRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 
@@ -13,9 +14,20 @@ export default function Login() {
   const [guestMigration, setGuestMigration] = useState(null);
   const [migrating, setMigrating] = useState(false);
 
-  const { login } = useAuth();
+  const { login, passwordRecoveryMode } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (passwordRecoveryMode) {
+      navigate('/reset-password', { replace: true });
+      return;
+    }
+    const redirectErr = parseAuthRedirectError(window.location.hash, window.location.search);
+    if (redirectErr) {
+      setError(redirectErr.message);
+    }
+  }, [passwordRecoveryMode, navigate]);
 
   const redirectMessage = location.state?.message;
   const redirectFrom = location.state?.from || '/';

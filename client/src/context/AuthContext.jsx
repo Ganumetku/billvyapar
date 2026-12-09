@@ -11,6 +11,10 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isDemo, setIsDemo] = useState(!isSupabaseConfigured());
+  const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hash.includes('type=recovery');
+  });
 
   // Helper to normalize Supabase Auth User object
   const formatUser = (user) => {
@@ -56,8 +60,14 @@ export function AuthProvider({ children }) {
         setLoading(false);
       });
 
-      // 2. Listen to real-time auth state changes (login, logout, token refresh)
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // 2. Listen to real-time auth state changes (login, logout, token refresh, password recovery)
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          setPasswordRecoveryMode(true);
+        } else if (event === 'SIGNED_OUT') {
+          setPasswordRecoveryMode(false);
+        }
+
         if (session?.user) {
           setCurrentUser(formatUser(session.user));
         } else {
@@ -212,7 +222,7 @@ export function AuthProvider({ children }) {
 
     const cleanEmail = (email || '').toLowerCase().trim();
     const { data, error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: `${window.location.origin}/login`
+      redirectTo: `${window.location.origin}/reset-password`
     });
 
     if (error) {
@@ -222,13 +232,43 @@ export function AuthProvider({ children }) {
     return data;
   }
 
+  /**
+   * Supabase Auth: Complete password reset / update password for authenticated recovery session
+   */
+  async function updatePassword(newPassword) {
+    if (!isSupabaseConfigured() || !supabase) {
+      throw new Error(
+        'Supabase is not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment.'
+      );
+    }
+
+    const { data, error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      throw formatAuthError(error);
+    }
+
+    setPasswordRecoveryMode(false);
+    if (data?.user) {
+      setCurrentUser(formatUser(data.user));
+    }
+    return data;
+  }
+
+  const clearPasswordRecovery = () => setPasswordRecoveryMode(false);
+
   const value = {
     currentUser,
     isDemo,
+    passwordRecoveryMode,
+    clearPasswordRecovery,
     signup,
     login,
     logout,
-    resetPassword
+    resetPassword,
+    updatePassword
   };
 
   return (

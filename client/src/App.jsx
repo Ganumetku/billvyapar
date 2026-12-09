@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Footer from './components/Footer';
 import WhatsAppSupportWidget from './components/WhatsAppSupportWidget';
+import { parseAuthRedirectError } from './utils/authRecovery';
 
 // Public SEO Landing Pages (Eagerly imported for instant navigation & SSR)
 import Landing from './pages/Landing';
@@ -30,9 +31,16 @@ const Admin = lazy(() => import('./pages/Admin'));
 const Signup = lazy(() => import('./pages/Signup'));
 const Login = lazy(() => import('./pages/Login'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 
 function HomeRoute() {
-  const { currentUser } = useAuth();
+  const { currentUser, passwordRecoveryMode } = useAuth();
+  if (passwordRecoveryMode) {
+    return <Navigate to="/reset-password" replace />;
+  }
+  if (typeof window !== 'undefined' && parseAuthRedirectError(window.location.hash, window.location.search)) {
+    return <ResetPassword />;
+  }
   return currentUser ? <Dashboard /> : <Landing />;
 }
 
@@ -70,6 +78,7 @@ export default function App() {
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* Protected Workspace Routes */}
                 <Route 
