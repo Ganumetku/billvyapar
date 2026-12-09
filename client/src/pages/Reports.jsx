@@ -495,7 +495,7 @@ export default function Reports() {
 
         {/* Custom Start/End Date Pickers */}
         {periodFilter === 'CUSTOM' && (
-          <div className="flex items-center gap-2 animate-fadeIn">
+          <div className="flex flex-wrap items-center gap-2 animate-fadeIn">
             <input
               type="date"
               value={customStartDate}
@@ -625,7 +625,7 @@ export default function Reports() {
       {/* Tab 1: GST Rate Slabs Summary */}
       {activeTab === 'SLABS' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fadeIn">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900">GST Rate Slabs Breakdown</h3>
               <p className="text-xs text-slate-500 mt-0.5">Aggregated taxable values and CGST/SGST/IGST tax collected per slab</p>
@@ -712,7 +712,7 @@ export default function Reports() {
       {/* Tab 2: B2B Registered Invoices (Table 4) */}
       {activeTab === 'B2B' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fadeIn">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900">Table 4: B2B Taxable Supplies</h3>
               <p className="text-xs text-slate-500 mt-0.5">Invoices issued to registered recipients with valid 15-character GSTIN</p>
@@ -780,7 +780,7 @@ export default function Reports() {
       {/* Tab 3: HSN Summary (Table 12) */}
       {activeTab === 'HSN' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fadeIn">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900">Table 12: HSN/SAC Summary of Outward Supplies</h3>
               <p className="text-xs text-slate-500 mt-0.5">Aggregated quantity, taxable values, and integrated/central/state tax per HSN code</p>
@@ -850,7 +850,7 @@ export default function Reports() {
       {/* Tab 4: Credit / Debit Notes (Table 9) */}
       {activeTab === 'CDNR' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fadeIn">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900">Table 9B: Credit &amp; Debit Notes (CDNR / CDNUR)</h3>
               <p className="text-xs text-slate-500 mt-0.5">Summary of adjustment notes issued against outward supplies</p>

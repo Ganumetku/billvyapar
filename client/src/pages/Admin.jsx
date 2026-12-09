@@ -229,7 +229,7 @@ export default function Admin() {
         {/* Header */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-md border border-indigo-100 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Owner Control Panel
               </span>
@@ -282,10 +282,10 @@ export default function Admin() {
 
         {/* Pending UPI Payment Claims Section (Owner Verification) */}
         {safeClaimsList.filter(c => c && c.status === 'PENDING').length > 0 && (
-          <div className="bg-amber-50 rounded-2xl p-6 border-2 border-amber-300 shadow-md space-y-4 text-slate-900">
-            <div className="flex items-center justify-between gap-4">
+          <div className="bg-amber-50 rounded-2xl p-4 sm:p-6 border-2 border-amber-300 shadow-md space-y-4 text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center gap-2 text-amber-900 font-extrabold text-base">
-                <QrCode className="w-6 h-6 text-amber-700" />
+                <QrCode className="w-6 h-6 text-amber-700 shrink-0" />
                 <span>⚡ Pending UPI Payment Claims ({safeClaimsList.filter(c => c && c.status === 'PENDING').length} Action Required)</span>
               </div>
               <span className="text-xs font-bold bg-amber-200 text-amber-900 px-3 py-1 rounded-full">
@@ -298,7 +298,8 @@ export default function Admin() {
             </p>
 
             <div className="bg-white rounded-xl border border-amber-200 overflow-hidden shadow-xs">
-              <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-amber-100/70 border-b border-amber-200 font-bold text-amber-900 uppercase text-[10px] tracking-wider">
                     <th className="py-3 px-4">User Email &amp; Business</th>
@@ -349,16 +350,17 @@ export default function Admin() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}
 
         {/* Customer Support Inquiries Section */}
         {supportTickets.length > 0 && (
-          <div className="bg-indigo-50/70 rounded-2xl p-6 border-2 border-indigo-200 shadow-sm space-y-4 text-slate-900">
-            <div className="flex items-center justify-between gap-4">
+          <div className="bg-indigo-50/70 rounded-2xl p-4 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-4 text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center gap-2 text-indigo-950 font-extrabold text-base">
-                <Mail className="w-5 h-5 text-indigo-600" />
+                <Mail className="w-5 h-5 text-indigo-600 shrink-0" />
                 <span>Customer Queries &amp; Support Requests ({supportTickets.length})</span>
               </div>
               <span className="text-xs font-bold bg-indigo-200 text-indigo-900 px-3 py-1 rounded-full">
@@ -371,7 +373,8 @@ export default function Admin() {
             </p>
 
             <div className="bg-white rounded-xl border border-indigo-100 overflow-hidden shadow-xs">
-              <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-indigo-100/60 border-b border-indigo-200 font-bold text-indigo-950 uppercase text-[10px] tracking-wider">
                     <th className="py-3 px-4">Ticket &amp; Customer</th>
@@ -429,6 +432,7 @@ export default function Admin() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}
@@ -500,7 +504,7 @@ export default function Admin() {
             </div>
 
             <div className="flex items-end">
-              <div className="w-full p-2.5 bg-indigo-50/70 border border-indigo-100 rounded-xl text-indigo-900 text-xs font-semibold flex items-center justify-between">
+              <div className="w-full p-2.5 bg-indigo-50/70 border border-indigo-100 rounded-xl text-indigo-900 text-xs font-semibold flex flex-wrap items-center justify-between gap-1">
                 <span>Selected Range:</span>
                 <span className="font-bold text-indigo-700">{startDate} → {endDate}</span>
               </div>
@@ -681,23 +685,25 @@ export default function Admin() {
                               </span>
                             )}
                           </td>
-                          <td className="py-4 px-4 text-right space-x-2">
-                            <button
-                              onClick={() => handleExtendTrial(user.userId)}
-                              className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors"
-                            >
-                              + 15 Days Trial
-                            </button>
-                            <button
-                              onClick={() => handleTogglePro(user.userId, !user.isPro)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                                user.isPro
-                                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
-                              }`}
-                            >
-                              {user.isPro ? 'Revoke Pro' : 'Activate Pro'}
-                            </button>
+                          <td className="py-4 px-4 text-right">
+                            <div className="flex items-center justify-end gap-2 flex-wrap sm:flex-nowrap">
+                              <button
+                                onClick={() => handleExtendTrial(user.userId)}
+                                className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors whitespace-nowrap"
+                              >
+                                + 15 Days Trial
+                              </button>
+                              <button
+                                onClick={() => handleTogglePro(user.userId, !user.isPro)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                                  user.isPro
+                                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
+                                    : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
+                                }`}
+                              >
+                                {user.isPro ? 'Revoke Pro' : 'Activate Pro'}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

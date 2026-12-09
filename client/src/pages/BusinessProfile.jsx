@@ -464,7 +464,7 @@ export default function BusinessProfile() {
       </div>
 
       {/* Tab Switcher: Profile Editor vs My Companies */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-bold">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2 text-xs font-bold">
         <button
           onClick={() => setActiveTab('PROFILE')}
           className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
@@ -879,7 +879,7 @@ export default function BusinessProfile() {
       {/* Tab 2: Multi-Company & GSTINs Master */}
       {activeTab === 'COMPANIES' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 text-xs text-indigo-900 flex items-center justify-between gap-3">
+          <div className="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 text-xs text-indigo-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Info className="w-4 h-4 text-indigo-600 shrink-0" />
               <span>Each business profile operates as an isolated workspace with its own invoices, parties, items, and tax reports.</span>

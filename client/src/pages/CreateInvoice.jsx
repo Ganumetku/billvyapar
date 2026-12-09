@@ -680,7 +680,7 @@ export default function CreateInvoice() {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                 <Zap className="w-5 h-5 text-indigo-600 fill-indigo-600" />
                 New Sale / Bill
@@ -697,24 +697,24 @@ export default function CreateInvoice() {
         </div>
 
         {/* Invoice Meta Controls */}
-        <div className="flex items-center gap-3 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200">
-          <div>
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div className="min-w-0 flex-1 sm:flex-initial">
             <span className="text-slate-400 block text-[9px] font-bold uppercase tracking-wider">Bill No</span>
             <input
               type="text"
               value={invoiceNumber}
               onChange={(e) => setInvoiceNumber(e.target.value)}
-              className="font-bold text-slate-900 focus:outline-none bg-transparent w-24 font-mono text-xs"
+              className="font-bold text-slate-900 focus:outline-none bg-transparent w-full sm:w-24 font-mono text-xs"
             />
           </div>
-          <div className="h-6 w-[1px] bg-slate-200"></div>
-          <div>
+          <div className="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
+          <div className="min-w-0 flex-1 sm:flex-initial">
             <span className="text-slate-400 block text-[9px] font-bold uppercase tracking-wider">Bill Date</span>
             <input
               type="date"
               value={invoiceDate}
               onChange={(e) => setInvoiceDate(e.target.value)}
-              className="text-slate-700 font-semibold focus:outline-none bg-transparent text-xs"
+              className="text-slate-700 font-semibold focus:outline-none bg-transparent w-full text-xs"
             />
           </div>
         </div>
@@ -866,8 +866,8 @@ export default function CreateInvoice() {
           </div>
 
           {/* Section 1: Customer / Party Selection */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
                   1
@@ -1041,7 +1041,7 @@ export default function CreateInvoice() {
               </div>
             ) : (
               /* Cash Walk-in View */
-              <div className="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3 flex items-center justify-between">
+              <div className="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="font-bold text-xs text-emerald-950">⚡ Instant Cash Sale Mode</div>
                   <div className="text-[11px] text-emerald-700">No party ledger created. Fast billing for walk-in retail customers.</div>
@@ -1051,7 +1051,7 @@ export default function CreateInvoice() {
                   placeholder="Optional Cust Name"
                   value={customerName === 'Cash Sale' ? '' : customerName}
                   onChange={(e) => setCustomerName(e.target.value || 'Cash Sale')}
-                  className="px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs bg-white focus:outline-none w-36"
+                  className="px-2.5 py-2 rounded-lg border border-emerald-300 text-xs bg-white focus:outline-none w-full sm:w-44"
                 />
               </div>
             )}
@@ -1087,12 +1087,12 @@ export default function CreateInvoice() {
                     className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 hover:border-slate-300 transition-colors space-y-2.5"
                   >
                     {/* Top Row: Item Name with Quick Selector & Delete */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                       <div className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold flex items-center justify-center shrink-0">
                         {index + 1}
                       </div>
 
-                      <div className="flex-1 relative">
+                      <div className="flex-1 min-w-[140px] relative">
                         <input
                           type="text"
                           placeholder="Type Item Name or select from catalog..."
@@ -1130,7 +1130,7 @@ export default function CreateInvoice() {
                     </div>
 
                     {/* Bottom Row: Qty, Unit, Rate, GST %, Line Total */}
-                    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 items-center text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center text-xs">
                       {/* Qty */}
                       <div>
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">Qty</span>
@@ -1251,7 +1251,7 @@ export default function CreateInvoice() {
                       </div>
 
                       {/* Total */}
-                      <div className="col-span-4 sm:col-span-1 text-right flex sm:block items-center justify-between bg-slate-50/70 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg">
+                      <div className="col-span-2 sm:col-span-1 text-right flex sm:block items-center justify-between bg-slate-50/70 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg">
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">Amount</span>
                         <span className="font-mono font-black text-indigo-700 text-xs block py-1.5">
                           ₹{lineTotal.toFixed(2)}
@@ -1342,11 +1342,11 @@ export default function CreateInvoice() {
             </div>
 
             {/* 3 Payment Mode Buttons */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setPaymentStatus('PAID')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                className={`py-2 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex flex-col items-center gap-0.5 sm:gap-1 ${
                   paymentStatus === 'PAID'
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-200'
                     : 'border-slate-200 hover:bg-slate-50 text-slate-600'
@@ -1359,20 +1359,20 @@ export default function CreateInvoice() {
               <button
                 type="button"
                 onClick={() => setPaymentStatus('UNPAID')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                className={`py-2 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex flex-col items-center gap-0.5 sm:gap-1 ${
                   paymentStatus === 'UNPAID'
                     ? 'border-amber-600 bg-amber-50 text-amber-800 ring-2 ring-amber-200'
                     : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                 }`}
               >
-                <span>⏳ Credit (Udhaar)</span>
+                <span>⏳ Credit</span>
                 <span className="text-[10px] font-mono font-normal">Due ₹{grandTotal}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaymentStatus('PARTIALLY PAID')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                className={`py-2 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex flex-col items-center gap-0.5 sm:gap-1 ${
                   paymentStatus === 'PARTIALLY PAID'
                     ? 'border-blue-600 bg-blue-50 text-blue-800 ring-2 ring-blue-200'
                     : 'border-slate-200 hover:bg-slate-50 text-slate-600'
@@ -1384,14 +1384,14 @@ export default function CreateInvoice() {
             </div>
 
             {paymentStatus === 'PARTIALLY PAID' && (
-              <div className="bg-blue-50/60 p-3 rounded-xl border border-blue-200 flex items-center justify-between gap-4 text-xs">
+              <div className="bg-blue-50/60 p-3 rounded-xl border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-blue-900">Amount Received Now (₹):</span>
                 <input
                   type="number"
                   placeholder="Enter amount paid"
                   value={customPaidAmount}
                   onChange={(e) => setCustomPaidAmount(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-blue-300 font-mono font-bold text-xs bg-white w-32 focus:outline-none"
+                  className="px-3 py-1.5 rounded-lg border border-blue-300 font-mono font-bold text-xs bg-white w-full sm:w-36 focus:outline-none"
                 />
               </div>
             )}
@@ -1674,22 +1674,22 @@ export default function CreateInvoice() {
       </div>
 
       {/* Mobile Sticky Bottom Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-2.5 flex items-center justify-between gap-2 shadow-2xl">
-        <div className="leading-tight shrink-0">
-          <div className="text-[10px] text-slate-500 font-bold uppercase">Grand Total</div>
-          <div className="text-base font-black text-blue-700 font-mono">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 sm:px-3 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xl">
+        <div className="leading-tight min-w-0">
+          <div className="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase">Total</div>
+          <div className="text-sm sm:text-base font-black text-blue-700 font-mono truncate">
             ₹{grandTotal.toLocaleString('en-IN')}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             disabled={saving}
             onClick={() => handleSaveInvoice('download_pdf')}
-            className="py-2.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
+            className="py-2 px-2 sm:px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] sm:text-xs shadow-xs flex items-center gap-1 min-h-[40px] whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             <span>PDF</span>
           </button>
 
@@ -1697,9 +1697,9 @@ export default function CreateInvoice() {
             type="button"
             disabled={saving}
             onClick={() => handleSaveInvoice('whatsapp')}
-            className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
+            className="py-2 px-2 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs shadow-xs flex items-center gap-1 min-h-[40px] whitespace-nowrap"
           >
-            <Share2 className="w-3.5 h-3.5" />
+            <Share2 className="w-3.5 h-3.5 shrink-0" />
             <span>WhatsApp</span>
           </button>
 
@@ -1707,9 +1707,9 @@ export default function CreateInvoice() {
             type="button"
             disabled={saving}
             onClick={() => handleSaveInvoice('print')}
-            className="py-2.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 min-h-[42px]"
+            className="py-2 px-2 sm:px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] sm:text-xs shadow-xs flex items-center gap-1 min-h-[40px] whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5 shrink-0" />
             <span>Print</span>
           </button>
         </div>

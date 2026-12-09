@@ -138,12 +138,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6">
+        <div className="flex items-center justify-between h-16 gap-2 min-w-0">
           
           {/* Brand Wordmark & Business Switcher */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
+            <Link to="/" className="flex items-center gap-2 shrink-0">
               <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-blue-700 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-xs shrink-0">
                 GB
               </div>
@@ -151,9 +151,11 @@ export default function Navbar() {
                 <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight whitespace-nowrap">
                   GSTBillo
                 </span>
-                <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
-                  Free Bill Maker
-                </span>
+                {!currentUser && (
+                  <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                    Free Bill Maker
+                  </span>
+                )}
               </div>
             </Link>
 
@@ -163,10 +165,10 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setBizDropdownOpen(!bizDropdownOpen)}
-                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors text-left"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors text-left"
                 >
                   <Building2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                  <div className="max-w-[130px]">
+                  <div className="max-w-[115px] 2xl:max-w-[150px]">
                     <span className="font-bold text-slate-900 text-xs truncate block leading-tight whitespace-nowrap">
                       {activeBiz.businessName || 'My Business'}
                     </span>
@@ -227,10 +229,10 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           {currentUser ? (
-            <nav className="hidden md:flex items-center gap-3 lg:gap-5 h-full shrink-0">
+            <nav className="hidden lg:flex items-center gap-2.5 xl:gap-4 h-full min-w-0">
               <Link
                 to="/"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/') 
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -240,7 +242,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/invoices"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/invoices') 
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -250,7 +252,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/customers"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/customers') || isActive('/parties') || isActive('/clients')
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -260,7 +262,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/inventory"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/inventory') || isActive('/items')
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -270,7 +272,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/reports"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/reports') 
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -280,7 +282,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/support"
-                className={`h-full flex items-center px-1 text-xs lg:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${
+                className={`h-full flex items-center px-1 text-xs xl:text-[13px] font-semibold transition-colors border-b-2 whitespace-nowrap ${
                   isActive('/support') 
                     ? 'border-blue-700 text-blue-700' 
                     : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -300,63 +302,53 @@ export default function Navbar() {
           )}
 
           {/* Right Actions & User Profile */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Live Cloud Sync & Offline Status Indicator - ONLY for Logged-in Users */}
             {currentUser && syncStatus === 'SYNCED' && (
-              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0" title="Connected to Supabase PostgreSQL Database">
+              <div className="hidden lg:flex items-center gap-1.5 px-2 2xl:px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0" title="Connected to Supabase PostgreSQL Database">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Synced</span>
+                <span className="hidden 2xl:inline">Synced</span>
               </div>
             )}
             {currentUser && syncStatus === 'SAVED_LOCALLY' && (
-              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold shrink-0" title="Changes saved in local browser storage">
+              <div className="hidden lg:flex items-center gap-1.5 px-2 2xl:px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold shrink-0" title="Changes saved in local browser storage">
                 <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>Saved Locally</span>
+                <span className="hidden 2xl:inline">Saved Locally</span>
               </div>
             )}
             {currentUser && syncStatus === 'OFFLINE' && (
-              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold shrink-0" title="Device is offline">
+              <div className="hidden lg:flex items-center gap-1.5 px-2 2xl:px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold shrink-0" title="Device is offline">
                 <span className="w-2 h-2 rounded-full bg-slate-400"></span>
-                <span>Offline</span>
+                <span className="hidden 2xl:inline">Offline</span>
               </div>
             )}
             {currentUser && syncStatus === 'SETUP_REQUIRED' && (
-              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0" title="Supabase environment configuration required">
+              <div className="hidden lg:flex items-center gap-1.5 px-2 2xl:px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0" title="Supabase environment configuration required">
                 <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                <span>Setup Cloud</span>
+                <span className="hidden 2xl:inline">Setup Cloud</span>
               </div>
             )}
 
             {currentUser ? (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 
                 <Link
                   to="/invoices/new"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all whitespace-nowrap shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 xl:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" />
-                  <span>Create Invoice</span>
+                  <span className="2xl:hidden">New Bill</span>
+                  <span className="hidden 2xl:inline">Create Invoice</span>
                 </Link>
-
-                {/* Subscription Model / Upgrade Pro button hidden for 1-Year Free Startup Offer */}
-                {/*
-                <Link
-                  to="/subscription"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold border border-amber-200/80 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" />
-                  <span>Upgrade Pro</span>
-                </Link>
-                */}
 
                 {isAuthorizedOwner && (
                   <Link
                     to="/admin"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition-colors shrink-0"
+                    className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap shrink-0"
                     title="Owner Admin Panel"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-200" />
-                    <span>Admin Panel</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span className="hidden sm:inline">Admin</span>
                   </Link>
                 )}
 
@@ -376,12 +368,12 @@ export default function Navbar() {
                   <LogOut className="w-4 h-4" />
                 </button>
 
-                {/* Mobile Menu Button */}
+                {/* Mobile & Tablet Menu Button */}
                 <button
                   type="button"
                   aria-label="Toggle navigation menu"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="lg:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"
+                  className="lg:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 shrink-0"
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
@@ -517,7 +509,17 @@ export default function Navbar() {
                   </Link>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 space-y-2">
+                  {isAuthorizedOwner && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-300" />
+                      <span>Owner Admin Panel</span>
+                    </Link>
+                  )}
                   <Link
                     to="/invoices/new"
                     onClick={() => setMobileMenuOpen(false)}
