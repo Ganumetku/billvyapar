@@ -10,8 +10,9 @@ Allow: /support
 Allow: /privacy-policy
 Allow: /terms-of-use
 
-# Disallow private user workspace & backend APIs (without trailing slash so exact paths are also blocked)
+# Disallow private user workspace, proxy & backend APIs (without trailing slash so exact paths are also blocked)
 Disallow: /api/
+Disallow: /sb/
 Disallow: /invoices
 Disallow: /customers
 Disallow: /parties

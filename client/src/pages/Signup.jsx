@@ -24,7 +24,7 @@ export default function Signup() {
     e.preventDefault();
     setError('');
 
-    if (!businessName || !email || !password || !phone) {
+    if (!businessName.trim() || !email.trim() || !password || !phone) {
       setError('Please fill in all required fields including 10-digit Mobile Number.');
       return;
     }
@@ -34,9 +34,14 @@ export default function Signup() {
       return;
     }
 
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+
     try {
       setLoading(true);
-      const user = await signup(email, password, businessName, phone.replace(/\D/g, ''));
+      const user = await signup(email.trim(), password, businessName.trim(), phone.replace(/\D/g, ''));
       const summary = getGuestDataSummary();
       if (summary.invoiceCount > 0) {
         setGuestMigration({ user, count: summary.invoiceCount });

@@ -77,6 +77,24 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const formatAuthError = (err) => {
+    if (!err) {
+      return new Error('Authentication failed. Please try again.');
+    }
+    const msg = String(err.message || '');
+    if (
+      err.name === 'AuthRetryableFetchError' ||
+      msg === 'Failed to fetch' ||
+      msg.toLowerCase().includes('networkerror') ||
+      err.status === 0
+    ) {
+      return new Error(
+        'Unable to reach server (network/DNS blocked or offline). Please check your internet connection, disable any VPN/ad-blocker, and try again.'
+      );
+    }
+    return err;
+  };
+
   /**
    * Supabase Auth: Register new user with server-side bcrypt password hashing
    */
@@ -88,48 +106,51 @@ export function AuthProvider({ children }) {
     }
 
     const cleanEmail = email.toLowerCase().trim();
+    const cleanBusinessName = (businessName || '').trim() || 'My Business';
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password: password,
       options: {
         data: {
-          business_name: businessName || 'My Business',
+          business_name: cleanBusinessName,
           phone: phone || ''
         }
       }
     });
 
     if (error) {
-      throw error;
+      throw formatAuthError(error);
     }
 
     if (data.user) {
       const formatted = formatUser(data.user);
-      // Ensure initial business profile & 15-day trial subscription are upserted
-      try {
-        await supabase.from('business_profiles').upsert({
-          user_id: data.user.id,
-          trade_name: businessName || 'My Business',
-          email: cleanEmail,
-          phone: phone || ''
-        });
-      } catch (e) {
-        console.warn('Initial profile sync note:', e);
-      }
+      if (data.session) {
+        // Ensure initial business profile & 15-day trial subscription are upserted
+        try {
+          await supabase.from('business_profiles').upsert({
+            user_id: data.user.id,
+            trade_name: cleanBusinessName,
+            email: cleanEmail,
+            phone: phone || ''
+          }, { onConflict: 'user_id' });
+        } catch (e) {
+          console.warn('Initial profile sync note:', e);
+        }
 
-      try {
-        await supabase.from('subscriptions').upsert({
-          user_id: data.user.id,
-          plan: 'FREE_TRIAL',
-          status: 'ACTIVE',
-          is_pro: false,
-          trial_start_date: new Date().toISOString(),
-          trial_end_date: new Date(Date.now() + 15 * 86400000).toISOString()
-        }, { onConflict: 'user_id' });
-      } catch (e) {
-        console.warn('Initial subscription sync note:', e);
+        try {
+          await supabase.from('subscriptions').upsert({
+            user_id: data.user.id,
+            plan: 'FREE_TRIAL',
+            status: 'ACTIVE',
+            is_pro: false,
+            trial_start_date: new Date().toISOString(),
+            trial_end_date: new Date(Date.now() + 15 * 86400000).toISOString()
+          }, { onConflict: 'user_id' });
+        } catch (e) {
+          console.warn('Initial subscription sync note:', e);
+        }
+        setCurrentUser(formatted);
       }
-      setCurrentUser(formatted);
       return formatted;
     }
 
@@ -153,7 +174,7 @@ export function AuthProvider({ children }) {
     });
 
     if (error) {
-      throw error;
+      throw formatAuthError(error);
     }
 
     if (data.user) {
@@ -195,7 +216,7 @@ export function AuthProvider({ children }) {
     });
 
     if (error) {
-      throw error;
+      throw formatAuthError(error);
     }
 
     return data;
