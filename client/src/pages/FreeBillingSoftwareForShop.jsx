@@ -158,7 +158,11 @@ export default function FreeBillingSoftwareForShop() {
             Free Billing Software for Retail Shops & Dukaan in India
           </h1>
           <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
-            Indian dukandaaron ke liye banaya gaya sabse aasan billing software. Chahe kirana dukan ho, kapde ki dukan ya mobile store — 20 second me bill banayein, thermal raseed nikalein aur WhatsApp par hisab bhejein.
+            Indian dukandaaron ke liye banaya gaya sabse aasan billing software. Chahe kirana dukan ho, kapde ki dukan ya mobile store — 20 second me bill banayein, thermal raseed nikalein aur WhatsApp par hisab bhejein. Pehli baar billing kar rahe hain toh hamara{' '}
+            <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
+              GST bill banane ka tarika
+            </Link>{' '}
+            step-by-step guide zaroor padhein.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

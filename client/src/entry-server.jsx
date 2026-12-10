@@ -3,7 +3,11 @@ import ReactDOMServer from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server.mjs';
 
 import Landing from './pages/Landing';
-import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
+import GstBillKaiseBanaye, {
+  GST_BILL_GUIDE_TITLE,
+  GST_BILL_GUIDE_DESCRIPTION,
+  GST_BILL_GUIDE_SCHEMA
+} from './pages/GstBillKaiseBanaye';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
@@ -180,110 +184,11 @@ export const routesConfig = {
     }
   },
   '/gst-bill-kaise-banaye': {
-    title: 'GST Bill Kaise Banaye? Free Online Bill Maker | GSTBillo',
-    description: 'GST bill kaise banaye (online & manually)? Step-by-step guide + free GST bill maker. Auto CGST/SGST, A4 PDF, UPI QR & WhatsApp share. Zero watermark.',
+    title: GST_BILL_GUIDE_TITLE,
+    description: GST_BILL_GUIDE_DESCRIPTION,
     canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
     component: GstBillKaiseBanaye,
-    schema: {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "HowTo",
-          "name": "How to Create a GST Bill Online",
-          "description": "Step-by-step guide for Indian shopkeepers and small businesses to create valid GST and Non-GST bills online.",
-          "step": [
-            {
-              "@type": "HowToStep",
-              "position": 1,
-              "name": "Enter Your Shop & Business Details",
-              "text": "Fill in your trade name, shop address, contact number, and your 15-digit GSTIN. If unregistered, select Non-GST mode.",
-              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-1"
-            },
-            {
-              "@type": "HowToStep",
-              "position": 2,
-              "name": "Add Customer Information & Line Items",
-              "text": "Enter buyer name (and GSTIN for B2B). Add products with quantity, unit rate, and applicable GST slab.",
-              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-2"
-            },
-            {
-              "@type": "HowToStep",
-              "position": 3,
-              "name": "Review Automatic Tax Calculation",
-              "text": "GSTBillo automatically applies CGST+SGST for intra-state sales or IGST for inter-state sales.",
-              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-3"
-            },
-            {
-              "@type": "HowToStep",
-              "position": 4,
-              "name": "Download A4 PDF or Share on WhatsApp",
-              "text": "Generate a clean A4 PDF invoice, print a 2-inch or 3-inch thermal slip, or share directly to WhatsApp.",
-              "url": "https://gstbillo.com/gst-bill-kaise-banaye#step-4"
-            }
-          ]
-        },
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
-            { "@type": "ListItem", "position": 2, "name": "GST Bill Kaise Banaye", "item": "https://gstbillo.com/gst-bill-kaise-banaye" }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "GST bill kaise banaye?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "To make a GST bill on GSTBillo, click 'Create New Bill', enter your business name and GSTIN, add the customer's details, type the products with their unit price and GST rate, and click Save. You can instantly download an A4 PDF or send the invoice directly to the customer via WhatsApp."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can I make an invoice if I do not have a GST number?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. In the bill maker, toggle the 'Non-GST' option. This allows you to generate a standard Bill of Supply or retail cash memo with your shop name, customer info, and items without adding GST calculations."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "When should I charge CGST + SGST versus IGST?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "When both you (the supplier) and your customer are in the same state (intra-state sale), the applicable GST is divided equally into CGST and SGST (for example, 9% CGST + 9% SGST on an 18% item). When your customer is in another state (inter-state sale), full IGST (18%) is charged. GSTBillo handles this calculation automatically."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Is there any charge or subscription to create bills on GSTBillo?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "No. Basic invoice generation on GSTBillo is free. There are no mandatory subscriptions, no trial periods, and no watermarks placed on your generated PDF bills."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can I print bills on a small thermal receipt printer?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. GSTBillo supports standard full-page A4 printouts as well as 2-inch (58mm) and 3-inch (80mm) POS thermal receipts suitable for retail counters and kirana shops."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can I make a handwritten or manual GST bill in a bill book?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes, handwritten GST invoices in a pre-printed bill book are valid under CGST Rule 46 if they include a consecutive serial number, date, supplier GSTIN, HSN code, taxable value, and CGST/SGST or IGST breakdown. However, manual bills take longer and risk calculation errors, whereas GSTBillo creates an error-free PDF and WhatsApp bill in 20 seconds."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    schema: GST_BILL_GUIDE_SCHEMA
   },
   '/vyapar-alternative-free': {
     title: 'Free Vyapar Alternative - Online GST Billing | GSTBillo',

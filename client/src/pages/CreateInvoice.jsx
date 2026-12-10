@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import LiveInvoicePreview from '../components/LiveInvoicePreview';
-import { generateInvoicePDF } from '../utils/pdfGenerator';
+import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
 import { 
@@ -541,7 +541,7 @@ export default function CreateInvoice() {
 
         if (actionAfterSave === 'download_pdf') {
           try {
-            const doc = await generateInvoicePDF(invoicePayload);
+            const doc = await generateInvoicePDFLazy(invoicePayload);
             doc.save(`${invoiceType}_${invoiceNumber}.pdf`);
           } catch (pdfErr) {
             console.error('PDF error:', pdfErr);
@@ -550,7 +550,7 @@ export default function CreateInvoice() {
           await handleWhatsAppDirect(invoicePayload);
         } else if (actionAfterSave === 'print') {
           try {
-            const doc = await generateInvoicePDF(invoicePayload);
+            const doc = await generateInvoicePDFLazy(invoicePayload);
             const blobUrl = doc.output('bloburl');
             const printWin = window.open(blobUrl, '_blank');
             if (printWin) {
@@ -582,7 +582,7 @@ export default function CreateInvoice() {
 
   const handleDownloadDirect = async (inv) => {
     try {
-      const doc = await generateInvoicePDF(inv);
+      const doc = await generateInvoicePDFLazy(inv);
       doc.save(`${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`);
     } catch (err) {
       console.error('PDF Download Error:', err);
@@ -592,7 +592,7 @@ export default function CreateInvoice() {
 
   const handleWhatsAppDirect = async (inv) => {
     try {
-      const doc = await generateInvoicePDF(inv);
+      const doc = await generateInvoicePDFLazy(inv);
       const pdfBlob = doc.output('blob');
       const fileName = `${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`;
       const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
@@ -610,7 +610,7 @@ export default function CreateInvoice() {
     }
 
     try {
-      const doc = await generateInvoicePDF(inv);
+      const doc = await generateInvoicePDFLazy(inv);
       doc.save(`${inv.invoiceType || 'Invoice'}_${inv.invoiceNumber}.pdf`);
     } catch (e) {}
 

@@ -594,7 +594,24 @@ export default function Landing() {
               {t.stepsSection.heading}
             </h2>
             <p className="text-slate-600 text-sm mt-1 text-balance">
-              {t.stepsSection.subheading}
+              {t.stepsSection.subheading}{' '}
+              {lang === 'hi' ? (
+                <>
+                  ऑनलाइन और मैनुअल बिल के लिए हमारी{' '}
+                  <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
+                    GST bill kaise banaye
+                  </Link>{' '}
+                  गाइड पढ़ें।
+                </>
+              ) : (
+                <>
+                  Read our step-by-step{' '}
+                  <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
+                    GST bill kaise banaye
+                  </Link>{' '}
+                  guide (online &amp; manual bill book).
+                </>
+              )}
             </p>
           </div>
 

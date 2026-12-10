@@ -62,10 +62,11 @@ export default function SEO({
   ogImage = DEFAULT_OG_IMAGE,
   noindex = false,
   schemaData = null,
+  exactTitle = false,
 }) {
   useEffect(() => {
     // Update Title (Keep under 60 chars)
-    const fullTitle = title.includes('GSTBillo') ? title : `${title} | GSTBillo`;
+    const fullTitle = exactTitle || title.includes('GSTBillo') ? title : `${title} | GSTBillo`;
     document.title = fullTitle;
 
     // Helper to update or create meta tags
@@ -135,7 +136,7 @@ export default function SEO({
     } else if (jsonLdScript) {
       jsonLdScript.remove();
     }
-  }, [title, description, canonicalUrl, ogType, ogImage, noindex, schemaData]);
+  }, [title, description, canonicalUrl, ogType, ogImage, noindex, schemaData, exactTitle]);
 
   return null;
 }

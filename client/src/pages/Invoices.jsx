@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import api from '../services/api';
 import SEO from '../components/SEO';
-import { generateInvoicePDF } from '../utils/pdfGenerator';
+import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { generateEwayBillJson } from '../utils/ewayBillGenerator';
 import { downloadFile } from '../utils/gstr1Generator';
 import { getTenantId } from '../utils/tenant';
@@ -389,7 +389,7 @@ export default function Invoices() {
 
   const handleDownloadPDF = async (invoice) => {
     try {
-      const doc = await generateInvoicePDF(invoice);
+      const doc = await generateInvoicePDFLazy(invoice);
       const pdfBlob = doc.output('blob');
       const blobUrl = URL.createObjectURL(pdfBlob);
       const link = document.createElement('a');
@@ -407,7 +407,7 @@ export default function Invoices() {
 
   const handleWhatsAppShare = async (invoice) => {
     try {
-      const doc = await generateInvoicePDF(invoice);
+      const doc = await generateInvoicePDFLazy(invoice);
       const pdfBlob = doc.output('blob');
       const fileName = `${invoice.invoiceType || 'Invoice'}_${invoice.invoiceNumber}.pdf`;
       const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
@@ -425,7 +425,7 @@ export default function Invoices() {
     }
 
     try {
-      const doc = await generateInvoicePDF(invoice);
+      const doc = await generateInvoicePDFLazy(invoice);
       doc.save(`${invoice.invoiceType || 'Invoice'}_${invoice.invoiceNumber}.pdf`);
     } catch (e) {}
 

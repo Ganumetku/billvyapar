@@ -11,10 +11,29 @@ export default defineConfig(({ isSsrBuild }) => ({
     },
     rollupOptions: isSsrBuild ? {} : {
       output: {
-        manualChunks: {
-          'pdf-vendor': ['jspdf', 'jspdf-autotable', 'html2canvas'],
-          'supabase-vendor': ['@supabase/supabase-js'],
-          'lucide-icons': ['lucide-react']
+        manualChunks(id) {
+          if (
+            id.includes('vite/preload-helper') ||
+            id.includes('commonjsHelpers') ||
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/react-router') ||
+            id.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor';
+          }
+          if (
+            id.includes('/node_modules/jspdf') ||
+            id.includes('/node_modules/html2canvas')
+          ) {
+            return 'pdf-vendor';
+          }
+          if (id.includes('/node_modules/@supabase/')) {
+            return 'supabase-vendor';
+          }
+          if (id.includes('/node_modules/lucide-react/')) {
+            return 'lucide-icons';
+          }
         }
       }
     }

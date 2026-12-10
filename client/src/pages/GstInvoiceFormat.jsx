@@ -199,7 +199,11 @@ export default function GstInvoiceFormat() {
             Excel, Word &amp; Handwritten Bill Book vs. Online GST Bill Format
           </h2>
           <p className="text-sm text-slate-600 mb-5 leading-relaxed">
-            Many businesses start with a Word GST bill format, an invoice format in Excel with GST formulas, or a handwritten GST bill book. Compare the options before choosing your daily billing workflow:
+            Many businesses start with a Word GST bill format, an invoice format in Excel with GST formulas, or a handwritten GST bill book. Agar aap step-by-step seekhna chahte hain ki{' '}
+            <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
+              GST bill kaise banaye
+            </Link>{' '}
+            (online ya haath se), toh hamari complete guide padhein aur neeche options compare karein:
           </p>
           <div className="grid sm:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded border border-slate-200 bg-slate-50 space-y-1.5">

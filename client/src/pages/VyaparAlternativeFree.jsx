@@ -154,7 +154,11 @@ export default function VyaparAlternativeFree() {
             Free Alternative to Traditional Paid Billing Software for Indian Businesses
           </h1>
           <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
-            Agar aap apni dukaan ya business ke liye ek saral, tej aur bina subscription fee wala billing software chahte hain, toh GSTBillo aapke liye sabse aasan vikalp hai.
+            Agar aap apni dukaan ya business ke liye ek saral, tej aur bina subscription fee wala billing software chahte hain, toh GSTBillo aapke liye sabse aasan vikalp hai. Online aur manual bill book ke liye{' '}
+            <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
+              GST bill kaise banaye
+            </Link>{' '}
+            guide mein poora tarika step-by-step dekhein.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
