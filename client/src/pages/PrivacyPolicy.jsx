@@ -9,6 +9,7 @@ export default function PrivacyPolicy() {
         title="Privacy Policy | GSTBillo Free GST Billing"
         description="Privacy policy and user data storage protection standards for GSTBillo free GST invoice generator."
         canonicalUrl="https://gstbillo.com/privacy-policy"
+        noindex={true}
       />
       
       {/* Header */}

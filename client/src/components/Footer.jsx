@@ -53,6 +53,7 @@ export default function Footer() {
               <li><Link to="/gst-bill-kaise-banaye" className="hover:text-blue-700 transition-colors">GST Bill Kaise Banaye</Link></li>
               <li><Link to="/vyapar-alternative-free" className="hover:text-blue-700 transition-colors">Free Vyapar Alternative</Link></li>
               <li><Link to="/gst-invoice-format" className="hover:text-blue-700 transition-colors">GST Invoice Format (Rule 46)</Link></li>
+              <li><Link to="/invoice-templates" className="hover:text-blue-700 transition-colors">Free GST Invoice Templates</Link></li>
               <li><Link to="/free-billing-software-for-shop" className="hover:text-blue-700 transition-colors">Shop Billing Software</Link></li>
               <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Free Invoice Generator</Link></li>
             </ul>
@@ -62,10 +63,11 @@ export default function Footer() {
           <div className="space-y-2.5">
             <div className="font-bold text-slate-900 text-xs uppercase tracking-wider">Legal &amp; Support</div>
             <ul className="space-y-2">
+              <li><Link to="/about" className="hover:text-blue-700 transition-colors">About Us</Link></li>
+              <li><Link to="/contact" className="hover:text-blue-700 transition-colors">Contact Us</Link></li>
+              <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
               <li><Link to="/privacy-policy" className="hover:text-blue-700 transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms-of-use" className="hover:text-blue-700 transition-colors">Terms of Use</Link></li>
-              <li><Link to="/support" className="hover:text-blue-700 transition-colors">Support Desk</Link></li>
-              <li><Link to="/support#support-form" className="hover:text-blue-700 transition-colors">Contact Form</Link></li>
               {SUPPORT_EMAIL ? (
                 <li>
                   <a href={`mailto:${SUPPORT_EMAIL}`} className="text-blue-700 font-semibold hover:underline break-all">

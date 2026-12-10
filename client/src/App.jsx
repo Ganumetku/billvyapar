@@ -13,6 +13,8 @@ import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
+import InvoiceTemplates from './pages/InvoiceTemplates';
+import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
@@ -61,8 +63,9 @@ export default function App() {
                 <Route path="/gst-bill-kaise-banaye" element={<GstBillKaiseBanaye />} />
                 <Route path="/vyapar-alternative-free" element={<VyaparAlternativeFree />} />
                 <Route path="/gst-invoice-format" element={<GstInvoiceFormat />} />
-                <Route path="/invoice-templates" element={<Navigate to="/gst-invoice-format" replace />} />
+                <Route path="/invoice-templates" element={<InvoiceTemplates />} />
                 <Route path="/free-billing-software-for-shop" element={<FreeBillingSoftwareForShop />} />
+                <Route path="/about" element={<About />} />
 
                 {/* Instant Guest Billing Routes */}
                 <Route path="/invoices/new" element={<CreateInvoice />} />
@@ -71,8 +74,8 @@ export default function App() {
                 {/* Public Policy & Support Pages */}
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms-of-use" element={<TermsOfUse />} />
-                <Route path="/contact" element={<Navigate to="/support" replace />} />
-                <Route path="/support" element={<ContactSupport />} />
+                <Route path="/contact" element={<ContactSupport canonicalPath="/contact" />} />
+                <Route path="/support" element={<ContactSupport canonicalPath="/support" />} />
 
                 {/* Auth Routes */}
                 <Route path="/signup" element={<Signup />} />

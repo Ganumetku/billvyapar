@@ -19,6 +19,11 @@ const GUIDES = [
     desc: 'All 16 mandatory CGST Rule 46 fields, Rule 46(b) serial format & templates.'
   },
   {
+    to: '/invoice-templates',
+    title: 'Free GST Invoice Templates',
+    desc: 'Ready A4 PDF and thermal templates for kirana, electronics, garments & hardware.'
+  },
+  {
     to: '/free-billing-software-for-shop',
     title: 'Free Billing Software for Retail Shop',
     desc: 'Fast counter billing, 2-inch thermal print, UPI QR & WhatsApp bill share.'

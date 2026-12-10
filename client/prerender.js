@@ -79,6 +79,14 @@ async function prerender() {
       );
     }
 
+    // 4b. Replace Robots meta tag for noindex routes (Task 1 & 2)
+    if (metadata.noindex) {
+      pageHtml = pageHtml.replace(
+        /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+        '<meta name="robots" content="noindex, follow" />'
+      );
+    }
+
     // 5. Inject Structured Schema JSON-LD
     if (metadata.schema) {
       const schemaTag = `<script id="seo-json-ld" type="application/ld+json">${JSON.stringify(metadata.schema)}</script>`;

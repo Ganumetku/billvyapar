@@ -195,8 +195,8 @@ export default function Subscription() {
       <SEO 
         title="Pricing &amp; Pro Plans - GSTBillo GST Bill Maker"
         description="Affordable GST billing subscription plans for Indian businesses. Unlimited invoices, custom logos, PDF downloads, and GSTR reports."
-        keywords="GST billing subscription, Razorpay GST software plan, GSTBillo Pro"
         canonicalUrl="https://gstbillo.com/subscription"
+        noindex={true}
       />
       
       {/* Header */}

@@ -7,6 +7,8 @@ import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
+import InvoiceTemplates from './pages/InvoiceTemplates';
+import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
@@ -30,6 +32,18 @@ function CreateInvoiceSSRShell() {
         </p>
       </div>
       <RelatedGuides currentPath="/invoices/new" />
+    </div>
+  );
+}
+
+// Lightweight SSR shell for auth routes so static HTML contains noindex, follow immediately.
+function AuthSSRShell({ heading, subtitle }) {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
+      <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-3">
+        <h1 className="text-2xl font-extrabold text-slate-900">{heading}</h1>
+        <p className="text-xs text-slate-500">{subtitle}</p>
+      </div>
     </div>
   );
 }
@@ -138,6 +152,7 @@ export const routesConfig = {
     title: 'Free Online GST Bill Generator (20-Sec Maker) | GSTBillo',
     description: 'Generate free GST tax invoices & Non-GST cash memos online without signup. Auto CGST/SGST/IGST, UPI QR code, A4 PDF, thermal print & WhatsApp share.',
     canonical: 'https://gstbillo.com/invoices/new',
+    noindex: true,
     component: CreateInvoiceSSRShell,
     schema: {
       "@context": "https://schema.org",
@@ -454,23 +469,117 @@ export const routesConfig = {
       ]
     }
   },
+  '/invoice-templates': {
+    title: 'Free GST Invoice Templates (A4 PDF & Thermal) | GSTBillo',
+    description: 'Explore free GST and Non-GST invoice templates for Indian retail shops, kirana stores, electronics, garments, and wholesalers. Customize and download PDF in 20 seconds.',
+    canonical: 'https://gstbillo.com/invoice-templates',
+    component: InvoiceTemplates,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "Free GST Invoice Templates for Indian Businesses",
+          "url": "https://gstbillo.com/invoice-templates"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Free GST Invoice Templates", "item": "https://gstbillo.com/invoice-templates" }
+          ]
+        }
+      ]
+    }
+  },
+  '/about': {
+    title: 'About GSTBillo - Free GST Bill Maker for India',
+    description: 'About GSTBillo: a fast, browser-based GST and Non-GST invoice generator designed for Indian retailers, kirana shops, distributors, and freelancers.',
+    canonical: 'https://gstbillo.com/about',
+    component: About,
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "AboutPage",
+          "name": "About GSTBillo",
+          "url": "https://gstbillo.com/about"
+        },
+        {
+          "@type": "Organization",
+          "name": "GSTBillo",
+          "url": "https://gstbillo.com",
+          "logo": "https://gstbillo.com/og-image.png"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gstbillo.com/" },
+            { "@type": "ListItem", "position": 2, "name": "About GSTBillo", "item": "https://gstbillo.com/about" }
+          ]
+        }
+      ]
+    }
+  },
   '/privacy-policy': {
     title: 'Privacy Policy | GSTBillo Free GST Billing',
     description: 'Privacy policy and user data storage protection standards for GSTBillo free GST invoice generator.',
     canonical: 'https://gstbillo.com/privacy-policy',
+    noindex: true,
     component: PrivacyPolicy
   },
   '/terms-of-use': {
     title: 'Terms of Use | GSTBillo Free GST Billing',
     description: 'Terms and conditions for using GSTBillo free GST billing and invoice generator platform.',
     canonical: 'https://gstbillo.com/terms-of-use',
+    noindex: true,
     component: TermsOfUse
+  },
+  '/contact': {
+    title: 'Contact Us - GSTBillo Free GST Billing',
+    description: 'Contact the GSTBillo team for questions about GST invoicing, thermal printing, or business billing support.',
+    canonical: 'https://gstbillo.com/contact',
+    component: ContactSupport,
+    props: { canonicalPath: '/contact' }
   },
   '/support': {
     title: 'Contact Support & Help | GSTBillo',
     description: 'Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help.',
     canonical: 'https://gstbillo.com/support',
-    component: ContactSupport
+    component: ContactSupport,
+    props: { canonicalPath: '/support' }
+  },
+  '/login': {
+    title: 'Sign In - GSTBillo GST Bill Maker',
+    description: 'Sign in to your GSTBillo account to manage invoices, products, customers, and tax returns.',
+    canonical: 'https://gstbillo.com/login',
+    noindex: true,
+    component: AuthSSRShell,
+    props: { heading: 'Welcome Back to GSTBillo', subtitle: 'Sign in to manage your GST invoices & customer ledger' }
+  },
+  '/signup': {
+    title: 'Create Free Business Account - GSTBillo GST Bill Maker',
+    description: 'Register for GSTBillo free online GST invoice generator and billing software.',
+    canonical: 'https://gstbillo.com/signup',
+    noindex: true,
+    component: AuthSSRShell,
+    props: { heading: 'Create Free GSTBillo Account', subtitle: 'Start issuing GST compliant tax invoices in 20 seconds' }
+  },
+  '/forgot-password': {
+    title: 'Reset Password - GSTBillo GST Bill Maker',
+    description: 'Securely reset your password using email verification.',
+    canonical: 'https://gstbillo.com/forgot-password',
+    noindex: true,
+    component: AuthSSRShell,
+    props: { heading: 'Forgot Password?', subtitle: 'Enter your registered email address to receive a password recovery link.' }
+  },
+  '/reset-password': {
+    title: 'Set New Password | GSTBillo',
+    description: 'Set a new password for your GSTBillo account.',
+    canonical: 'https://gstbillo.com/reset-password',
+    noindex: true,
+    component: AuthSSRShell,
+    props: { heading: 'Set New Password', subtitle: 'Enter a new password for your GSTBillo account.' }
   }
 };
 
@@ -534,7 +643,7 @@ export function renderRoute(url) {
       <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
         <SSRNavbar />
         <main className="flex-1">
-          <Component />
+          <Component {...(config.props || {})} />
         </main>
         <Footer />
       </div>

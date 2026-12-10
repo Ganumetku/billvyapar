@@ -1,28 +1,9 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
-Allow: /invoices/new
-Allow: /gst-bill-kaise-banaye
-Allow: /vyapar-alternative-free
-Allow: /gst-invoice-format
-Allow: /free-billing-software-for-shop
-Allow: /support
-Allow: /privacy-policy
-Allow: /terms-of-use
 
-# Disallow private user workspace, proxy & backend APIs (without trailing slash so exact paths are also blocked)
+# Keep backend API and auth proxy endpoints non-crawlable; all app/legal pages remain crawlable so Googlebot sees meta noindex, follow.
 Disallow: /api/
 Disallow: /sb/
-Disallow: /invoices
-Disallow: /customers
-Disallow: /parties
-Disallow: /clients
-Disallow: /items
-Disallow: /inventory
-Disallow: /reports
-Disallow: /profile
-Disallow: /admin
-Disallow: /subscription
 
-# Sitemap directive
 Sitemap: https://gstbillo.com/sitemap.xml

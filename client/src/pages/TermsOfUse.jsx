@@ -9,6 +9,7 @@ export default function TermsOfUse() {
         title="Terms of Use | GSTBillo Free GST Billing"
         description="Terms and conditions for using GSTBillo free GST billing and invoice generator platform."
         canonicalUrl="https://gstbillo.com/terms-of-use"
+        noindex={true}
       />
       
       {/* Header */}

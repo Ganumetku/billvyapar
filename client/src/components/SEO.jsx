@@ -1,9 +1,24 @@
 import React, { useEffect } from 'react';
 
-const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || 'https://gstbillo.com');
+const CANONICAL_ORIGIN = 'https://gstbillo.com';
+const SITE_URL = typeof window !== 'undefined' && window.location.origin ? window.location.origin : (import.meta.env.VITE_APP_URL || CANONICAL_ORIGIN);
 const DEFAULT_TITLE = 'GSTBillo - Free GST Bill Maker & Invoice Generator';
 const DEFAULT_DESCRIPTION = 'GST bill kaise banaye? GSTBillo par 20 second me free GST & Non-GST bill banayein. WhatsApp share, UPI QR code, zero watermark. Free Vyapar alternative.';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const DEFAULT_OG_IMAGE = `${CANONICAL_ORIGIN}/og-image.png`;
+
+export function normalizeCanonicalUrl(rawUrl, pathnameFallback = '/') {
+  const input = (rawUrl || '').trim();
+  const basePath = pathnameFallback || '/';
+  try {
+    const parsed = input
+      ? new URL(input.replace(/https:\/\/(billvyapar\.vercel\.app|billvyapar-gst\.vercel\.app)/g, CANONICAL_ORIGIN), CANONICAL_ORIGIN)
+      : new URL(basePath, CANONICAL_ORIGIN);
+    const cleanPath = parsed.pathname !== '/' ? parsed.pathname.replace(/\/+$/, '') : '/';
+    return `${CANONICAL_ORIGIN}${cleanPath}`;
+  } catch (e) {
+    return `${CANONICAL_ORIGIN}/`;
+  }
+}
 
 const DEFAULT_SCHEMA = {
   "@context": "https://schema.org",
@@ -75,7 +90,7 @@ export default function SEO({
       'meta[name="robots"]',
       'name',
       'robots',
-      noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
     );
 
     // OpenGraph Tags
@@ -85,9 +100,10 @@ export default function SEO({
     setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'GSTBillo');
     setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImage);
 
-    const currentUrl = canonicalUrl
-      ? (canonicalUrl.replace(/https:\/\/(billvyapar\.vercel\.app|billvyapar-gst\.vercel\.app)/g, 'https://gstbillo.com'))
-      : (typeof window !== 'undefined' ? window.location.href : SITE_URL);
+    const currentUrl = normalizeCanonicalUrl(
+      canonicalUrl,
+      typeof window !== 'undefined' ? window.location.pathname : '/'
+    );
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
 
     // Twitter Card Tags

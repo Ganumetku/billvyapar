@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
@@ -22,9 +23,12 @@ import {
   FileText
 } from 'lucide-react';
 
-export default function ContactSupport() {
+export default function ContactSupport({ canonicalPath }) {
   const auth = useAuth() || {};
   const user = auth.user || auth.currentUser;
+  const location = useLocation();
+  const resolvedPath = canonicalPath || (location?.pathname === '/contact' ? '/contact' : '/support');
+  const isContactPage = resolvedPath === '/contact';
   const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || '';
 
   const [formData, setFormData] = useState({
@@ -140,9 +144,13 @@ export default function ContactSupport() {
   return (
     <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
       <SEO
-        title="Contact Support & Help | GSTBillo"
-        description="Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help."
-        canonicalUrl="https://gstbillo.com/support"
+        title={isContactPage ? 'Contact Us - GSTBillo Free GST Billing' : 'Contact Support & Help | GSTBillo'}
+        description={
+          isContactPage
+            ? 'Contact the GSTBillo team for questions about GST invoicing, thermal printing, or business billing support.'
+            : 'Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help.'
+        }
+        canonicalUrl={`https://gstbillo.com${resolvedPath}`}
       />
       <div className="max-w-5xl mx-auto space-y-8">
         

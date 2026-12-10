@@ -66,6 +66,34 @@ async function handleSupabaseProxy(request, url, env) {
   }
 }
 
+const NOINDEX_EXACT_PATHS = new Set([
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/customers',
+  '/parties',
+  '/clients',
+  '/reports',
+  '/invoices',
+  '/items',
+  '/inventory',
+  '/profile',
+  '/dashboard',
+  '/settings',
+  '/admin',
+  '/subscription',
+  '/terms-of-use',
+  '/privacy-policy'
+]);
+
+function isNoindexPath(pathname) {
+  const clean = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
+  if (NOINDEX_EXACT_PATHS.has(clean)) return true;
+  if (clean.startsWith('/invoices/')) return true;
+  return false;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -82,18 +110,23 @@ export default {
       });
     }
 
-    // Canonical 301 redirects to eliminate duplicate/dead URLs in Google Search
+    // Normalize trailing slashes on non-root page paths (301 to canonical non-slash URL)
+    if (
+      url.pathname !== '/' &&
+      url.pathname.endsWith('/') &&
+      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/sb/') &&
+      !url.pathname.startsWith('/assets/') &&
+      !/\.[a-z0-9]+\/$/i.test(url.pathname)
+    ) {
+      const stripped = url.pathname.replace(/\/+$/, '');
+      return Response.redirect(`${url.origin}${stripped}${url.search}`, 301);
+    }
+
+    // Canonical 301 redirects for legacy/alias paths
     const redirects = {
       '/invoice-generator': '/invoices/new',
-      '/invoice-generator/': '/invoices/new',
-      '/invoice-templates': '/gst-invoice-format',
-      '/invoice-templates/': '/gst-invoice-format',
-      '/contact': '/support',
-      '/contact/': '/support',
-      '/about': '/',
-      '/about/': '/',
-      '/landing': '/',
-      '/landing/': '/'
+      '/landing': '/'
     };
 
     if (redirects[url.pathname]) {
@@ -101,6 +134,7 @@ export default {
     }
 
     const response = await env.ASSETS.fetch(request);
+    const noindex = isNoindexPath(url.pathname);
     
     // Ensure HTML responses are never cached stale across Cloudflare regional POPs or browsers
     const contentType = response.headers.get('content-type') || '';
@@ -109,6 +143,21 @@ export default {
       newHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       newHeaders.set('Pragma', 'no-cache');
       newHeaders.set('Expires', '0');
+
+      if (noindex) {
+        newHeaders.set('X-Robots-Tag', 'noindex, follow');
+        const htmlText = await response.text();
+        const patchedHtml = htmlText.replace(
+          /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+          '<meta name="robots" content="noindex, follow" />'
+        );
+        return new Response(patchedHtml, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: newHeaders
+        });
+      }
+
       return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,

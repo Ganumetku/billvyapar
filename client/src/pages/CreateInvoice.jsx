@@ -666,6 +666,7 @@ export default function CreateInvoice() {
         title="Free Online GST Bill Generator (20-Sec Maker) | GSTBillo" 
         description="Generate free GST tax invoices & Non-GST cash memos online without signup. Auto CGST/SGST/IGST, UPI QR code, A4 PDF, thermal print & WhatsApp share."
         canonicalUrl="https://gstbillo.com/invoices/new"
+        noindex={true}
       />
 
       {/* Top Header Bar */}
