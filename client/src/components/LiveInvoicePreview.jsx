@@ -65,6 +65,13 @@ export default function LiveInvoicePreview({
   }, [upiVpa, amountToCollect, businessName, invoiceNumber]);
 
   const currencySymbol = currency === 'INR' ? '₹' : (currency || '₹');
+  const formatAmount = (val) => {
+    const num = Number(val) || 0;
+    return num.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  };
   const typeTitles = {
     TAX_INVOICE: 'TAX INVOICE',
     BILL_OF_SUPPLY: 'BILL OF SUPPLY',
@@ -182,16 +189,16 @@ export default function LiveInvoicePreview({
         </div>
 
         {/* Items Table */}
-        <div className="border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-[11px] text-left">
-            <thead className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-bold text-[10px] uppercase tracking-wider">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto">
+          <table className="w-full text-[10px] sm:text-[11px] text-left">
+            <thead className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-bold text-[9px] sm:text-[10px] uppercase tracking-wider">
               <tr>
-                <th className="py-2 px-2.5 w-7 text-center">#</th>
-                <th className="py-2 px-2.5">Item Description</th>
-                <th className="py-2 px-2 text-center w-14">Qty</th>
-                <th className="py-2 px-2 text-right w-16">Rate</th>
-                <th className="py-2 px-2 text-center w-12">GST</th>
-                <th className="py-2 px-2.5 text-right w-20">Amount</th>
+                <th className="py-2 px-1.5 w-5 text-center">#</th>
+                <th className="py-2 px-1.5 min-w-[72px]">Item</th>
+                <th className="py-2 px-1.5 text-center whitespace-nowrap">Qty</th>
+                <th className="py-2 px-1.5 text-right whitespace-nowrap">Rate</th>
+                <th className="py-2 px-1 text-center whitespace-nowrap">GST</th>
+                <th className="py-2 px-2 text-right whitespace-nowrap">Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -205,10 +212,10 @@ export default function LiveInvoicePreview({
 
                   return (
                     <tr key={index} className="hover:bg-slate-50/50">
-                      <td className="py-2 px-2.5 text-center text-slate-400 font-mono text-[10px]">
+                      <td className="py-2 px-1.5 text-center text-slate-400 font-mono text-[10px]">
                         {index + 1}
                       </td>
-                      <td className="py-2 px-2.5">
+                      <td className="py-2 px-1.5">
                         <div className="font-bold text-slate-900 leading-tight">
                           {item.name || 'Sample Item'}
                         </div>
@@ -218,17 +225,17 @@ export default function LiveInvoicePreview({
                           </div>
                         )}
                       </td>
-                      <td className="py-2 px-2 text-center font-mono font-medium">
+                      <td className="py-2 px-1.5 text-center font-medium text-slate-700 whitespace-nowrap tabular-nums">
                         {qty} <span className="text-[9px] text-slate-500">{item.uom || 'Pcs'}</span>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono text-slate-700">
-                        {currencySymbol}{rate.toFixed(2)}
+                      <td className="py-2 px-1.5 text-right font-medium text-slate-700 whitespace-nowrap tabular-nums">
+                        {currencySymbol}{formatAmount(rate)}
                       </td>
-                      <td className="py-2 px-2 text-center text-slate-600 font-mono text-[10px]">
+                      <td className="py-2 px-1 text-center text-slate-600 text-[10px] whitespace-nowrap tabular-nums">
                         {gst}%
                       </td>
-                      <td className="py-2 px-2.5 text-right font-bold font-mono text-slate-900">
-                        {currencySymbol}{lineTotal.toFixed(2)}
+                      <td className="py-2 px-2 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                        {currencySymbol}{formatAmount(lineTotal)}
                       </td>
                     </tr>
                   );
@@ -244,97 +251,123 @@ export default function LiveInvoicePreview({
           </table>
         </div>
 
-        {/* Calculation Summary & Tax Breakdown */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-1">
-          {/* Left: UPI QR Code & Bank Info */}
-          <div className="space-y-3">
-            {qrCodeDataUrl ? (
-              <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-center gap-3">
-                <div className="bg-white p-1 rounded-lg border border-indigo-200/80 shadow-xs shrink-0">
-                  <img src={qrCodeDataUrl} alt="UPI QR Code" className="w-20 h-20" />
+        {/* Summary Section: Left Column (Grand Total + Words) & Right Column (Tax Breakdown) */}
+        <div className="space-y-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-stretch">
+            {/* Left Column: Grand Total Hero + Amount in Words */}
+            <div className="sm:col-span-6 min-w-0 flex flex-col justify-between rounded-xl bg-gradient-to-br from-indigo-50/90 via-blue-50/50 to-white border border-indigo-200/80 p-3.5">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                    Grand Total
+                  </span>
+                  {paymentStatus === 'PAID' ? (
+                    <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      Paid
+                    </span>
+                  ) : null}
                 </div>
-                <div className="space-y-1">
-                  <div className="text-[10px] font-extrabold text-indigo-900 flex items-center gap-1">
-                    <QrCode className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Scan &amp; Pay via UPI</span>
-                  </div>
-                  <div className="text-[10px] text-slate-600">
-                    Pay to: <span className="font-mono font-bold text-slate-800">{upiVpa}</span>
-                  </div>
-                  <div className="text-[9px] text-slate-500">
-                    Supports Google Pay, PhonePe, Paytm, BHIM &amp; Banking apps.
-                  </div>
+                <div className="text-xl sm:text-[22px] font-extrabold text-slate-950 tracking-tight tabular-nums leading-tight break-all">
+                  {currencySymbol}{formatAmount(grandTotal)}
                 </div>
               </div>
-            ) : business?.bankAccountNumber ? (
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[10px] space-y-0.5">
-                <div className="font-bold text-slate-700 uppercase tracking-wider text-[9px]">Bank Details</div>
-                <div>Bank: <span className="font-semibold">{business.bankName || 'Bank'}</span></div>
-                <div>A/C: <span className="font-mono font-semibold">{business.bankAccountNumber}</span></div>
-                <div>IFSC: <span className="font-mono font-semibold">{business.bankIfsc}</span></div>
-              </div>
-            ) : (
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-[10px] text-center">
-                Tip: Add your UPI ID in Profile to automatically show payment QR here!
-              </div>
-            )}
 
-            {/* Amount In Words */}
-            {grandTotal > 0 && (
-              <div className="text-[10px] text-slate-600 italic bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
-                <span className="font-bold not-italic text-slate-700">In Words: </span>
-                {numberToWordsINR(grandTotal)}
-              </div>
-            )}
-          </div>
-
-          {/* Right: Totals Breakdown */}
-          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-right font-mono">
-            <div className="flex justify-between text-slate-600 text-[11px]">
-              <span>Taxable Subtotal:</span>
-              <span>{currencySymbol}{subtotal.toFixed(2)}</span>
+              {grandTotal > 0 ? (
+                <div className="mt-2.5 pt-2 border-t border-indigo-100/90 text-[10px] text-slate-600 leading-snug break-words">
+                  <span className="font-semibold text-slate-700">In Words: </span>
+                  <span className="italic">{numberToWordsINR(grandTotal)}</span>
+                </div>
+              ) : (
+                <div className="mt-2.5 pt-2 border-t border-indigo-100/90 text-[10px] text-slate-400 italic">
+                  Add items to compute invoice total
+                </div>
+              )}
             </div>
 
-            {totalCgst > 0 && (
-              <div className="flex justify-between text-slate-500 text-[10px]">
-                <span>CGST:</span>
-                <span>+{currencySymbol}{totalCgst.toFixed(2)}</span>
-              </div>
-            )}
+            {/* Right Column: Subtotal & Tax Breakdown */}
+            <div className="sm:col-span-6 min-w-0 bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 flex flex-col justify-between space-y-2">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-slate-700 text-[11px]">
+                  <span className="font-medium text-slate-600 whitespace-nowrap shrink-0">Taxable Subtotal</span>
+                  <span className="font-semibold text-slate-900 text-right ml-auto tabular-nums">{currencySymbol}{formatAmount(subtotal)}</span>
+                </div>
 
-            {totalSgst > 0 && (
-              <div className="flex justify-between text-slate-500 text-[10px]">
-                <span>SGST:</span>
-                <span>+{currencySymbol}{totalSgst.toFixed(2)}</span>
-              </div>
-            )}
+                {totalCgst > 0 && (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10.5px]">
+                    <span className="text-slate-500 whitespace-nowrap shrink-0">CGST</span>
+                    <span className="font-medium text-slate-700 text-right ml-auto tabular-nums">+{currencySymbol}{formatAmount(totalCgst)}</span>
+                  </div>
+                )}
 
-            {totalIgst > 0 && (
-              <div className="flex justify-between text-slate-500 text-[10px]">
-                <span>IGST:</span>
-                <span>+{currencySymbol}{totalIgst.toFixed(2)}</span>
-              </div>
-            )}
+                {totalSgst > 0 && (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10.5px]">
+                    <span className="text-slate-500 whitespace-nowrap shrink-0">SGST</span>
+                    <span className="font-medium text-slate-700 text-right ml-auto tabular-nums">+{currencySymbol}{formatAmount(totalSgst)}</span>
+                  </div>
+                )}
 
-            {roundOff !== 0 && (
-              <div className="flex justify-between text-slate-400 text-[10px]">
-                <span>Round Off:</span>
-                <span>{roundOff > 0 ? `+${roundOff.toFixed(2)}` : roundOff.toFixed(2)}</span>
-              </div>
-            )}
+                {totalIgst > 0 && (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10.5px]">
+                    <span className="text-slate-500 whitespace-nowrap shrink-0">IGST</span>
+                    <span className="font-medium text-slate-700 text-right ml-auto tabular-nums">+{currencySymbol}{formatAmount(totalIgst)}</span>
+                  </div>
+                )}
 
-            <div className="border-t border-slate-200 pt-1.5 flex justify-between items-center text-sm font-black text-slate-900">
-              <span className="font-sans font-extrabold text-xs">GRAND TOTAL:</span>
-              <span className="text-indigo-600 text-base">{currencySymbol}{grandTotal.toFixed(2)}</span>
+                {roundOff !== 0 && (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10px]">
+                    <span className="text-slate-400 whitespace-nowrap shrink-0">Round Off</span>
+                    <span className="text-slate-500 text-right ml-auto tabular-nums">{roundOff > 0 ? `+${roundOff.toFixed(2)}` : roundOff.toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-slate-200 pt-2">
+                {paymentStatus !== 'PAID' ? (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-amber-700 font-bold text-[11.5px]">
+                    <span className="whitespace-nowrap shrink-0">Balance Due</span>
+                    <span className="text-right ml-auto tabular-nums">{currencySymbol}{formatAmount(balanceDue)}</span>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10.5px]">
+                    <span className="text-slate-500 whitespace-nowrap shrink-0">Total Tax (GST)</span>
+                    <span className="font-semibold text-slate-800 text-right ml-auto tabular-nums">{currencySymbol}{formatAmount(totalTax)}</span>
+                  </div>
+                )}
+              </div>
             </div>
-
-            {paymentStatus !== 'PAID' && (
-              <div className="border-t border-dashed border-slate-200 pt-1 flex justify-between text-amber-700 font-bold text-xs">
-                <span>Balance Due:</span>
-                <span>{currencySymbol}{balanceDue.toFixed(2)}</span>
-              </div>
-            )}
           </div>
+
+          {/* Full-width Payment / UPI QR Bar */}
+          {qrCodeDataUrl ? (
+            <div className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center gap-3 min-w-0">
+              <div className="bg-white p-1 rounded-lg border border-indigo-200/80 shadow-xs shrink-0">
+                <img src={qrCodeDataUrl} alt="UPI QR Code" className="w-16 h-16" />
+              </div>
+              <div className="space-y-0.5 min-w-0 flex-1">
+                <div className="text-[11px] font-bold text-indigo-950 flex items-center gap-1.5">
+                  <QrCode className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>Scan &amp; Pay via UPI</span>
+                </div>
+                <div className="text-[10.5px] text-slate-700 break-words">
+                  Pay to: <span className="font-mono font-bold text-slate-900 break-all">{upiVpa}</span>
+                </div>
+                <div className="text-[9.5px] text-slate-500 leading-snug">
+                  Supports Google Pay, PhonePe, Paytm, BHIM &amp; Banking apps.
+                </div>
+              </div>
+            </div>
+          ) : business?.bankAccountNumber ? (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[10px] flex flex-wrap gap-x-5 gap-y-1 items-center min-w-0">
+              <span className="font-bold text-slate-700 uppercase tracking-wider text-[9px]">Bank Details:</span>
+              <span>Bank: <span className="font-semibold text-slate-900">{business.bankName || 'Bank'}</span></span>
+              <span>A/C: <span className="font-mono font-semibold text-slate-900 break-all">{business.bankAccountNumber}</span></span>
+              <span>IFSC: <span className="font-mono font-semibold text-slate-900">{business.bankIfsc}</span></span>
+            </div>
+          ) : (
+            <div className="px-3 py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-[10px] text-center">
+              Tip: Add your UPI ID in Shop Details / Profile to display instant Scan &amp; Pay QR on bills.
+            </div>
+          )}
         </div>
 
         {/* Footer Notes & Signature */}

@@ -1325,18 +1325,18 @@ export default function CreateInvoice() {
 
           {/* Section 3: Payment & Settlement */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0">
                   3
                 </div>
                 <h2 className="font-extrabold text-sm text-slate-900">
                   Payment Status (Bhugtan)
                 </h2>
               </div>
-              <div className="text-right">
+              <div className="text-right min-w-0 ml-auto">
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Grand Total</span>
-                <span className="text-lg font-black text-indigo-600 font-mono">
+                <span className="text-lg font-black text-indigo-600 font-mono tabular-nums break-all">
                   ₹{grandTotal.toLocaleString('en-IN')}
                 </span>
               </div>

@@ -1850,9 +1850,9 @@ export default function Invoices() {
                 </div>
               ))}
               <div className="border-t border-dashed border-slate-300 my-2"></div>
-              <div className="flex justify-between font-bold text-xs">
-                <span>GRAND TOTAL:</span>
-                <span>₹{getInvoiceGrandTotal(posReceiptInvoice).toLocaleString('en-IN')}.00</span>
+              <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 font-bold text-xs">
+                <span className="whitespace-nowrap shrink-0">GRAND TOTAL:</span>
+                <span className="tabular-nums text-right ml-auto break-all">₹{getInvoiceGrandTotal(posReceiptInvoice).toLocaleString('en-IN')}.00</span>
               </div>
               <div className="text-center text-[10px] text-slate-400 pt-2">Thank you! Visit Again.</div>
             </div>
