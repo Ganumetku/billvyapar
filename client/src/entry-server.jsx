@@ -8,6 +8,11 @@ import GstBillKaiseBanaye, {
   GST_BILL_GUIDE_DESCRIPTION,
   GST_BILL_GUIDE_SCHEMA
 } from './pages/GstBillKaiseBanaye';
+import HandwrittenGstBillFormat, {
+  HANDWRITTEN_GUIDE_TITLE,
+  HANDWRITTEN_GUIDE_DESCRIPTION,
+  HANDWRITTEN_GUIDE_SCHEMA
+} from './pages/HandwrittenGstBillFormat';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
@@ -189,6 +194,13 @@ export const routesConfig = {
     canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
     component: GstBillKaiseBanaye,
     schema: GST_BILL_GUIDE_SCHEMA
+  },
+  '/handwritten-gst-bill-format': {
+    title: HANDWRITTEN_GUIDE_TITLE,
+    description: HANDWRITTEN_GUIDE_DESCRIPTION,
+    canonical: 'https://gstbillo.com/handwritten-gst-bill-format',
+    component: HandwrittenGstBillFormat,
+    schema: HANDWRITTEN_GUIDE_SCHEMA
   },
   '/vyapar-alternative-free': {
     title: 'Free Vyapar Alternative - Online GST Billing | GSTBillo',

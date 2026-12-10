@@ -407,6 +407,14 @@ export default function GstBillKaiseBanaye() {
               </tbody>
             </table>
           </div>
+
+          <p className="mt-5 text-sm text-slate-700">
+            Agar aapko print karke haath se bharne ke liye ready blank PDF chahiye, toh{' '}
+            <Link to="/handwritten-gst-bill-format" className="text-blue-700 font-semibold hover:underline">
+              Printable blank GST bill format yahan download karein
+            </Link>
+            .
+          </p>
         </section>
 
         {/* Section e) CGST + SGST vs IGST — Kab Kaunsa Lagega */}

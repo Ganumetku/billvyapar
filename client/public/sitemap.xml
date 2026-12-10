@@ -39,6 +39,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://gstbillo.com/handwritten-gst-bill-format</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gstbillo.com/about</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>

@@ -14,6 +14,7 @@ import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
 import InvoiceTemplates from './pages/InvoiceTemplates';
+import HandwrittenGstBillFormat from './pages/HandwrittenGstBillFormat';
 import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
@@ -64,6 +65,7 @@ export default function App() {
                 <Route path="/vyapar-alternative-free" element={<VyaparAlternativeFree />} />
                 <Route path="/gst-invoice-format" element={<GstInvoiceFormat />} />
                 <Route path="/invoice-templates" element={<InvoiceTemplates />} />
+                <Route path="/handwritten-gst-bill-format" element={<HandwrittenGstBillFormat />} />
                 <Route path="/free-billing-software-for-shop" element={<FreeBillingSoftwareForShop />} />
                 <Route path="/about" element={<About />} />
 

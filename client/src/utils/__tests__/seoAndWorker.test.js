@@ -49,6 +49,7 @@ describe('Cloudflare Worker SEO headers & redirects', () => {
     const publicUrls = [
       'https://gstbillo.com/',
       'https://gstbillo.com/invoice-templates',
+      'https://gstbillo.com/handwritten-gst-bill-format',
       'https://gstbillo.com/about',
       'https://gstbillo.com/contact',
       'https://gstbillo.com/support'

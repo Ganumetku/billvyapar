@@ -413,25 +413,73 @@ export default function CreateInvoice() {
     return (c.name && c.name.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q)) || (c.gstin && c.gstin.toLowerCase().includes(q));
   });
 
+  const reportFormError = (message) => {
+    setError(message);
+    setActiveTab('form');
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const exportInvoiceByAction = async (actionAfterSave, payload) => {
+    const docNum = payload?.invoiceNumber || invoiceNumber;
+    const docType = payload?.invoiceType || invoiceType;
+    if (actionAfterSave === 'download_pdf') {
+      const doc = await generateInvoicePDFLazy(payload);
+      doc.save(`${docType}_${docNum}.pdf`);
+    } else if (actionAfterSave === 'whatsapp') {
+      await handleWhatsAppDirect(payload);
+    } else if (actionAfterSave === 'print') {
+      const doc = await generateInvoicePDFLazy(payload);
+      const blobUrl = doc.output('bloburl');
+      const printWin = window.open(blobUrl, '_blank');
+      if (printWin) {
+        printWin.focus();
+      } else {
+        doc.save(`${docType}_${docNum}.pdf`);
+      }
+    }
+  };
+
   // Save Invoice API
   const handleSaveInvoice = async (actionAfterSave = 'redirect') => {
     setError('');
     setSuccess('');
 
-    const effectiveCustomerName = billingMode === 'CASH' 
-      ? (customerName.trim() || 'Cash Sale') 
+    const effectiveCustomerName = billingMode === 'CASH'
+      ? (customerName.trim() || 'Cash Sale')
       : customerName.trim();
 
     if (!effectiveCustomerName) {
-      setError('Please enter Customer / Party Name');
-      setActiveTab('form');
+      reportFormError('Please enter Customer / Party Name (Section 1)');
       return;
     }
 
     const validItems = items.filter(i => i.name && i.name.trim());
     if (validItems.length === 0) {
-      setError('Please add at least 1 item with a valid name');
-      setActiveTab('form');
+      reportFormError('Please enter at least 1 Item Name (Section 2)');
+      return;
+    }
+
+    // If this exact bill number was already saved in this session, allow re-exporting PDF/WhatsApp/Print without failing on duplicate check
+    if (
+      lastCreatedInvoice &&
+      lastCreatedInvoice.invoiceNumber === invoiceNumber &&
+      ['download_pdf', 'whatsapp', 'print'].includes(actionAfterSave)
+    ) {
+      try {
+        setSaving(true);
+        await exportInvoiceByAction(actionAfterSave, lastCreatedInvoice);
+        setSuccess(`Bill #${invoiceNumber} already saved — exported again! Click "+ New Bill" to create a new invoice.`);
+        if (!currentUser) {
+          setShowGuestPrompt(true);
+        }
+      } catch (exportErr) {
+        console.error('Export error:', exportErr);
+        reportFormError('Failed to generate PDF: ' + (exportErr?.message || 'Unknown error'));
+      } finally {
+        setSaving(false);
+      }
       return;
     }
 
@@ -539,27 +587,12 @@ export default function CreateInvoice() {
         setSuccess('Bill generated successfully!');
         setLastCreatedInvoice(invoicePayload);
 
-        if (actionAfterSave === 'download_pdf') {
+        if (['download_pdf', 'whatsapp', 'print'].includes(actionAfterSave)) {
           try {
-            const doc = await generateInvoicePDFLazy(invoicePayload);
-            doc.save(`${invoiceType}_${invoiceNumber}.pdf`);
-          } catch (pdfErr) {
-            console.error('PDF error:', pdfErr);
-          }
-        } else if (actionAfterSave === 'whatsapp') {
-          await handleWhatsAppDirect(invoicePayload);
-        } else if (actionAfterSave === 'print') {
-          try {
-            const doc = await generateInvoicePDFLazy(invoicePayload);
-            const blobUrl = doc.output('bloburl');
-            const printWin = window.open(blobUrl, '_blank');
-            if (printWin) {
-              printWin.focus();
-            } else {
-              doc.save(`${invoiceType}_${invoiceNumber}.pdf`);
-            }
-          } catch (printErr) {
-            console.error('Print error:', printErr);
+            await exportInvoiceByAction(actionAfterSave, invoicePayload);
+          } catch (exportErr) {
+            console.error('Export error:', exportErr);
+            setError('Saved bill, but PDF/print export failed: ' + (exportErr?.message || 'Unknown error'));
           }
         }
 
@@ -572,9 +605,11 @@ export default function CreateInvoice() {
             navigate('/invoices');
           }, 800);
         }
+      } else {
+        reportFormError(res.data?.error || 'Could not save invoice. Please check fields or click "+ New Bill".');
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to generate invoice. Please check fields.');
+      reportFormError(err.response?.data?.error || err?.message || 'Failed to generate invoice. Please check fields.');
     } finally {
       setSaving(false);
     }
@@ -641,15 +676,41 @@ export default function CreateInvoice() {
     setCustomerPincode('');
     setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
     setFlatDiscount(0);
+    setPaymentStatus('PAID');
+    setCustomPaidAmount('');
     setNotes('');
+    setLastCreatedInvoice(null);
+    setActiveTab('form');
     try {
       const res = await api.get('/invoices/next-number');
-      if (res.data?.success) setInvoiceNumber(res.data.nextInvoiceNumber);
+      if (res.data?.success && res.data.nextInvoiceNumber) {
+        setInvoiceNumber(res.data.nextInvoiceNumber);
+      }
     } catch (e) {}
     setShowGuestPrompt(false);
-    setSuccess('');
+    setSuccess('Ready for a new bill!');
     setError('');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
+
+  const renderStatusAlerts = () => (
+    <>
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      {success && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{success}</span>
+        </div>
+      )}
+    </>
+  );
 
   if (loading) {
     return (
@@ -756,18 +817,7 @@ export default function CreateInvoice() {
         <div className={`lg:col-span-7 space-y-5 ${activeTab === 'form' ? 'block' : 'hidden lg:block'}`}>
           
           {/* Error & Success Alerts */}
-          {error && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-          {success && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{success}</span>
-            </div>
-          )}
+          {renderStatusAlerts()}
 
           {/* Shop / Business Details Card (Essential for Guest Billing) */}
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
@@ -1540,6 +1590,11 @@ export default function CreateInvoice() {
             )}
           </div>
 
+          {/* Inline Status Feedback near Mobile Buttons */}
+          <div className="lg:hidden space-y-2">
+            {renderStatusAlerts()}
+          </div>
+
           {/* Action Buttons for Mobile View (inside form) */}
           <div className="flex flex-col sm:flex-row gap-2 pt-2 lg:hidden">
             <button
@@ -1617,6 +1672,11 @@ export default function CreateInvoice() {
             terms={terms}
             currency={currency}
           />
+
+          {/* Inline Status Feedback near Desktop Buttons */}
+          <div className="hidden lg:block space-y-2">
+            {renderStatusAlerts()}
+          </div>
 
           {/* Desktop Primary Action Buttons */}
           <div className="hidden lg:grid grid-cols-3 gap-2 pt-2">

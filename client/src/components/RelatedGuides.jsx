@@ -24,6 +24,11 @@ const GUIDES = [
     desc: 'Ready A4 PDF and thermal templates for kirana, electronics, garments & hardware.'
   },
   {
+    to: '/handwritten-gst-bill-format',
+    title: 'Handwritten GST Bill Format (PDF)',
+    desc: 'Printable blank A4, A5 bill book, Bill of Supply & Non-GST cash memo PDFs + custom maker.'
+  },
+  {
     to: '/free-billing-software-for-shop',
     title: 'Free Billing Software for Retail Shop',
     desc: 'Fast counter billing, 2-inch thermal print, UPI QR & WhatsApp bill share.'
