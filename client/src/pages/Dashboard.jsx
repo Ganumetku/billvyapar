@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
@@ -33,6 +33,9 @@ import {
   migrateLegacyDataToSupabase 
 } from '../utils/dataMigration';
 
+export const DASHBOARD_TIMEOUT_MS = 15000;
+export const DASHBOARD_ERROR_TEXT = 'Data load nahi ho paya. Dobara try karein';
+
 export default function Dashboard() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -43,6 +46,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [checklistDismissed, setChecklistDismissed] = useState(false);
+  const activeRequestIdRef = useRef(0);
 
   // Local-to-Cloud Migration State
   const [legacyStats, setLegacyStats] = useState(getLegacyLocalStats());
@@ -66,31 +70,53 @@ export default function Dashboard() {
   };
 
   const loadDashboardData = async () => {
+    const requestId = ++activeRequestIdRef.current;
+    let timeoutId = null;
+
     try {
       setLoading(true);
       setError('');
-      const [statsRes, subRes, profRes, invRes] = await Promise.all([
-        api.get('/reports/dashboard-stats'),
+
+      const fetchPromise = Promise.all([
+        api.get('/reports/dashboard-stats?includeRecent=1'),
         api.get('/subscription/status'),
-        api.get('/profile'),
-        api.get('/invoices').catch(() => ({ data: { data: [] } }))
+        api.get('/profile')
       ]);
-      if (statsRes.data?.success) setStats(statsRes.data.data);
+
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('DASHBOARD_TIMEOUT')), DASHBOARD_TIMEOUT_MS);
+      });
+
+      const [statsRes, subRes, profRes] = await Promise.race([fetchPromise, timeoutPromise]);
+      if (requestId !== activeRequestIdRef.current) return;
+
+      if (statsRes.data?.success && statsRes.data?.data) {
+        setStats(statsRes.data.data);
+        setRecentInvoices(
+          Array.isArray(statsRes.data.data.recentInvoices)
+            ? statsRes.data.data.recentInvoices.slice(0, 5)
+            : []
+        );
+      }
       if (subRes.data?.success) setSubStatus(subRes.data.data);
       if (profRes.data?.success) setBusinessProfile(profRes.data.data);
-      if (invRes.data?.success && Array.isArray(invRes.data.data)) {
-        setRecentInvoices(invRes.data.data.slice(0, 5));
-      }
     } catch (err) {
+      if (requestId !== activeRequestIdRef.current) return;
       console.error('Dashboard data error:', err);
-      setError('Unable to load dashboard data. Please check your connection.');
+      setError(DASHBOARD_ERROR_TEXT);
     } finally {
-      setLoading(false);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (requestId === activeRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     loadDashboardData();
+    return () => {
+      activeRequestIdRef.current += 1;
+    };
   }, []);
 
   const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Business Owner';
@@ -234,11 +260,19 @@ export default function Dashboard() {
 
       {/* Loading Skeleton */}
       {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-          <div className="h-28 bg-slate-100 rounded-2xl"></div>
-          <div className="h-28 bg-slate-100 rounded-2xl"></div>
-          <div className="h-28 bg-slate-100 rounded-2xl"></div>
-          <div className="h-28 bg-slate-100 rounded-2xl"></div>
+        <div className="space-y-6 animate-pulse" data-testid="dashboard-skeleton">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="h-28 bg-slate-200/70 rounded-2xl"></div>
+            <div className="h-28 bg-slate-200/70 rounded-2xl"></div>
+            <div className="h-28 bg-slate-200/70 rounded-2xl"></div>
+            <div className="h-28 bg-slate-200/70 rounded-2xl"></div>
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3">
+            <div className="h-5 w-44 bg-slate-200/70 rounded"></div>
+            <div className="h-10 bg-slate-100 rounded-xl"></div>
+            <div className="h-10 bg-slate-100 rounded-xl"></div>
+            <div className="h-10 bg-slate-100 rounded-xl"></div>
+          </div>
         </div>
       )}
 

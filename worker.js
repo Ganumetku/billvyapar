@@ -208,6 +208,23 @@ export default {
       return Response.redirect(`${url.origin}${redirects[url.pathname]}${url.search}`, 301);
     }
 
+    // Prevent stale JS/CSS chunk requests from getting 200 text/html SPA fallback
+    if (url.pathname.startsWith('/assets/')) {
+      const assetRes = await env.ASSETS.fetch(request);
+      const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
+      if (assetCt.includes('text/html')) {
+        return new Response('Asset not found', {
+          status: 404,
+          statusText: 'Not Found',
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store'
+          }
+        });
+      }
+      return assetRes;
+    }
+
     const noindex = isNoindexPath(url.pathname);
     const knownPublic = isKnownPublicPath(url.pathname);
     const hasFileExt = /\.[a-z0-9]+$/i.test(url.pathname);

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -6,9 +6,11 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Footer from './components/Footer';
 import WhatsAppSupportWidget from './components/WhatsAppSupportWidget';
 import { parseAuthRedirectError } from './utils/authRecovery';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 
-// Public SEO Landing Pages (Eagerly imported for instant navigation & SSR)
+// Public SEO & Home Pages (Eagerly imported so "/" never triggers a Suspense chunk waterfall)
 import Landing from './pages/Landing';
+import Dashboard from './pages/Dashboard';
 import GstBillKaiseBanaye from './pages/GstBillKaiseBanaye';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
@@ -25,20 +27,19 @@ import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
 import NotFound from './pages/NotFound';
 
-// Code-split heavy interactive and protected workspace pages
-const CreateInvoice = lazy(() => import('./pages/CreateInvoice'));
-const Invoices = lazy(() => import('./pages/Invoices'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const BusinessProfile = lazy(() => import('./pages/BusinessProfile'));
-const Items = lazy(() => import('./pages/Items'));
-const Customers = lazy(() => import('./pages/Customers'));
-const Reports = lazy(() => import('./pages/Reports'));
-const Subscription = lazy(() => import('./pages/Subscription'));
-const Admin = lazy(() => import('./pages/Admin'));
-const Signup = lazy(() => import('./pages/Signup'));
-const Login = lazy(() => import('./pages/Login'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+// Code-split heavy interactive and protected workspace pages with automatic one-time retry on stale chunk
+const CreateInvoice = lazyWithRetry(() => import('./pages/CreateInvoice'));
+const Invoices = lazyWithRetry(() => import('./pages/Invoices'));
+const BusinessProfile = lazyWithRetry(() => import('./pages/BusinessProfile'));
+const Items = lazyWithRetry(() => import('./pages/Items'));
+const Customers = lazyWithRetry(() => import('./pages/Customers'));
+const Reports = lazyWithRetry(() => import('./pages/Reports'));
+const Subscription = lazyWithRetry(() => import('./pages/Subscription'));
+const Admin = lazyWithRetry(() => import('./pages/Admin'));
+const Signup = lazyWithRetry(() => import('./pages/Signup'));
+const Login = lazyWithRetry(() => import('./pages/Login'));
+const ForgotPassword = lazyWithRetry(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazyWithRetry(() => import('./pages/ResetPassword'));
 
 function HomeRoute() {
   const { currentUser, passwordRecoveryMode } = useAuth();
@@ -58,7 +59,7 @@ export default function App() {
         <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
           <Navbar />
           <main className="flex-1">
-            <Suspense fallback={<div className="min-h-[60vh] bg-[#fafafa] flex items-center justify-center text-slate-400 text-sm">Loading...</div>}>
+            <Suspense fallback={<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4 animate-pulse"><div className="h-24 bg-slate-200/70 rounded-2xl"></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div></div></div>}>
               <Routes>
                 {/* Homepage for logged-out visitors is Landing; for logged-in users is Dashboard */}
                 <Route path="/" element={<HomeRoute />} />

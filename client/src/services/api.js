@@ -11,6 +11,13 @@ export const AUTH_STORAGE_KEY = 'gstbillo_offline_cache_v1';
 const LEGACY_STORAGE_KEY = 'billvyapar_offline_cache_v3';
 
 let lastDetectedUser = null;
+let pendingUserPromise = null;
+
+if (isSupabaseConfigured() && supabase?.auth?.onAuthStateChange) {
+  supabase.auth.onAuthStateChange((_event, session) => {
+    lastDetectedUser = session?.user || null;
+  });
+}
 
 function getStorageKey(user) {
   return (user || lastDetectedUser) ? AUTH_STORAGE_KEY : GUEST_STORAGE_KEY;
@@ -91,18 +98,27 @@ async function getAuthenticatedUser() {
     lastDetectedUser = null;
     return null;
   }
-  try {
-    const { data: { user }, error } = await supabase.auth.getUser();
-    if (error || !user) {
+  if (pendingUserPromise) return pendingUserPromise;
+
+  pendingUserPromise = (async () => {
+    try {
+      // Read cached/auto-refreshed local JWT session in <1ms without extra /auth/v1/user roundtrips
+      const { data: { session }, error: sessErr } = await supabase.auth.getSession();
+      if (!sessErr && session?.user) {
+        lastDetectedUser = session.user;
+        return session.user;
+      }
       lastDetectedUser = null;
       return null;
+    } catch (e) {
+      lastDetectedUser = null;
+      return null;
+    } finally {
+      pendingUserPromise = null;
     }
-    lastDetectedUser = user;
-    return user;
-  } catch (e) {
-    lastDetectedUser = null;
-    return null;
-  }
+  })();
+
+  return pendingUserPromise;
 }
 
 // Data Mappers: Supabase snake_case <-> Frontend camelCase
@@ -444,12 +460,19 @@ const api = {
     if (url.includes('/reports/dashboard-stats')) {
       let invoices = offlineStore.invoices || [];
       if (user && supabase) {
-        try {
-          const { data } = await supabase.from('invoices').select('*').eq('user_id', user.id);
-          if (data) invoices = data.map(mapInvoiceFromDb);
-        } catch (e) {}
+        // Select lightweight summary columns only (skip heavy items/business/transport/terms JSONB)
+        const { data, error } = await supabase
+          .from('invoices')
+          .select('id,invoice_number,invoice_date,invoice_type,grand_total,balance_due,total_tax,total_cgst,total_sgst,total_igst,status,customer,created_at')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        if (data) invoices = data.map(mapInvoiceFromDb);
       }
       const stats = computeDashboardStats(invoices);
+      if (url.includes('includeRecent=1')) {
+        stats.recentInvoices = invoices.slice(0, 5);
+      }
       return { data: { success: true, data: stats } };
     }
 
