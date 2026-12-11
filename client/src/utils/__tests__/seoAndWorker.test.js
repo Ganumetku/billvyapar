@@ -15,6 +15,131 @@ describe('normalizeCanonicalUrl', () => {
 describe('Cloudflare Worker SEO headers & redirects', () => {
   const sampleIndexHtml = '<!doctype html><html><head><meta name="robots" content="index, follow, max-image-preview:large" /></head><body></body></html>';
 
+  it('keeps all React Router app, dynamic, legal, and auth callback routes 200 with noindex, follow (never 404)', async () => {
+    const knownAppUrls = [
+      'https://gstbillo.com/login',
+      'https://gstbillo.com/login?redirect=/invoices',
+      'https://gstbillo.com/signup',
+      'https://gstbillo.com/forgot-password',
+      'https://gstbillo.com/reset-password',
+      'https://gstbillo.com/reset-password?token_hash=abc123&type=recovery',
+      'https://gstbillo.com/auth/callback?code=oauth-code-123',
+      'https://gstbillo.com/verify-email?token=xyz',
+      'https://gstbillo.com/callback?code=123',
+      'https://gstbillo.com/invoices/new',
+      'https://gstbillo.com/invoices/create',
+      'https://gstbillo.com/invoices/inv-98765',
+      'https://gstbillo.com/invoices/inv-98765/edit',
+      'https://gstbillo.com/invoices',
+      'https://gstbillo.com/profile',
+      'https://gstbillo.com/items',
+      'https://gstbillo.com/inventory',
+      'https://gstbillo.com/customers',
+      'https://gstbillo.com/customers/cust-42',
+      'https://gstbillo.com/parties',
+      'https://gstbillo.com/clients',
+      'https://gstbillo.com/reports',
+      'https://gstbillo.com/reports/gstr1',
+      'https://gstbillo.com/subscription',
+      'https://gstbillo.com/admin',
+      'https://gstbillo.com/dashboard',
+      'https://gstbillo.com/settings',
+      'https://gstbillo.com/terms-of-use',
+      'https://gstbillo.com/privacy-policy'
+    ];
+
+    for (const url of knownAppUrls) {
+      const env = {
+        ASSETS: {
+          fetch: vi.fn().mockResolvedValue(
+            new Response(sampleIndexHtml, { status: 200, headers: { 'Content-Type': 'text/html' } })
+          )
+        }
+      };
+      const res = await worker.fetch(new Request(url), env);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+      const body = await res.text();
+      expect(body).toContain('<meta name="robots" content="noindex, follow" />');
+    }
+
+    // Auth callback or query params on root "/" should remain 200 (handled by HomeRoute in App.jsx)
+    const rootCallbackRes = await worker.fetch(
+      new Request('https://gstbillo.com/?code=auth-code-1&type=recovery'),
+      {
+        ASSETS: {
+          fetch: vi.fn().mockResolvedValue(
+            new Response(sampleIndexHtml, { status: 200, headers: { 'Content-Type': 'text/html' } })
+          )
+        }
+      }
+    );
+    expect(rootCallbackRes.status).toBe(200);
+
+    // Alias redirects preserve query parameters
+    for (const [alias, target] of [
+      ['https://gstbillo.com/landing?utm_source=test', 'https://gstbillo.com/?utm_source=test'],
+      ['https://gstbillo.com/invoice-generator?prefill=hsn&hsn=8544', 'https://gstbillo.com/invoices/new?prefill=hsn&hsn=8544']
+    ]) {
+      const redirRes = await worker.fetch(new Request(alias), { ASSETS: { fetch: vi.fn() } });
+      expect(redirRes.status).toBe(301);
+      expect(redirRes.headers.get('location')).toBe(target);
+    }
+
+    // Unknown routes (including invalid chapter numbers) return 404 + noindex, follow
+    for (const badUrl of [
+      'https://gstbillo.com/some-random-404-page',
+      'https://gstbillo.com/hsn-code/chapter-99',
+      'https://gstbillo.com/hsn-code/chapter-01-part-2'
+    ]) {
+      const notFoundRes = await worker.fetch(
+        new Request(badUrl),
+        {
+          ASSETS: {
+            fetch: vi.fn().mockResolvedValue(
+              new Response(sampleIndexHtml, { status: 200, headers: { 'Content-Type': 'text/html' } })
+            )
+          }
+        }
+      );
+      expect(notFoundRes.status).toBe(404);
+      expect(notFoundRes.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+      expect(await notFoundRes.text()).toContain('<meta name="robots" content="noindex, follow" />');
+    }
+  });
+
+  it('keeps all public App.jsx SEO routes 200 indexable without X-Robots-Tag noindex', async () => {
+    const publicRoutes = [
+      '/',
+      '/gst-bill-kaise-banaye',
+      '/vyapar-alternative-free',
+      '/gst-invoice-format',
+      '/invoice-templates',
+      '/handwritten-gst-bill-format',
+      '/gst-calculator',
+      '/hsn-code-finder',
+      '/sac-code-list',
+      '/hsn-code/chapter-01',
+      '/hsn-code/chapter-84-part-2',
+      '/free-billing-software-for-shop',
+      '/about',
+      '/contact',
+      '/support'
+    ];
+    for (const pathname of publicRoutes) {
+      const env = {
+        ASSETS: {
+          fetch: vi.fn().mockResolvedValue(
+            new Response(sampleIndexHtml, { status: 200, headers: { 'Content-Type': 'text/html' } })
+          )
+        }
+      };
+      const res = await worker.fetch(new Request(`https://gstbillo.com${pathname}`), env);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('X-Robots-Tag')).toBeNull();
+    }
+  });
+
   it('adds X-Robots-Tag and rewrites meta robots to noindex, follow on private/app/legal routes', async () => {
     const noindexUrls = [
       'https://gstbillo.com/login',

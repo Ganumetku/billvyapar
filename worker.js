@@ -71,6 +71,8 @@ const NOINDEX_EXACT_PATHS = new Set([
   '/signup',
   '/forgot-password',
   '/reset-password',
+  '/verify-email',
+  '/callback',
   '/customers',
   '/parties',
   '/clients',
@@ -87,11 +89,29 @@ const NOINDEX_EXACT_PATHS = new Set([
   '/privacy-policy'
 ]);
 
+const NOINDEX_PATH_PREFIXES = [
+  '/invoices/',
+  '/customers/',
+  '/parties/',
+  '/clients/',
+  '/reports/',
+  '/items/',
+  '/inventory/',
+  '/profile/',
+  '/dashboard/',
+  '/settings/',
+  '/admin/',
+  '/subscription/',
+  '/auth/',
+  '/reset-password/',
+  '/login/',
+  '/signup/'
+];
+
 function isNoindexPath(pathname) {
   const clean = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
   if (NOINDEX_EXACT_PATHS.has(clean)) return true;
-  if (clean.startsWith('/invoices/')) return true;
-  return false;
+  return NOINDEX_PATH_PREFIXES.some((prefix) => clean.startsWith(prefix));
 }
 
 const KNOWN_PUBLIC_EXACT_PATHS = new Set([
@@ -185,7 +205,7 @@ export default {
     };
 
     if (redirects[url.pathname]) {
-      return Response.redirect(`${url.origin}${redirects[url.pathname]}`, 301);
+      return Response.redirect(`${url.origin}${redirects[url.pathname]}${url.search}`, 301);
     }
 
     const noindex = isNoindexPath(url.pathname);
