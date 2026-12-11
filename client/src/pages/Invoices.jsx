@@ -7,6 +7,13 @@ import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { generateEwayBillJson } from '../utils/ewayBillGenerator';
 import { downloadFile } from '../utils/gstr1Generator';
 import { getTenantId } from '../utils/tenant';
+import {
+  formatCurrencyIN,
+  formatSupplierAddress,
+  formatCustomerAddress,
+  formatDateDDMMYYYY,
+  formatGstRatePercent
+} from '../utils/invoiceRule46';
 import { 
   FileText, 
   Plus, 
@@ -1723,10 +1730,10 @@ export default function Invoices() {
                       <tr key={idx}>
                         <td className="py-2 px-3 font-semibold text-slate-800">{item.name}</td>
                         <td className="py-2 px-3 text-center">{item.quantity} {item.uom || 'Pcs'}</td>
-                        <td className="py-2 px-3 text-right font-mono">{selectedInvoice.currency || '₹'}{parseFloat(item.rate || 0).toFixed(2)}</td>
+                        <td className="py-2 px-3 text-right font-mono">{selectedInvoice.currency || '₹'}{formatCurrencyIN(item.rate || 0)}</td>
                         <td className="py-2 px-3 text-center">{item.gstRate}%</td>
                         <td className="py-2 px-3 text-right font-bold text-slate-900 font-mono">
-                          {selectedInvoice.currency || '₹'}{parseFloat(item.itemTotal || (item.quantity * item.rate)).toFixed(2)}
+                          {selectedInvoice.currency || '₹'}{formatCurrencyIN(item.itemTotal || (item.quantity * item.rate))}
                         </td>
                       </tr>
                     ))}
@@ -1823,52 +1830,136 @@ export default function Invoices() {
       )}
 
       {/* POS Receipt Modal */}
-      {posReceiptInvoice && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full border border-slate-200 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-sm">80mm POS Thermal Receipt</h3>
-              <button onClick={() => setPosReceiptInvoice(null)} className="p-1 rounded-lg bg-slate-100 text-slate-500">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {posReceiptInvoice && (() => {
+        const shopAddr = formatSupplierAddress(posReceiptInvoice.business);
+        const custAddr = formatCustomerAddress(posReceiptInvoice.customer);
+        const isTaxInv = (posReceiptInvoice.invoiceType || 'TAX_INVOICE') === 'TAX_INVOICE';
+        const copyLbl = isTaxInv && posReceiptInvoice.billCopyLabel ? String(posReceiptInvoice.billCopyLabel).trim() : '';
+        const subtotalAmt = parseFloat(posReceiptInvoice.subtotal) || 0;
+        const cgstAmt = parseFloat(posReceiptInvoice.totalCgst) || 0;
+        const sgstAmt = parseFloat(posReceiptInvoice.totalSgst) || 0;
+        const igstAmt = parseFloat(posReceiptInvoice.totalIgst) || 0;
+        const roundOffAmt = parseFloat(posReceiptInvoice.roundOff) || 0;
 
-            <div className="bg-slate-50 p-4 rounded-xl font-mono text-[11px] space-y-2 border border-dashed border-slate-300">
-              <div className="text-center font-bold text-xs uppercase">{posReceiptInvoice.business?.businessName || 'GSTBILLO'}</div>
-              <div className="text-center text-[10px] text-slate-500">{posReceiptInvoice.business?.gstin ? `GSTIN: ${posReceiptInvoice.business.gstin}` : ''}</div>
-              <div className="border-t border-dashed border-slate-300 my-2"></div>
-              <div className="flex justify-between">
-                <span>Doc No: #{posReceiptInvoice.invoiceNumber}</span>
-                <span>{posReceiptInvoice.invoiceDate}</span>
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 className="font-bold text-slate-900 text-sm">80mm POS Thermal Receipt</h3>
+                <button onClick={() => setPosReceiptInvoice(null)} className="p-1 rounded-lg bg-slate-100 text-slate-500">
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <div className="text-slate-600">Cust: {posReceiptInvoice.customer?.name || 'Cash Sale'}</div>
-              <div className="border-t border-dashed border-slate-300 my-2"></div>
-              {posReceiptInvoice.items?.map((it, i) => (
-                <div key={i} className="flex justify-between">
-                  <span>{it.name} x {it.quantity}</span>
-                  <span>₹{parseFloat(it.itemTotal || (it.quantity * it.rate)).toFixed(2)}</span>
+
+              <div className="bg-slate-50 p-4 rounded-xl font-mono text-[11px] space-y-2 border border-dashed border-slate-300">
+                <div className="flex items-center justify-between text-[9px] text-slate-600 uppercase font-bold">
+                  <span>{isTaxInv ? 'TAX INVOICE' : (TYPE_LABELS[posReceiptInvoice.invoiceType]?.label || 'INVOICE')}</span>
+                  {copyLbl && <span className="text-right">{copyLbl}</span>}
                 </div>
-              ))}
-              <div className="border-t border-dashed border-slate-300 my-2"></div>
-              <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 font-bold text-xs">
-                <span className="whitespace-nowrap shrink-0">GRAND TOTAL:</span>
-                <span className="tabular-nums text-right ml-auto break-all">₹{getInvoiceGrandTotal(posReceiptInvoice).toLocaleString('en-IN')}.00</span>
+                <div className="text-center font-bold text-xs uppercase">{posReceiptInvoice.business?.businessName || 'GSTBILLO'}</div>
+                {shopAddr && (
+                  <div className="text-center text-[10px] text-slate-600 leading-tight">{shopAddr}</div>
+                )}
+                {posReceiptInvoice.business?.gstin && (
+                  <div className="text-center text-[10px] text-slate-700 font-semibold">GSTIN: {posReceiptInvoice.business.gstin}</div>
+                )}
+                {posReceiptInvoice.business?.phone && (
+                  <div className="text-center text-[10px] text-slate-500">Ph: {posReceiptInvoice.business.phone}</div>
+                )}
+                <div className="border-t border-dashed border-slate-300 my-2"></div>
+                <div className="flex justify-between gap-2">
+                  <span>Doc No: #{posReceiptInvoice.invoiceNumber}</span>
+                  <span>{formatDateDDMMYYYY(posReceiptInvoice.invoiceDate)}</span>
+                </div>
+                {posReceiptInvoice.customer?.name && (
+                  <div className="text-slate-700">Cust: {posReceiptInvoice.customer.name}</div>
+                )}
+                {posReceiptInvoice.customer?.gstin && (
+                  <div className="text-[10px] text-slate-600">Cust GSTIN: {posReceiptInvoice.customer.gstin}</div>
+                )}
+                {custAddr && (
+                  <div className="text-[10px] text-slate-500">{custAddr}</div>
+                )}
+                <div className="border-t border-dashed border-slate-300 my-2"></div>
+                <div className="grid grid-cols-3 gap-1 text-[9px] font-bold text-slate-500 border-b border-dashed border-slate-300 pb-1">
+                  <span>RATE</span>
+                  <span className="text-right">TAXABLE</span>
+                  <span className="text-right">TOTAL</span>
+                </div>
+                {posReceiptInvoice.items?.map((it, i) => {
+                  const qty = parseFloat(it.quantity) || 1;
+                  const rate = parseFloat(it.rate) || 0;
+                  const taxable = it.taxableValue !== undefined ? parseFloat(it.taxableValue) : qty * rate;
+                  const total = it.itemTotal !== undefined ? parseFloat(it.itemTotal) : taxable * (1 + (parseFloat(it.gstRate) || 0) / 100);
+                  return (
+                    <div key={i} className="space-y-0.5 text-[10px]">
+                      <div className="font-semibold text-slate-800">
+                        {it.name} ({qty} {it.uom || 'Pcs'})
+                        {it.hsnCode ? ` [HSN: ${it.hsnCode}]` : ''} • {formatGstRatePercent(it.gstRate || 0)}
+                      </div>
+                      <div className="grid grid-cols-3 gap-1 tabular-nums text-slate-600 text-[9.5px]">
+                        <span>₹{formatCurrencyIN(rate)}</span>
+                        <span className="text-right">₹{formatCurrencyIN(taxable)}</span>
+                        <span className="text-right font-bold text-slate-900">₹{formatCurrencyIN(total)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="border-t border-dashed border-slate-300 my-2"></div>
+                <div className="space-y-1 text-[10px] tabular-nums">
+                  <div className="flex justify-between">
+                    <span>Taxable Subtotal:</span>
+                    <span>₹{formatCurrencyIN(subtotalAmt)}</span>
+                  </div>
+                  {cgstAmt > 0 && (
+                    <div className="flex justify-between">
+                      <span>CGST:</span>
+                      <span>₹{formatCurrencyIN(cgstAmt)}</span>
+                    </div>
+                  )}
+                  {sgstAmt > 0 && (
+                    <div className="flex justify-between">
+                      <span>SGST:</span>
+                      <span>₹{formatCurrencyIN(sgstAmt)}</span>
+                    </div>
+                  )}
+                  {igstAmt > 0 && (
+                    <div className="flex justify-between">
+                      <span>IGST:</span>
+                      <span>₹{formatCurrencyIN(igstAmt)}</span>
+                    </div>
+                  )}
+                  {roundOffAmt !== 0 && (
+                    <div className="flex justify-between">
+                      <span>Round Off:</span>
+                      <span>₹{formatCurrencyIN(roundOffAmt)}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="border-t border-dashed border-slate-300 my-2"></div>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 font-bold text-xs">
+                  <span className="whitespace-nowrap shrink-0">GRAND TOTAL:</span>
+                  <span className="tabular-nums text-right ml-auto break-all">₹{formatCurrencyIN(getInvoiceGrandTotal(posReceiptInvoice))}</span>
+                </div>
+                <div className="text-right text-[9px] text-slate-500 pt-2">
+                  For {posReceiptInvoice.business?.businessName || 'Business'} • Authorized Signatory
+                </div>
+                <div className="text-center text-[10px] text-slate-400 pt-1">Generated via GSTBillo (gstbillo.com)</div>
               </div>
-              <div className="text-center text-[10px] text-slate-400 pt-2">Thank you! Visit Again.</div>
-            </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => window.print()}
-                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Print Thermal Receipt</span>
-              </button>
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => window.print()}
+                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Print Thermal Receipt</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
     </div>
   );

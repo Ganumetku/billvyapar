@@ -7,6 +7,14 @@ import LiveInvoicePreview from '../components/LiveInvoicePreview';
 import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
+import {
+  BILL_COPY_OPTIONS,
+  REEXPORT_MODIFIED_BILL_MESSAGE,
+  getStoredBillCopyLabel,
+  saveStoredBillCopyLabel,
+  hasInvoicePayloadChanged,
+  validateRule46Warnings
+} from '../utils/invoiceRule46';
 import { 
   FilePlus, 
   User, 
@@ -84,6 +92,7 @@ export default function CreateInvoice() {
 
   // Invoice Meta
   const [invoiceType, setInvoiceType] = useState('TAX_INVOICE');
+  const [billCopyLabel, setBillCopyLabel] = useState(() => getStoredBillCopyLabel());
   const [currency, setCurrency] = useState('INR');
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
@@ -147,6 +156,26 @@ export default function CreateInvoice() {
   // Status & Messages
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [reexportConflictMsg, setReexportConflictMsg] = useState('');
+  const [pendingRule46Action, setPendingRule46Action] = useState(null);
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem('gstbillo_lang') === 'hi' ? 'hi' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+  const mobileActionAlertRef = useRef(null);
+
+  useEffect(() => {
+    const handleLangEvent = (e) => {
+      if (e.detail?.lang === 'hi' || e.detail?.lang === 'en') {
+        setLang(e.detail.lang);
+      }
+    };
+    window.addEventListener('gstbillo_lang_change', handleLangEvent);
+    return () => window.removeEventListener('gstbillo_lang_change', handleLangEvent);
+  }, []);
 
   // Close party dropdown on click outside
   useEffect(() => {
@@ -441,10 +470,87 @@ export default function CreateInvoice() {
     }
   };
 
+  const buildCurrentInvoicePayload = (effectiveCustomerName) => {
+    const effectiveBusiness = businessProfile || {
+      businessName: 'My Store',
+      tradeName: 'My Store',
+      phone: '',
+      gstin: '',
+      addressLine1: '',
+      city: 'Mumbai',
+      stateCode: '27',
+      stateName: 'Maharashtra',
+      pincode: '',
+      upiId: '',
+      defaultTerms: 'Goods once sold will not be taken back.'
+    };
+
+    return {
+      invoiceNumber,
+      invoiceDate,
+      dueDate,
+      invoiceType,
+      billCopyLabel: invoiceType === 'TAX_INVOICE' ? billCopyLabel : '',
+      currency,
+      isIntraState,
+      business: effectiveBusiness,
+      customer: {
+        id: selectedCustomerId || '',
+        name: effectiveCustomerName,
+        gstin: customerGstin.trim().toUpperCase(),
+        phone: customerPhone.trim(),
+        email: customerEmail.trim().toLowerCase(),
+        addressLine1: customerAddress.trim(),
+        city: customerCity.trim(),
+        stateCode: customerStateCode,
+        stateName: customerStateName,
+        pincode: customerPincode.trim()
+      },
+      items: calculatedItems,
+      flatDiscount: flatDiscVal,
+      subtotal,
+      totalTax,
+      totalCgst,
+      totalSgst,
+      totalIgst,
+      roundOff,
+      grandTotal,
+      paidAmount: calculatedPaid,
+      balanceDue: calculatedBalance,
+      status: calculatedStatus,
+      reduceStock,
+      notes,
+      terms,
+      transport: {
+        vehicleNumber: vehicleNumber.trim().toUpperCase(),
+        transporterName: transporterName.trim(),
+        transporterId: transporterId.trim().toUpperCase(),
+        transDistance: transDistance.trim(),
+        transMode,
+        vehicleType,
+        lrNumber: lrNumber.trim()
+      },
+      exportDetails: invoiceType === 'EXPORT_INVOICE' ? {
+        exportType,
+        currency,
+        portOfLoading: portOfLoading.trim(),
+        countryOfDestination: countryOfDestination.trim(),
+        shippingBillNo: shippingBillNo.trim(),
+        shippingBillDate: shippingBillDate
+      } : null,
+      originalInvoiceReference: (invoiceType === 'CREDIT_NOTE' || invoiceType === 'DEBIT_NOTE') ? {
+        invoiceNumber: originalInvoiceNo.trim(),
+        invoiceDate: originalInvoiceDate,
+        reason: reasonForNote
+      } : null
+    };
+  };
+
   // Save Invoice API
-  const handleSaveInvoice = async (actionAfterSave = 'redirect') => {
+  const handleSaveInvoice = async (actionAfterSave = 'redirect', options = {}) => {
     setError('');
     setSuccess('');
+    setReexportConflictMsg('');
 
     const effectiveCustomerName = billingMode === 'CASH'
       ? (customerName.trim() || 'Cash Sale')
@@ -461,26 +567,70 @@ export default function CreateInvoice() {
       return;
     }
 
-    // If this exact bill number was already saved in this session, allow re-exporting PDF/WhatsApp/Print without failing on duplicate check
+    const candidatePayload = buildCurrentInvoicePayload(effectiveCustomerName);
+
+    // If this exact bill number was already saved in this session, check whether anything changed
     if (
       lastCreatedInvoice &&
       lastCreatedInvoice.invoiceNumber === invoiceNumber &&
-      ['download_pdf', 'whatsapp', 'print'].includes(actionAfterSave)
+      ['download_pdf', 'whatsapp', 'print', 'save'].includes(actionAfterSave)
     ) {
-      try {
-        setSaving(true);
-        await exportInvoiceByAction(actionAfterSave, lastCreatedInvoice);
-        setSuccess(`Bill #${invoiceNumber} already saved — exported again! Click "+ New Bill" to create a new invoice.`);
-        if (!currentUser) {
-          setShowGuestPrompt(true);
+      if (hasInvoicePayloadChanged(candidatePayload, lastCreatedInvoice)) {
+        setReexportConflictMsg(REEXPORT_MODIFIED_BILL_MESSAGE);
+        setActiveTab('form');
+        if (mobileActionAlertRef.current && typeof window !== 'undefined' && window.innerWidth < 1024) {
+          setTimeout(() => {
+            mobileActionAlertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 50);
         }
-      } catch (exportErr) {
-        console.error('Export error:', exportErr);
-        reportFormError('Failed to generate PDF: ' + (exportErr?.message || 'Unknown error'));
-      } finally {
-        setSaving(false);
+        return;
       }
-      return;
+
+      if (['download_pdf', 'whatsapp', 'print'].includes(actionAfterSave)) {
+        if (!options.skipRule46Warnings) {
+          const rule46Warnings = validateRule46Warnings({
+            invoiceType,
+            business: candidatePayload.business,
+            customer: candidatePayload.customer,
+            items,
+            subtotal,
+            lang
+          });
+          if (rule46Warnings.length > 0) {
+            setPendingRule46Action({ actionAfterSave, warnings: rule46Warnings });
+            return;
+          }
+        }
+        try {
+          setSaving(true);
+          await exportInvoiceByAction(actionAfterSave, lastCreatedInvoice);
+          setSuccess(`Bill #${invoiceNumber} already saved — exported again! Click "+ New Bill" to create a new invoice.`);
+          if (!currentUser) {
+            setShowGuestPrompt(true);
+          }
+        } catch (exportErr) {
+          console.error('Export error:', exportErr);
+          reportFormError('Failed to generate PDF: ' + (exportErr?.message || 'Unknown error'));
+        } finally {
+          setSaving(false);
+        }
+        return;
+      }
+    }
+
+    if (!options.skipRule46Warnings) {
+      const rule46Warnings = validateRule46Warnings({
+        invoiceType,
+        business: candidatePayload.business,
+        customer: candidatePayload.customer,
+        items,
+        subtotal,
+        lang
+      });
+      if (rule46Warnings.length > 0) {
+        setPendingRule46Action({ actionAfterSave, warnings: rule46Warnings });
+        return;
+      }
     }
 
     try {
@@ -509,77 +659,7 @@ export default function CreateInvoice() {
         }
       }
 
-      const effectiveBusiness = businessProfile || {
-        businessName: 'My Store',
-        tradeName: 'My Store',
-        phone: '',
-        gstin: '',
-        addressLine1: '',
-        city: 'Mumbai',
-        stateCode: '27',
-        stateName: 'Maharashtra',
-        pincode: '',
-        upiId: '',
-        defaultTerms: 'Goods once sold will not be taken back.'
-      };
-
-      const invoicePayload = {
-        invoiceNumber,
-        invoiceDate,
-        dueDate,
-        invoiceType,
-        currency,
-        business: effectiveBusiness,
-        customer: {
-          id: selectedCustomerId || '',
-          name: effectiveCustomerName,
-          gstin: customerGstin.trim().toUpperCase(),
-          phone: customerPhone.trim(),
-          email: customerEmail.trim().toLowerCase(),
-          addressLine1: customerAddress.trim(),
-          city: customerCity.trim(),
-          stateCode: customerStateCode,
-          stateName: customerStateName,
-          pincode: customerPincode.trim()
-        },
-        items: calculatedItems,
-        flatDiscount: flatDiscVal,
-        subtotal,
-        totalTax,
-        totalCgst,
-        totalSgst,
-        totalIgst,
-        roundOff,
-        grandTotal,
-        paidAmount: calculatedPaid,
-        balanceDue: calculatedBalance,
-        status: calculatedStatus,
-        reduceStock,
-        notes,
-        terms,
-        transport: {
-          vehicleNumber: vehicleNumber.trim().toUpperCase(),
-          transporterName: transporterName.trim(),
-          transporterId: transporterId.trim().toUpperCase(),
-          transDistance: transDistance.trim(),
-          transMode,
-          vehicleType,
-          lrNumber: lrNumber.trim()
-        },
-        exportDetails: invoiceType === 'EXPORT_INVOICE' ? {
-          exportType,
-          currency,
-          portOfLoading: portOfLoading.trim(),
-          countryOfDestination: countryOfDestination.trim(),
-          shippingBillNo: shippingBillNo.trim(),
-          shippingBillDate: shippingBillDate
-        } : null,
-        originalInvoiceReference: (invoiceType === 'CREDIT_NOTE' || invoiceType === 'DEBIT_NOTE') ? {
-          invoiceNumber: originalInvoiceNo.trim(),
-          invoiceDate: originalInvoiceDate,
-          reason: reasonForNote
-        } : null
-      };
+      const invoicePayload = candidatePayload;
 
       const res = await api.post('/invoices', invoicePayload);
 
@@ -688,6 +768,8 @@ export default function CreateInvoice() {
       }
     } catch (e) {}
     setShowGuestPrompt(false);
+    setReexportConflictMsg('');
+    setPendingRule46Action(null);
     setSuccess('Ready for a new bill!');
     setError('');
     if (typeof window !== 'undefined') {
@@ -695,12 +777,63 @@ export default function CreateInvoice() {
     }
   };
 
-  const renderStatusAlerts = () => (
+  const handleJumpToRule46Field = () => {
+    const firstField = pendingRule46Action?.warnings?.[0]?.field;
+    setPendingRule46Action(null);
+    setActiveTab('form');
+    if (firstField === 'shopAddress') {
+      setShowShopDetails(true);
+    } else if (firstField === 'customerAddress' || firstField === 'customerName') {
+      setBillingMode('CREDIT');
+    }
+    if (firstField && typeof document !== 'undefined') {
+      setTimeout(() => {
+        const el = document.querySelector(`[data-rule46-field="${firstField}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof el.focus === 'function') el.focus();
+        }
+      }, 80);
+    }
+  };
+
+  const handleContinueRule46Anyway = () => {
+    const targetAction = pendingRule46Action?.actionAfterSave;
+    setPendingRule46Action(null);
+    if (targetAction) {
+      handleSaveInvoice(targetAction, { skipRule46Warnings: true });
+    }
+  };
+
+  const renderStatusAlerts = (showReexportBanner = false) => (
     <>
       {error && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{error}</span>
+        </div>
+      )}
+      {showReexportBanner && reexportConflictMsg && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-medium space-y-2 shadow-xs">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{reexportConflictMsg}</span>
+          </div>
+          <div className="flex flex-wrap gap-2 pl-6">
+            <button
+              type="button"
+              onClick={handleResetForNewBill}
+              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors"
+            >
+              + New Bill
+            </button>
+            <Link
+              to="/invoices"
+              className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px] transition-colors"
+            >
+              Invoices List →
+            </Link>
+          </div>
         </div>
       )}
       {success && (
@@ -779,6 +912,35 @@ export default function CreateInvoice() {
               className="text-slate-700 font-semibold focus:outline-none bg-transparent w-full text-xs"
             />
           </div>
+          {invoiceType === 'TAX_INVOICE' && (
+            <>
+              <div className="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
+              <div className="min-w-0 w-full sm:w-auto sm:flex-initial">
+                <label
+                  htmlFor="bill-copy-select"
+                  className="text-slate-400 block text-[9px] font-bold uppercase tracking-wider"
+                >
+                  Bill copy
+                </label>
+                <select
+                  id="bill-copy-select"
+                  value={billCopyLabel}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setBillCopyLabel(val);
+                    saveStoredBillCopyLabel(val);
+                  }}
+                  className="text-slate-700 font-semibold focus:outline-none bg-transparent w-full sm:w-40 text-[11px] truncate cursor-pointer"
+                >
+                  {BILL_COPY_OPTIONS.map((opt) => (
+                    <option key={opt.value || 'none'} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -873,6 +1035,42 @@ export default function CreateInvoice() {
                   />
                 </div>
 
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Shop Address{' '}
+                    {invoiceType === 'TAX_INVOICE' && !String(businessProfile?.addressLine1 || '').trim() && (
+                      <span className="text-amber-600 font-semibold normal-case tracking-normal">
+                        (GST bill par zaroori - Rule 46)
+                      </span>
+                    )}
+                  </label>
+                  <input
+                    type="text"
+                    data-rule46-field="shopAddress"
+                    value={businessProfile?.addressLine1 || ''}
+                    onChange={(e) => handleUpdateGuestProfile('addressLine1', e.target.value)}
+                    placeholder="e.g. Shop 12, Main Market, MG Road"
+                    className={`w-full px-3 py-2 text-xs rounded-lg border outline-none ${
+                      invoiceType === 'TAX_INVOICE' && !String(businessProfile?.addressLine1 || '').trim()
+                        ? 'border-amber-300 bg-amber-50/30 focus:border-amber-500 focus:ring-1 focus:ring-amber-500'
+                        : 'border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700'
+                    }`}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    City &amp; State
+                  </label>
+                  <input
+                    type="text"
+                    value={businessProfile?.city || ''}
+                    onChange={(e) => handleUpdateGuestProfile('city', e.target.value)}
+                    placeholder="e.g. Mumbai, Maharashtra"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none"
+                  />
+                </div>
+
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                     GSTIN (Optional)
@@ -887,7 +1085,7 @@ export default function CreateInvoice() {
                   />
                 </div>
 
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                     UPI ID for QR Code
                   </label>
@@ -897,19 +1095,6 @@ export default function CreateInvoice() {
                     onChange={(e) => handleUpdateGuestProfile('upiId', e.target.value)}
                     placeholder="e.g. 9876543210@paytm"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    City &amp; State
-                  </label>
-                  <input
-                    type="text"
-                    value={businessProfile?.city || ''}
-                    onChange={(e) => handleUpdateGuestProfile('city', e.target.value)}
-                    placeholder="e.g. Mumbai, Maharashtra"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none"
                   />
                 </div>
               </div>
@@ -1034,6 +1219,7 @@ export default function CreateInvoice() {
                     </label>
                     <input
                       type="text"
+                      data-rule46-field="customerName"
                       placeholder="e.g. Ramesh Traders"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
@@ -1087,6 +1273,44 @@ export default function CreateInvoice() {
                         <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
                       ))}
                     </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      Customer Address{' '}
+                      {customerGstin.trim() && (
+                        <span className={customerAddress.trim() ? 'text-indigo-600' : 'text-amber-600'}>
+                          (B2B Required)
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      type="text"
+                      data-rule46-field="customerAddress"
+                      placeholder={customerGstin.trim() ? 'Shop/Office No, Street, Area (Rule 46 required for B2B)' : 'Optional street/area address'}
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none ${
+                        customerGstin.trim() && !customerAddress.trim()
+                          ? 'border-amber-300 bg-amber-50/30 focus:ring-2 focus:ring-amber-500'
+                          : 'border-slate-200 focus:ring-2 focus:ring-indigo-500'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      City / District
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Pune"
+                      value={customerCity}
+                      onChange={(e) => setCustomerCity(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
                   </div>
                 </div>
               </div>
@@ -1180,8 +1404,8 @@ export default function CreateInvoice() {
                       </button>
                     </div>
 
-                    {/* Bottom Row: Qty, Unit, Rate, GST %, Line Total */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center text-xs">
+                    {/* Bottom Row: Qty, Unit, HSN/SAC, Rate, GST %, Line Total */}
+                    <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center text-xs">
                       {/* Qty */}
                       <div>
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">Qty</span>
@@ -1207,6 +1431,26 @@ export default function CreateInvoice() {
                             <option key={u} value={u}>{u}</option>
                           ))}
                         </select>
+                      </div>
+
+                      {/* HSN / SAC */}
+                      <div>
+                        <span className="block text-[9px] font-bold text-slate-400 uppercase">
+                          HSN/SAC{customerGstin.trim() ? ' *' : ''}
+                        </span>
+                        <input
+                          type="text"
+                          maxLength={8}
+                          data-rule46-field={`hsnCode-${index}`}
+                          placeholder="e.g. 8471"
+                          value={item.hsnCode || ''}
+                          onChange={(e) => updateItemRow(index, 'hsnCode', e.target.value.replace(/\s+/g, ''))}
+                          className={`w-full px-2 py-1.5 rounded-lg border font-mono font-semibold text-xs ${
+                            customerGstin.trim() && item.name?.trim() && String(item.hsnCode || '').trim().length < 4
+                              ? 'border-amber-300 bg-amber-50/40 text-amber-900 focus:border-amber-500'
+                              : 'border-slate-200 bg-white text-slate-900'
+                          }`}
+                        />
                       </div>
 
                       {/* Rate (Price) */}
@@ -1302,7 +1546,7 @@ export default function CreateInvoice() {
                       </div>
 
                       {/* Total */}
-                      <div className="col-span-2 sm:col-span-1 text-right flex sm:block items-center justify-between bg-slate-50/70 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg">
+                      <div className="text-right flex sm:block items-center justify-between bg-slate-50/70 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg">
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">Amount</span>
                         <span className="font-mono font-black text-indigo-700 text-xs block py-1.5">
                           ₹{lineTotal.toFixed(2)}
@@ -1591,8 +1835,8 @@ export default function CreateInvoice() {
           </div>
 
           {/* Inline Status Feedback near Mobile Buttons */}
-          <div className="lg:hidden space-y-2">
-            {renderStatusAlerts()}
+          <div ref={mobileActionAlertRef} className="lg:hidden space-y-2">
+            {renderStatusAlerts(true)}
           </div>
 
           {/* Action Buttons for Mobile View (inside form) */}
@@ -1657,6 +1901,7 @@ export default function CreateInvoice() {
             invoiceDate={invoiceDate}
             dueDate={dueDate}
             invoiceType={invoiceType}
+            billCopyLabel={invoiceType === 'TAX_INVOICE' ? billCopyLabel : ''}
             items={calculatedItems}
             subtotal={subtotal}
             totalTax={totalTax}
@@ -1675,7 +1920,7 @@ export default function CreateInvoice() {
 
           {/* Inline Status Feedback near Desktop Buttons */}
           <div className="hidden lg:block space-y-2">
-            {renderStatusAlerts()}
+            {renderStatusAlerts(true)}
           </div>
 
           {/* Desktop Primary Action Buttons */}
@@ -1775,6 +2020,67 @@ export default function CreateInvoice() {
           </button>
         </div>
       </div>
+
+      {/* Rule 46 Soft Compliance Warning Modal */}
+      {pendingRule46Action && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rule46-warning-title"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-amber-200 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="rule46-warning-title" className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    {lang === 'hi' ? 'GST Rule 46 जांच (सुझाव)' : 'GST Rule 46 Check (Jaroori Jankari)'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {lang === 'hi'
+                      ? 'नीचे दी गई जानकारी भरने से बिल पूरी तरह GST नियम के अनुसार बनेगा।'
+                      : 'Niche di gayi details bharne se bill poori tarah Rule 46 compliant banega.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingRule46Action(null)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <ul className="space-y-2 bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-950 font-medium list-disc pl-6">
+              {pendingRule46Action.warnings.map((w) => (
+                <li key={w.id}>{w.message}</li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleContinueRule46Anyway}
+                className="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors"
+              >
+                Continue anyway
+              </button>
+              <button
+                type="button"
+                onClick={handleJumpToRule46Field}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition-colors"
+              >
+                Fix now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Guest Account Prompt Modal (Friendly, shown only AFTER bill creation) */}
       {showGuestPrompt && lastCreatedInvoice && (

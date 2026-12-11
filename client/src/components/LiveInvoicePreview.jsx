@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { QrCode, Building2, User, Phone, Mail, MapPin, Receipt, ShieldCheck } from 'lucide-react';
 import { numberToWordsINR } from '../utils/numberToWordsINR';
+import { formatDateDDMMYYYY, formatGstRatePercent } from '../utils/invoiceRule46';
 
 export default function LiveInvoicePreview({
   business = {},
@@ -10,6 +11,7 @@ export default function LiveInvoicePreview({
   invoiceDate = '',
   dueDate = '',
   invoiceType = 'TAX_INVOICE',
+  billCopyLabel = '',
   items = [],
   subtotal = 0,
   totalTax = 0,
@@ -95,6 +97,11 @@ export default function LiveInvoicePreview({
           </span>
         </div>
         <div className="flex items-center gap-2">
+          {invoiceType === 'TAX_INVOICE' && billCopyLabel && (
+            <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-indigo-100 border border-white/20">
+              {billCopyLabel}
+            </span>
+          )}
           <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
             paymentStatus === 'PAID'
               ? 'bg-emerald-500 text-white'
@@ -115,15 +122,15 @@ export default function LiveInvoicePreview({
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
               {businessName}
             </h2>
-            {business?.gstin && (
-              <div className="font-mono text-slate-600 font-bold text-[10px]">
-                GSTIN: <span className="text-slate-900">{business.gstin}</span>
-              </div>
-            )}
             {(business?.addressLine1 || business?.city) && (
               <p className="text-slate-500 text-[10px] leading-tight">
                 {[business.addressLine1, business.city, business.stateName, business.pincode].filter(Boolean).join(', ')}
               </p>
+            )}
+            {business?.gstin && (
+              <div className="font-mono text-slate-600 font-bold text-[10px]">
+                GSTIN: <span className="text-slate-900">{business.gstin}</span>
+              </div>
             )}
             <div className="flex flex-wrap gap-x-3 text-[10px] text-slate-500 pt-0.5">
               {business?.phone && <span>Ph: {business.phone}</span>}
@@ -137,11 +144,11 @@ export default function LiveInvoicePreview({
               No: <span className="text-indigo-600">{invoiceNumber}</span>
             </div>
             <div className="text-[10px] text-slate-600">
-              Date: <span className="font-medium text-slate-900">{invoiceDate || 'Today'}</span>
+              Date: <span className="font-medium text-slate-900">{invoiceDate ? formatDateDDMMYYYY(invoiceDate) : 'Today'}</span>
             </div>
-            {dueDate && dueDate !== invoiceDate && (
+            {paymentStatus !== 'PAID' && dueDate && dueDate !== invoiceDate && (
               <div className="text-[10px] text-slate-500">
-                Due: <span className="font-medium">{dueDate}</span>
+                Due: <span className="font-medium">{formatDateDDMMYYYY(dueDate)}</span>
               </div>
             )}
           </div>
@@ -232,7 +239,7 @@ export default function LiveInvoicePreview({
                         {currencySymbol}{formatAmount(rate)}
                       </td>
                       <td className="py-2 px-1 text-center text-slate-600 text-[10px] whitespace-nowrap tabular-nums">
-                        {gst}%
+                        {formatGstRatePercent(gst)}
                       </td>
                       <td className="py-2 px-2 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
                         {currencySymbol}{formatAmount(lineTotal)}
