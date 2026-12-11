@@ -28,9 +28,9 @@ import {
   Info
 } from 'lucide-react';
 
-export const GST_CALCULATOR_TITLE = 'GST Calculator Online — GST Jodein ya Hatayein (Free)';
+export const GST_CALCULATOR_TITLE = 'GST Calculator Online — Add or Remove GST (Free)';
 export const GST_CALCULATOR_DESCRIPTION =
-  'Free GST calculator: 5%, 18%, 40% GST jodein ya inclusive amount se GST nikaalein. CGST, SGST, IGST breakup turant. Bill bhi yahin banayein.';
+  'Free online GST calculator. Add or remove GST at 5%, 18%, 40% with CGST, SGST, IGST breakup. GST jodein ya hatayein — turant result, free bill bhi banayein.';
 
 export const GST_CALCULATOR_FAQS = [
   {
@@ -248,7 +248,7 @@ export default function GstCalculator() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight mb-3">
-            GST Calculator — Online GST Calculate Karein
+            GST Calculator — Calculate GST Online
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">

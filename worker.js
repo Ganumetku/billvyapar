@@ -94,6 +94,61 @@ function isNoindexPath(pathname) {
   return false;
 }
 
+const KNOWN_PUBLIC_EXACT_PATHS = new Set([
+  '/',
+  '/gst-bill-kaise-banaye',
+  '/gst-invoice-format',
+  '/free-billing-software-for-shop',
+  '/vyapar-alternative-free',
+  '/invoice-templates',
+  '/handwritten-gst-bill-format',
+  '/gst-calculator',
+  '/hsn-code-finder',
+  '/sac-code-list',
+  '/about',
+  '/contact',
+  '/support'
+]);
+
+const KNOWN_CHAPTER_PART_SLUGS = new Set([
+  '29-part-2',
+  '84-part-2',
+  '85-part-2'
+]);
+
+function isKnownPublicPath(pathname) {
+  const clean = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
+  if (KNOWN_PUBLIC_EXACT_PATHS.has(clean)) return true;
+  const chMatch = clean.match(/^\/hsn-code\/chapter-(\d{2})(?:-part-(\d+))?$/);
+  if (!chMatch) return false;
+  const chNum = Number(chMatch[1]);
+  if (chNum < 1 || chNum > 98) return false;
+  if (chMatch[2]) {
+    return KNOWN_CHAPTER_PART_SLUGS.has(`${chMatch[1]}-part-${chMatch[2]}`);
+  }
+  return true;
+}
+
+function patchNoindexResponse(response, statusOverride = null) {
+  const newHeaders = new Headers(response.headers);
+  newHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  newHeaders.set('Pragma', 'no-cache');
+  newHeaders.set('Expires', '0');
+  newHeaders.set('X-Robots-Tag', 'noindex, follow');
+
+  return response.text().then((htmlText) => {
+    const patchedHtml = htmlText.replace(
+      /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+      '<meta name="robots" content="noindex, follow" />'
+    );
+    return new Response(patchedHtml, {
+      status: statusOverride || response.status,
+      statusText: statusOverride === 404 ? 'Not Found' : response.statusText,
+      headers: newHeaders
+    });
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -133,30 +188,49 @@ export default {
       return Response.redirect(`${url.origin}${redirects[url.pathname]}`, 301);
     }
 
-    const response = await env.ASSETS.fetch(request);
     const noindex = isNoindexPath(url.pathname);
-    
+    const knownPublic = isKnownPublicPath(url.pathname);
+    const hasFileExt = /\.[a-z0-9]+$/i.test(url.pathname);
+    const isUnknownRoute =
+      !noindex &&
+      !knownPublic &&
+      !hasFileExt &&
+      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/sb/');
+
+    if (isUnknownRoute) {
+      let notFoundRes = await env.ASSETS.fetch(new Request(`${url.origin}/404`, request));
+      if (!notFoundRes || notFoundRes.status >= 400) {
+        notFoundRes = await env.ASSETS.fetch(request);
+      }
+      const contentType = notFoundRes.headers.get('content-type') || '';
+      if (contentType.includes('text/html')) {
+        return patchNoindexResponse(notFoundRes, 404);
+      }
+      return new Response(notFoundRes.body, {
+        status: 404,
+        statusText: 'Not Found',
+        headers: {
+          'Content-Type': contentType || 'text/plain; charset=utf-8',
+          'X-Robots-Tag': 'noindex, follow',
+          'Cache-Control': 'no-cache, no-store, must-revalidate'
+        }
+      });
+    }
+
+    const response = await env.ASSETS.fetch(request);
+
     // Ensure HTML responses are never cached stale across Cloudflare regional POPs or browsers
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
+      if (noindex) {
+        return patchNoindexResponse(response);
+      }
+
       const newHeaders = new Headers(response.headers);
       newHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       newHeaders.set('Pragma', 'no-cache');
       newHeaders.set('Expires', '0');
-
-      if (noindex) {
-        newHeaders.set('X-Robots-Tag', 'noindex, follow');
-        const htmlText = await response.text();
-        const patchedHtml = htmlText.replace(
-          /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
-          '<meta name="robots" content="noindex, follow" />'
-        );
-        return new Response(patchedHtml, {
-          status: response.status,
-          statusText: response.statusText,
-          headers: newHeaders
-        });
-      }
 
       return new Response(response.body, {
         status: response.status,

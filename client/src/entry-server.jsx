@@ -44,6 +44,7 @@ import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ContactSupport from './pages/ContactSupport';
+import NotFound from './pages/NotFound';
 import RelatedGuides from './components/RelatedGuides';
 import Footer from './components/Footer';
 
@@ -527,6 +528,14 @@ export const routesConfig = {
     noindex: true,
     component: AuthSSRShell,
     props: { heading: 'Set New Password', subtitle: 'Enter a new password for your GSTBillo account.' }
+  },
+  '/404': {
+    title: 'Page Not Found | GSTBillo',
+    description: 'The page you are looking for could not be found on GSTBillo.',
+    canonical: 'https://gstbillo.com/404',
+    noindex: true,
+    component: NotFound,
+    exactTitle: true
   },
   '/hsn-code-finder': {
     title: HSN_FINDER_TITLE,

@@ -231,8 +231,9 @@ describe('hsnPopularItems & compact index-light.json validation against real dat
 
   it('returns curated Popular items FIRST for common Hinglish/English shop queries', () => {
     const checks = [
-      { query: 'mobile', expectedTop: '851713' },
-      { query: 'mobile phone', expectedTop: '851713' },
+      { query: 'mobile', expectedTop: '85171300' },
+      { query: 'keypad phone', expectedTop: '85171300' },
+      { query: 'mobile phone', expectedTop: '85171300' },
       { query: 'laptop', expectedTop: '847130' },
       { query: 'chawal', expectedTop: '1006' },
       { query: 'rice', expectedTop: '1006' },
@@ -248,6 +249,16 @@ describe('hsnPopularItems & compact index-light.json validation against real dat
       expect(hits[0].code).toBe(expectedTop);
       expect(hits[0].isPopular).toBe(true);
     }
+
+    // Mobile popular codes are strictly 85171300 & 85171400 (NOT 85171211/85171219)
+    const mobileHits = searchHsnItems('mobile', normalizedItems, { limit: 10, lookupMap });
+    expect(mobileHits.slice(0, 2).map((m) => m.code)).toEqual(['85171300', '85171400']);
+    const legacyButtonPhone = mobileHits.find((m) => m.code === '85171219');
+    if (legacyButtonPhone) expect(legacyButtonPhone.isPopular).toBe(false);
+
+    // "atta" must NOT match weak partial words like "attached" or "Attars"
+    const attaHits = searchHsnItems('atta', normalizedItems, { limit: 10, lookupMap });
+    expect(attaHits.map((a) => a.code)).toEqual(['1101']);
 
     // Whole-word "fan" heading 8414 should rank ahead of "Air conditioning... motor driven fan" (8415)
     const fanHits = searchHsnItems('fan', normalizedItems, { limit: 5, lookupMap });

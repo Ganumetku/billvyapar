@@ -111,6 +111,20 @@ describe('Cloudflare Worker SEO headers & redirects', () => {
       const sbRes = await worker.fetch(new Request('https://gstbillo.com/sb/auth/v1/health/'), makeAssetsEnv());
       expect(sbRes.status).toBe(200);
       expect(sbRes.headers.get('location')).toBeNull();
+      // Unknown routes should return HTTP 404 with noindex, follow (never 200 homepage soft-404)
+      const notFoundRes = await worker.fetch(
+        new Request('https://gstbillo.com/some-random-404-page'),
+        {
+          ASSETS: {
+            fetch: vi.fn().mockResolvedValue(
+              new Response(sampleIndexHtml, { status: 200, headers: { 'Content-Type': 'text/html' } })
+            )
+          }
+        }
+      );
+      expect(notFoundRes.status).toBe(404);
+      expect(notFoundRes.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+      expect(await notFoundRes.text()).toContain('<meta name="robots" content="noindex, follow" />');
     } finally {
       globalThis.fetch = originalFetch;
     }

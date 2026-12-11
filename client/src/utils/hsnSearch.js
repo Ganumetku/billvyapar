@@ -149,7 +149,6 @@ function scoreWordMatch(queryLower, tokens, item, lookupMap) {
 
   let wholeWordMatched = 0;
   let prefixMatched = 0;
-  let substringOnlyMatched = 0;
   let synonymMatched = 0;
   let matchQuality = 0;
   let negationPenalty = 0;
@@ -200,12 +199,9 @@ function scoreWordMatch(queryLower, tokens, item, lookupMap) {
       wholeWordMatched += 1;
       matchQuality += 45;
     } else if (prefixRe.test(leafLower) || prefixRe.test(displayLower)) {
+      // Match strictly at the START of a word only (never mid-word substrings)
       prefixMatched += 1;
       matchQuality += 35;
-    } else if (fullSearchable.includes(tok)) {
-      // Internal substring only (e.g. "atta" inside "attachments") — keep tiny
-      substringOnlyMatched += 1;
-      matchQuality += 5;
     } else if (TOKEN_SYNONYMS[tok]) {
       const synHit = TOKEN_SYNONYMS[tok].some((alt) =>
         new RegExp(`\\b${escapeRegExp(alt)}\\b`, 'i').test(fullSearchable)
@@ -216,22 +212,19 @@ function scoreWordMatch(queryLower, tokens, item, lookupMap) {
     }
   }
 
-  const totalMatched = wholeWordMatched + prefixMatched + substringOnlyMatched + synonymMatched;
+  const totalMatched = wholeWordMatched + prefixMatched + synonymMatched;
   if (totalMatched < tokens.length) {
     return -1;
   }
 
-  // Tiered base score guarantees Whole-Word > Prefix > Substring-Only
+  // Tiered base score guarantees Whole-Word > Synonym > Word-Start Prefix
   let score = 0;
   if (wholeWordMatched === tokens.length) {
     score = 3000;
   } else if (wholeWordMatched + synonymMatched === tokens.length) {
     score = 1800 + wholeWordMatched * 150;
-  } else if (wholeWordMatched + prefixMatched === tokens.length) {
-    score = 900 + wholeWordMatched * 150 + prefixMatched * 60;
   } else {
-    // At least one token only matched as an internal substring
-    score = 150 + wholeWordMatched * 120 + prefixMatched * 40 + substringOnlyMatched * 10;
+    score = 600 + wholeWordMatched * 150 + prefixMatched * 60;
   }
 
   // Exact full phrase boost (treating singular/plural nouns equally for single-word queries)
@@ -347,12 +340,15 @@ export function searchHsnItems(query, rawItems = [], { limit = 50, lookupMap = n
   const tokens = queryLower.split(/[\s,;/()-]+/).filter(Boolean);
   if (tokens.length === 0) return finalResults;
 
+  const hasPopularMatches = finalResults.length > 0;
+  const minNormalScore = hasPopularMatches ? 1600 : 1;
+
   const scored = [];
   for (const raw of rawItems) {
     const item = normalizeLightItem(raw);
     if (!item || !item.c || seenCodes.has(item.c)) continue;
     const score = scoreWordMatch(queryLower, tokens, item, effectiveMap);
-    if (score > 0) {
+    if (score >= minNormalScore) {
       scored.push({ item, score });
     }
   }
@@ -363,8 +359,14 @@ export function searchHsnItems(query, rawItems = [], { limit = 50, lookupMap = n
     return a.item.c.localeCompare(b.item.c);
   });
 
+  // When no Popular matches exist but strong whole-word matches exist, suppress weak partial prefix matches
+  const hasStrongWholeMatches = scored.some((s) => s.score >= 1600);
+  const filteredScored = hasStrongWholeMatches
+    ? scored.filter((s) => s.score >= 1600)
+    : scored;
+
   const remaining = limit - finalResults.length;
-  for (const s of scored.slice(0, remaining)) {
+  for (const s of filteredScored.slice(0, remaining)) {
     finalResults.push({
       code: s.item.c,
       description: buildRuntimeDescription(s.item, effectiveMap),

@@ -19,7 +19,7 @@ import {
 export const HANDWRITTEN_GUIDE_TITLE =
   'Handwritten GST Bill Format PDF — Free Printable Bill Book';
 export const HANDWRITTEN_GUIDE_DESCRIPTION =
-  'Free blank GST bill format PDF download karein — A4, A5 bill book aur non-GST cash memo. Apni dukaan ka naam daal ke custom bill book print karein.';
+  'Download free blank GST bill format PDF — A4, A5 bill book, bill of supply and cash memo. Print a custom bill book with your shop name.';
 
 export const HANDWRITTEN_GUIDE_FAQS = [
   {
@@ -245,7 +245,7 @@ export default function HandwrittenGstBillFormat() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight mb-4">
-            Handwritten GST Bill Format — Free Printable PDF Download
+            Handwritten GST Bill Format — Free Printable PDF
           </h1>
 
           <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-3xl mb-6">

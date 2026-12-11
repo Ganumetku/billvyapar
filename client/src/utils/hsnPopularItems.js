@@ -6,9 +6,21 @@
 export const HSN_POPULAR_ITEMS = [
   {
     id: 'mobile-phone',
-    label: 'Mobile Phone / Smartphone',
-    keywords: ['mobile', 'mobile phone', 'smartphone', 'smartphones', 'phone', 'cellphone', 'cell phone', 'android', 'iphone'],
-    codes: ['851713', '85171300', '85171219']
+    label: 'Mobile / Smartphone / Keypad Phone',
+    keywords: [
+      'mobile',
+      'mobile phone',
+      'smartphone',
+      'smartphones',
+      'phone',
+      'keypad phone',
+      'feature phone',
+      'cellphone',
+      'cell phone',
+      'android',
+      'iphone'
+    ],
+    codes: ['85171300', '85171400']
   },
   {
     id: 'laptop-computer',
@@ -298,8 +310,14 @@ export function matchPopularHsnItems(query) {
         score = 1000;
       } else if (new RegExp(`(?:^|[\\s,;/()])${escapeRegExp(kw)}(?:$|[\\s,;/()])`, 'i').test(clean)) {
         score = kw.includes(' ') ? 900 : 750;
-      } else if (queryTokens.length === 1 && queryTokens[0].length >= 3 && kw.startsWith(queryTokens[0])) {
-        // Safe prefix boost for partial typing (e.g. "chaw" -> "chawal", "sabu" -> "sabun")
+      } else if (
+        queryTokens.length === 1 &&
+        queryTokens[0].length >= 3 &&
+        !kw.includes(' ') &&
+        kw.startsWith(queryTokens[0])
+      ) {
+        // Safe prefix boost for single-word partial typing (e.g. "chaw" -> "chawal"),
+        // without matching multi-word phrases like "mobile charger" for "mobile".
         score = 520;
       } else if (queryTokens.length > 1 && kw.split(/\s+/).every((kTok) => queryTokens.includes(kTok))) {
         score = 700;
