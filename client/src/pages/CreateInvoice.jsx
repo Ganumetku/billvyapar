@@ -8,6 +8,14 @@ import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
 import {
+  GST_CALC_PREFILL_STORAGE_KEY,
+  INTER_STATE_HINT_MESSAGE,
+  parseInvoicePrefillParams,
+  clearInvoicePrefillSession,
+  resolvePrefillCustomerState,
+  evaluatePlaceOfSupplyTaxMode
+} from '../utils/gstCalculatorTool';
+import {
   BILL_COPY_OPTIONS,
   REEXPORT_MODIFIED_BILL_MESSAGE,
   getStoredBillCopyLabel,
@@ -110,6 +118,7 @@ export default function CreateInvoice() {
   const [customerPincode, setCustomerPincode] = useState('');
   const [customerStateCode, setCustomerStateCode] = useState('27');
   const [customerStateName, setCustomerStateName] = useState('Maharashtra');
+  const [prefillSupplyIntent, setPrefillSupplyIntent] = useState('');
 
   // Party Search Dropdown
   const [partySearchQuery, setPartySearchQuery] = useState('');
@@ -239,10 +248,12 @@ export default function CreateInvoice() {
         ]);
 
         if (subRes.data?.success) setSubStatus(subRes.data.data);
+        let activeBizStateCode = '27';
         if (profileRes.data?.success && profileRes.data?.data && profileRes.data.data.businessName) {
           const prof = profileRes.data.data;
+          activeBizStateCode = prof.stateCode || '27';
           setBusinessProfile(prof);
-          setCustomerStateCode(prof.stateCode || '27');
+          setCustomerStateCode(activeBizStateCode);
           setCustomerStateName(prof.stateName || 'Maharashtra');
           setTerms(prof.defaultTerms || 'Goods once sold will not be taken back.');
         } else {
@@ -267,8 +278,9 @@ export default function CreateInvoice() {
               defaultTerms: 'Goods once sold will not be taken back.'
             };
           }
+          activeBizStateCode = guestProf.stateCode || '27';
           setBusinessProfile(guestProf);
-          setCustomerStateCode(guestProf.stateCode || '27');
+          setCustomerStateCode(activeBizStateCode);
           setCustomerStateName(guestProf.stateName || 'Maharashtra');
           setTerms(guestProf.defaultTerms || 'Goods once sold will not be taken back.');
         }
@@ -299,6 +311,42 @@ export default function CreateInvoice() {
           if (duplicateFrom.flatDiscount) setFlatDiscount(duplicateFrom.flatDiscount);
           if (duplicateFrom.notes) setNotes(duplicateFrom.notes);
           if (duplicateFrom.terms) setTerms(duplicateFrom.terms);
+        } else {
+          let sessionRaw = null;
+          try {
+            sessionRaw = sessionStorage.getItem(GST_CALC_PREFILL_STORAGE_KEY);
+          } catch (e) {}
+          const calcPrefill = parseInvoicePrefillParams(location.search, sessionRaw);
+          if (calcPrefill) {
+            setInvoiceType('TAX_INVOICE');
+            setItems([{
+              id: '1',
+              name: '',
+              hsnCode: '',
+              quantity: calcPrefill.quantity || 1,
+              rate: calcPrefill.rate,
+              discountPercent: 0,
+              uom: 'Pcs',
+              gstRate: calcPrefill.gstRate,
+              isCustomGst: calcPrefill.isCustomGst
+            }]);
+            const resolvedState = resolvePrefillCustomerState(calcPrefill, {
+              stateCode: activeBizStateCode,
+              stateName: (profileRes.data?.data?.stateName) || 'Maharashtra'
+            });
+            if (resolvedState) {
+              setCustomerStateCode(resolvedState.stateCode);
+              setCustomerStateName(resolvedState.stateName);
+              setPrefillSupplyIntent(resolvedState.supplyIntent === 'inter' ? 'inter' : '');
+            }
+            if (resolvedState?.needsStateSelection) {
+              setBillingMode('CREDIT');
+            }
+            clearInvoicePrefillSession();
+            if (location.search) {
+              navigate('/invoices/new', { replace: true });
+            }
+          }
         }
       } catch (err) {
         console.error('Error loading initial invoice data:', err);
@@ -372,10 +420,18 @@ export default function CreateInvoice() {
 
   // Real-Time Tax Calculations
   const businessStateCode = businessProfile?.stateCode || '27';
-  const isIntraState = String(businessStateCode) === String(customerStateCode);
-  const isBillOfSupply = invoiceType === 'BILL_OF_SUPPLY';
-  const isExport = invoiceType === 'EXPORT_INVOICE';
-  const isExportWithLUT = isExport && exportType === 'LUT';
+  const {
+    isBillOfSupply,
+    isExport,
+    isExportWithLUT,
+    taxPendingState,
+    isIntraState
+  } = evaluatePlaceOfSupplyTaxMode({
+    invoiceType,
+    exportType,
+    businessStateCode,
+    customerStateCode
+  });
 
   let rawSubtotal = 0;
   let totalCgst = 0;
@@ -393,12 +449,14 @@ export default function CreateInvoice() {
     const taxableValue = Math.max(0, Math.round((baseGross - discAmount) * 100) / 100);
     rawSubtotal += taxableValue;
 
-    const totalTaxForLine = Math.round(taxableValue * (gstRate / 100) * 100) / 100;
+    const totalTaxForLine = taxPendingState
+      ? 0
+      : Math.round(taxableValue * (gstRate / 100) * 100) / 100;
     let cgst = 0;
     let sgst = 0;
     let igst = 0;
 
-    if (!isBillOfSupply && !isExportWithLUT) {
+    if (!isBillOfSupply && !isExportWithLUT && !taxPendingState) {
       if (isIntraState && !isExport) {
         cgst = Math.round((totalTaxForLine / 2) * 100) / 100;
         sgst = Math.round((totalTaxForLine / 2) * 100) / 100;
@@ -426,7 +484,9 @@ export default function CreateInvoice() {
 
   const flatDiscVal = parseFloat(flatDiscount) || 0;
   const subtotal = Math.max(0, rawSubtotal - flatDiscVal);
-  const totalTax = (isBillOfSupply || isExportWithLUT) ? 0 : (isIntraState && !isExport ? (totalCgst + totalSgst) : totalIgst);
+  const totalTax = (isBillOfSupply || isExportWithLUT || taxPendingState)
+    ? 0
+    : (isIntraState && !isExport ? (totalCgst + totalSgst) : totalIgst);
   const unroundedGrandTotal = subtotal + totalTax;
   const grandTotal = Math.round(unroundedGrandTotal);
   const roundOff = Math.round((grandTotal - unroundedGrandTotal) * 100) / 100;
@@ -492,7 +552,7 @@ export default function CreateInvoice() {
       invoiceType,
       billCopyLabel: invoiceType === 'TAX_INVOICE' ? billCopyLabel : '',
       currency,
-      isIntraState,
+      isIntraState: Boolean(isIntraState),
       business: effectiveBusiness,
       customer: {
         id: selectedCustomerId || '',
@@ -564,6 +624,21 @@ export default function CreateInvoice() {
     const validItems = items.filter(i => i.name && i.name.trim());
     if (validItems.length === 0) {
       reportFormError('Please enter at least 1 Item Name (Section 2)');
+      return;
+    }
+
+    if (taxPendingState) {
+      reportFormError(INTER_STATE_HINT_MESSAGE);
+      setBillingMode('CREDIT');
+      if (typeof document !== 'undefined') {
+        setTimeout(() => {
+          const el = document.querySelector('[data-rule46-field="placeOfSupply"]');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (typeof el.focus === 'function') el.focus();
+          }
+        }, 80);
+      }
       return;
     }
 
@@ -754,6 +829,9 @@ export default function CreateInvoice() {
     setCustomerAddress('');
     setCustomerCity('');
     setCustomerPincode('');
+    setCustomerStateCode(businessProfile?.stateCode || '27');
+    setCustomerStateName(businessProfile?.stateName || 'Maharashtra');
+    setPrefillSupplyIntent('');
     setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
     setFlatDiscount(0);
     setPaymentStatus('PAID');
@@ -1257,22 +1335,38 @@ export default function CreateInvoice() {
 
                   <div>
                     <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
-                      Place of Supply (State)
+                      Place of Supply (State){taxPendingState ? <span className="text-amber-600"> *</span> : ''}
                     </label>
                     <select
+                      data-rule46-field="placeOfSupply"
                       value={customerStateCode}
                       onChange={(e) => {
                         const code = e.target.value;
                         setCustomerStateCode(code);
                         const s = INDIAN_GST_STATES.find(st => st.code === code);
-                        if (s) setCustomerStateName(s.name);
+                        setCustomerStateName(s ? s.name : '');
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+                      className={`w-full px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none bg-white ${
+                        taxPendingState
+                          ? 'border-amber-400 bg-amber-50/50 ring-2 ring-amber-200 text-amber-950 font-semibold focus:ring-amber-400'
+                          : 'border-slate-200 focus:ring-2 focus:ring-indigo-500'
+                      }`}
                     >
+                      <option value="">-- Customer ka state chunein --</option>
                       {INDIAN_GST_STATES.map(s => (
                         <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
                       ))}
                     </select>
+                    {taxPendingState && (
+                      <p className="mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        {INTER_STATE_HINT_MESSAGE}
+                      </p>
+                    )}
+                    {!taxPendingState && prefillSupplyIntent === 'inter' && isIntraState && (
+                      <p className="mt-1.5 text-[11px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                        Same state chuna gaya hai (CGST + SGST lagega). IGST bill ke liye doosra state chunein.
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -1354,7 +1448,7 @@ export default function CreateInvoice() {
                 const qty = parseFloat(item.quantity) || 0;
                 const rate = parseFloat(item.rate) || 0;
                 const gst = item.gstRate !== undefined ? item.gstRate : 18;
-                const lineTotal = qty * rate * (1 + gst / 100);
+                const lineTotal = taxPendingState ? qty * rate : qty * rate * (1 + gst / 100);
 
                 return (
                   <div 
@@ -1902,6 +1996,8 @@ export default function CreateInvoice() {
             dueDate={dueDate}
             invoiceType={invoiceType}
             billCopyLabel={invoiceType === 'TAX_INVOICE' ? billCopyLabel : ''}
+            taxPendingState={taxPendingState}
+            supplyIntent={prefillSupplyIntent}
             items={calculatedItems}
             subtotal={subtotal}
             totalTax={totalTax}

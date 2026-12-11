@@ -292,11 +292,12 @@ export default function Navbar() {
               </Link>
             </nav>
           ) : (
-            <nav className="hidden lg:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-6 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600 whitespace-nowrap">
               <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
               <a href="/#templates" className="hover:text-slate-900 transition-colors">Sample Bills</a>
               <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
               <a href="/#faq" className="hover:text-slate-900 transition-colors">FAQ</a>
+              <Link to="/gst-calculator" className="hover:text-slate-900 transition-colors">GST Calculator</Link>
               <Link to="/gst-bill-kaise-banaye" className="hover:text-slate-900 transition-colors">Guide</Link>
             </nav>
           )}
@@ -568,6 +569,13 @@ export default function Navbar() {
                   >
                     Sawaal-Jawab (FAQ)
                   </a>
+                  <Link
+                    to="/gst-calculator"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block py-2.5 px-2 hover:text-blue-700"
+                  >
+                    GST Calculator
+                  </Link>
                   <Link
                     to="/support"
                     onClick={() => setMobileMenuOpen(false)}

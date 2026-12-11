@@ -55,6 +55,7 @@ export default function Footer() {
               <li><Link to="/gst-invoice-format" className="hover:text-blue-700 transition-colors">GST Invoice Format (Rule 46)</Link></li>
               <li><Link to="/invoice-templates" className="hover:text-blue-700 transition-colors">Free GST Invoice Templates</Link></li>
               <li><Link to="/handwritten-gst-bill-format" className="hover:text-blue-700 transition-colors">Handwritten GST Bill Format (PDF)</Link></li>
+              <li><Link to="/gst-calculator" className="hover:text-blue-700 transition-colors">GST Calculator</Link></li>
               <li><Link to="/free-billing-software-for-shop" className="hover:text-blue-700 transition-colors">Shop Billing Software</Link></li>
               <li><Link to="/invoices/new" className="hover:text-blue-700 transition-colors">Free Invoice Generator</Link></li>
             </ul>

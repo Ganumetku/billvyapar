@@ -13,6 +13,11 @@ import HandwrittenGstBillFormat, {
   HANDWRITTEN_GUIDE_DESCRIPTION,
   HANDWRITTEN_GUIDE_SCHEMA
 } from './pages/HandwrittenGstBillFormat';
+import GstCalculator, {
+  GST_CALCULATOR_TITLE,
+  GST_CALCULATOR_DESCRIPTION,
+  GST_CALCULATOR_SCHEMA
+} from './pages/GstCalculator';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
@@ -194,6 +199,13 @@ export const routesConfig = {
     canonical: 'https://gstbillo.com/gst-bill-kaise-banaye',
     component: GstBillKaiseBanaye,
     schema: GST_BILL_GUIDE_SCHEMA
+  },
+  '/gst-calculator': {
+    title: GST_CALCULATOR_TITLE,
+    description: GST_CALCULATOR_DESCRIPTION,
+    canonical: 'https://gstbillo.com/gst-calculator',
+    component: GstCalculator,
+    schema: GST_CALCULATOR_SCHEMA
   },
   '/handwritten-gst-bill-format': {
     title: HANDWRITTEN_GUIDE_TITLE,
@@ -520,11 +532,12 @@ function SSRNavbar() {
             </div>
           </a>
         </div>
-        <nav className="hidden lg:flex items-center gap-5 lg:gap-7 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 h-full shrink-0 text-xs lg:text-sm font-medium text-slate-600 whitespace-nowrap">
           <a href="/#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
           <a href="/#templates" className="hover:text-slate-900 transition-colors">Sample Bills</a>
           <a href="/#features" className="hover:text-slate-900 transition-colors">Features</a>
           <a href="/#faq" className="hover:text-slate-900 transition-colors">FAQ</a>
+          <a href="/gst-calculator" className="hover:text-slate-900 transition-colors">GST Calculator</a>
           <a href="/gst-bill-kaise-banaye" className="hover:text-slate-900 transition-colors">Guide</a>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">

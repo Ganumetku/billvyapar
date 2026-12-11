@@ -439,6 +439,13 @@ export default function GstBillKaiseBanaye() {
               </p>
             </div>
           </div>
+          <p className="mt-4 text-sm text-slate-700">
+            Kisi bhi amount par exact CGST, SGST ya IGST turant nikaalne ke liye hamara free{' '}
+            <Link to="/gst-calculator" className="text-blue-700 font-semibold hover:underline">
+              GST Calculator online
+            </Link>{' '}
+            use karein.
+          </p>
         </section>
 
         {/* Section f) GST Bill Format */}

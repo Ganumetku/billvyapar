@@ -12,6 +12,8 @@ export default function LiveInvoicePreview({
   dueDate = '',
   invoiceType = 'TAX_INVOICE',
   billCopyLabel = '',
+  taxPendingState = false,
+  supplyIntent = '',
   items = [],
   subtotal = 0,
   totalTax = 0,
@@ -182,11 +184,21 @@ export default function LiveInvoicePreview({
             <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
               Place of Supply:
             </div>
-            <div className="text-[11px] font-bold text-slate-800">
-              {customer?.stateName || business?.stateName || 'Within State'} ({customer?.stateCode || business?.stateCode || '27'})
-            </div>
+            {customer?.stateCode ? (
+              <div className="text-[11px] font-bold text-slate-800">
+                {customer.stateName || 'Selected State'} ({customer.stateCode})
+              </div>
+            ) : (
+              <div className="text-[11px] font-bold text-amber-700">
+                Customer ka state chunein
+              </div>
+            )}
             <div className="text-[10px] text-slate-500 mt-1">
-              {totalIgst > 0 ? (
+              {taxPendingState || !customer?.stateCode ? (
+                <span className="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+                  {supplyIntent === 'inter' ? 'IGST Intent — State Pending' : 'State Pending (No GST yet)'}
+                </span>
+              ) : totalIgst > 0 ? (
                 <span className="inline-block px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">Inter-State (IGST)</span>
               ) : (
                 <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Intra-State (CGST + SGST)</span>
@@ -215,7 +227,9 @@ export default function LiveInvoicePreview({
                   const qty = parseFloat(item.quantity) || 0;
                   const rate = parseFloat(item.rate) || 0;
                   const gst = item.gstRate !== undefined ? item.gstRate : 18;
-                  const lineTotal = item.itemTotal || (qty * rate * (1 + gst / 100));
+                  const lineTotal = item.itemTotal !== undefined && item.itemTotal !== null
+                    ? item.itemTotal
+                    : (qty * rate * (1 + gst / 100));
 
                   return (
                     <tr key={index} className="hover:bg-slate-50/50">
@@ -299,7 +313,11 @@ export default function LiveInvoicePreview({
                   <span className="font-semibold text-slate-900 text-right ml-auto tabular-nums">{currencySymbol}{formatAmount(subtotal)}</span>
                 </div>
 
-                {totalCgst > 0 && (
+                {taxPendingState ? (
+                  <div className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+                    GST bill tax tabhi calculate hoga jab customer ka state select hoga.
+                  </div>
+                ) : totalCgst > 0 && (
                   <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5 text-[10.5px]">
                     <span className="text-slate-500 whitespace-nowrap shrink-0">CGST</span>
                     <span className="font-medium text-slate-700 text-right ml-auto tabular-nums">+{currencySymbol}{formatAmount(totalCgst)}</span>

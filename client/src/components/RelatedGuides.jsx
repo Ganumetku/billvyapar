@@ -9,6 +9,11 @@ const GUIDES = [
     desc: 'Create & download A4 PDF or thermal receipt in 20 seconds without signup.'
   },
   {
+    to: '/gst-calculator',
+    title: 'Free GST Calculator Online',
+    desc: 'Exclusive aur Inclusive (Reverse) GST calculate karein + CGST/SGST/IGST breakup dekhein.'
+  },
+  {
     to: '/gst-bill-kaise-banaye',
     title: 'GST Bill Kaise Banaye (Step-by-Step)',
     desc: 'Complete guide to making GST & Non-GST bills online or manually.'
