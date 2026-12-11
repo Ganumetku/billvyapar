@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
 import LiveInvoicePreview from '../components/LiveInvoicePreview';
+import HsnAutocompleteInput from '../components/HsnAutocompleteInput';
 import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
@@ -322,9 +323,9 @@ export default function CreateInvoice() {
             setItems([{
               id: '1',
               name: '',
-              hsnCode: '',
+              hsnCode: calcPrefill.hsnCode || '',
               quantity: calcPrefill.quantity || 1,
-              rate: calcPrefill.rate,
+              rate: calcPrefill.hsnCode && !calcPrefill.rate ? '' : calcPrefill.rate,
               discountPercent: 0,
               uom: 'Pcs',
               gstRate: calcPrefill.gstRate,
@@ -1532,18 +1533,11 @@ export default function CreateInvoice() {
                         <span className="block text-[9px] font-bold text-slate-400 uppercase">
                           HSN/SAC{customerGstin.trim() ? ' *' : ''}
                         </span>
-                        <input
-                          type="text"
-                          maxLength={8}
-                          data-rule46-field={`hsnCode-${index}`}
-                          placeholder="e.g. 8471"
+                        <HsnAutocompleteInput
                           value={item.hsnCode || ''}
-                          onChange={(e) => updateItemRow(index, 'hsnCode', e.target.value.replace(/\s+/g, ''))}
-                          className={`w-full px-2 py-1.5 rounded-lg border font-mono font-semibold text-xs ${
-                            customerGstin.trim() && item.name?.trim() && String(item.hsnCode || '').trim().length < 4
-                              ? 'border-amber-300 bg-amber-50/40 text-amber-900 focus:border-amber-500'
-                              : 'border-slate-200 bg-white text-slate-900'
-                          }`}
+                          onChange={(val) => updateItemRow(index, 'hsnCode', val)}
+                          dataRule46Field={`hsnCode-${index}`}
+                          hasWarningHighlight={Boolean(customerGstin.trim() && item.name?.trim() && String(item.hsnCode || '').trim().length < 4)}
                         />
                       </div>
 

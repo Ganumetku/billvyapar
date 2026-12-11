@@ -299,7 +299,11 @@ export default function GstBillKaiseBanaye() {
             <Link to="/gst-invoice-format" className="text-blue-700 font-semibold hover:underline">
               GST Invoice Format (Rule 46 full checklist)
             </Link>{' '}
-            page padhein.
+            page padhein, aur kisi bhi item ka HSN/SAC code dhoondhne ke liye{' '}
+            <Link to="/hsn-code-finder" className="text-blue-700 font-semibold hover:underline">
+              HSN Code Finder
+            </Link>{' '}
+            use karein.
           </p>
         </section>
 

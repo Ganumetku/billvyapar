@@ -488,12 +488,16 @@ export default function HandwrittenGstBillFormat() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-slate-700 leading-relaxed">
             CGST/SGST aur IGST ki step-by-step calculation aur worked ₹1,000 example dekhne ke liye hamara{' '}
             <Link to="/gst-bill-kaise-banaye" className="text-blue-700 font-semibold hover:underline">
               GST bill kaise banaye (complete guide)
             </Link>{' '}
-            padhein.
+            padhein. Item ka sahi code chahiye toh{' '}
+            <Link to="/hsn-code-finder" className="text-blue-700 font-semibold hover:underline">
+              HSN Code Finder
+            </Link>{' '}
+            se free search karein.
           </p>
         </section>
 

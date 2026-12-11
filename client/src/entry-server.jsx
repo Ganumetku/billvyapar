@@ -1,4 +1,7 @@
 import React from 'react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ReactDOMServer from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server.mjs';
 
@@ -18,6 +21,21 @@ import GstCalculator, {
   GST_CALCULATOR_DESCRIPTION,
   GST_CALCULATOR_SCHEMA
 } from './pages/GstCalculator';
+import HsnCodeFinder, {
+  HSN_FINDER_TITLE,
+  HSN_FINDER_DESCRIPTION,
+  HSN_FINDER_SCHEMA
+} from './pages/HsnCodeFinder';
+import HsnChapterPage, {
+  formatChapterSeoTitle,
+  buildChapterSchema
+} from './pages/HsnChapterPage';
+import SacCodeListPage, {
+  SAC_LIST_TITLE,
+  SAC_LIST_DESCRIPTION,
+  SAC_LIST_SCHEMA
+} from './pages/SacCodeListPage';
+import { HSN_CHAPTERS_META, SAC_TOTAL_COUNT } from './utils/hsnChaptersMeta';
 import VyaparAlternativeFree from './pages/VyaparAlternativeFree';
 import GstInvoiceFormat from './pages/GstInvoiceFormat';
 import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
@@ -509,8 +527,73 @@ export const routesConfig = {
     noindex: true,
     component: AuthSSRShell,
     props: { heading: 'Set New Password', subtitle: 'Enter a new password for your GSTBillo account.' }
-  }
+  },
+  '/hsn-code-finder': {
+    title: HSN_FINDER_TITLE,
+    description: HSN_FINDER_DESCRIPTION,
+    canonical: 'https://gstbillo.com/hsn-code-finder',
+    component: HsnCodeFinder,
+    schema: HSN_FINDER_SCHEMA,
+    exactTitle: true
+  },
+  '/sac-code-list': {
+    title: SAC_LIST_TITLE,
+    description: SAC_LIST_DESCRIPTION,
+    canonical: 'https://gstbillo.com/sac-code-list',
+    component: SacCodeListPage,
+    schema: SAC_LIST_SCHEMA,
+    exactTitle: true,
+    ssrDataFile: 'data/sac.json',
+    ssrDataProp: 'initialSacData'
+  },
+  ...Object.fromEntries(
+    HSN_CHAPTERS_META.flatMap((ch) => {
+      const chParts = ch.parts?.length
+        ? ch.parts
+        : [{ part: 1, slug: `chapter-${ch.code}`, fromHeading: `${ch.code}00`, toHeading: `${ch.code}99`, totalCodes: ch.totalCodes }];
+      return chParts.map((partInfo) => {
+        const partLabel = chParts.length > 1
+          ? ` Part ${partInfo.part} (Headings ${partInfo.fromHeading}–${partInfo.toHeading})`
+          : '';
+        return [
+          `/hsn-code/${partInfo.slug}`,
+          {
+            title: formatChapterSeoTitle(ch.code, ch.name, partInfo, chParts.length),
+            description: `HSN Code Chapter ${ch.code}${partLabel} (${ch.name.slice(0, 55)}) ke sabhi ${partInfo.totalCodes} HSN codes ki poori list dekhein.`,
+            canonical: `https://gstbillo.com/hsn-code/${partInfo.slug}`,
+            component: HsnChapterPage,
+            schema: buildChapterSchema(ch.code, ch.name, partInfo, chParts.length),
+            exactTitle: true,
+            props: { chapterCode: ch.code, partNumber: partInfo.part },
+            ssrDataFile: `data/hsn/ch-${ch.code}.json`,
+            ssrDataProp: 'initialChapterData'
+          }
+        ];
+      });
+    })
+  )
 };
+
+const ssrJsonCache = new Map();
+function readPublicSsrJson(relPath) {
+  if (!relPath) return null;
+  if (ssrJsonCache.has(relPath)) return ssrJsonCache.get(relPath);
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(process.cwd(), 'public', relPath),
+    path.resolve(process.cwd(), 'client/public', relPath),
+    path.resolve(currentDir, '../public', relPath),
+    path.resolve(currentDir, '../../public', relPath)
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      const parsed = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+      ssrJsonCache.set(relPath, parsed);
+      return parsed;
+    }
+  }
+  return null;
+}
 
 // Top SSR Navigation Bar
 function SSRNavbar() {
@@ -567,13 +650,17 @@ function SSRNavbar() {
 export function renderRoute(url) {
   const config = routesConfig[url] || routesConfig['/'];
   const Component = config.component;
+  const extraProps = {};
+  if (config.ssrDataFile && config.ssrDataProp) {
+    extraProps[config.ssrDataProp] = readPublicSsrJson(config.ssrDataFile);
+  }
 
   const html = ReactDOMServer.renderToString(
     <StaticRouter location={url}>
       <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
         <SSRNavbar />
         <main className="flex-1">
-          <Component {...(config.props || {})} />
+          <Component {...(config.props || {})} {...extraProps} />
         </main>
         <Footer />
       </div>

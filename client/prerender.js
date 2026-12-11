@@ -103,17 +103,14 @@ async function prerender() {
       console.log(`    ✓ Wrote client/dist/index.html (${(pageHtml.length / 1024).toFixed(1)} KB)`);
     } else {
       const cleanSlug = route.replace(/^\//, '');
-      const routeDir = path.resolve(distDir, cleanSlug);
-      fs.mkdirSync(routeDir, { recursive: true });
-
-      const routeIndexPath = path.resolve(routeDir, 'index.html');
-      fs.writeFileSync(routeIndexPath, pageHtml, 'utf-8');
-
-      // Also write clean slug.html for direct asset routing fallback
       const directHtmlPath = path.resolve(distDir, `${cleanSlug}.html`);
+      fs.mkdirSync(path.dirname(directHtmlPath), { recursive: true });
+
+      // Emit single clean <slug>.html file (paired with html_handling = "drop-trailing-slash" in wrangler.toml)
+      // to prevent duplicate HTML copies in dist/ and avoid trailing-slash redirect loops.
       fs.writeFileSync(directHtmlPath, pageHtml, 'utf-8');
 
-      console.log(`    ✓ Wrote client/dist/${cleanSlug}/index.html (${(pageHtml.length / 1024).toFixed(1)} KB)`);
+      console.log(`    ✓ Wrote client/dist/${cleanSlug}.html (${(pageHtml.length / 1024).toFixed(1)} KB)`);
     }
   }
 

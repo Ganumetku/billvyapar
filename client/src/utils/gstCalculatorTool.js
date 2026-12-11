@@ -285,12 +285,12 @@ export function clearInvoicePrefillSession() {
 }
 
 /**
- * Parses calculator prefill data from URL query string or sessionStorage JSON.
- * Returns null if no valid positive taxable amount is present.
+ * Parses calculator or HSN prefill data from URL query string or sessionStorage JSON.
+ * Returns null if no valid prefill signal is present.
  *
  * @param {string} [search='']
  * @param {string|null} [sessionRaw=null]
- * @returns {{ rate: number, gstRate: number, isCustomGst: boolean, quantity: 1, supplyType: 'intra'|'inter' } | null}
+ * @returns {{ rate: number, gstRate: number, isCustomGst: boolean, quantity: 1, supplyType: 'intra'|'inter', hsnCode?: string } | null}
  */
 export function parseInvoicePrefillParams(search = '', sessionRaw = null) {
   let rawRate = null;
@@ -301,6 +301,20 @@ export function parseInvoicePrefillParams(search = '', sessionRaw = null) {
   if (search) {
     const queryStr = String(search).startsWith('?') ? String(search) : `?${search}`;
     const params = new URLSearchParams(queryStr);
+    if (params.get('prefill') === 'hsn' || (!params.has('rate') && params.get('prefill') !== 'calc' && params.has('hsn'))) {
+      const cleanHsn = String(params.get('hsn') || '').replace(/\s+/g, '').trim();
+      if (/^[0-9]{2,8}$/.test(cleanHsn)) {
+        return {
+          hsnCode: cleanHsn,
+          rate: 0,
+          gstRate: DEFAULT_CALC_RATE,
+          isCustomGst: false,
+          quantity: 1,
+          supplyType: SUPPLY_TYPES.INTRA
+        };
+      }
+      return null;
+    }
     if (params.get('prefill') === 'calc' || params.has('rate')) {
       hasCalcSignal = true;
       rawRate = params.get('rate');

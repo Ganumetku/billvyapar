@@ -16,6 +16,9 @@ import FreeBillingSoftwareForShop from './pages/FreeBillingSoftwareForShop';
 import InvoiceTemplates from './pages/InvoiceTemplates';
 import HandwrittenGstBillFormat from './pages/HandwrittenGstBillFormat';
 import GstCalculator from './pages/GstCalculator';
+import HsnCodeFinder from './pages/HsnCodeFinder';
+import HsnChapterPage from './pages/HsnChapterPage';
+import SacCodeListPage from './pages/SacCodeListPage';
 import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
@@ -68,6 +71,9 @@ export default function App() {
                 <Route path="/invoice-templates" element={<InvoiceTemplates />} />
                 <Route path="/handwritten-gst-bill-format" element={<HandwrittenGstBillFormat />} />
                 <Route path="/gst-calculator" element={<GstCalculator />} />
+                <Route path="/hsn-code-finder" element={<HsnCodeFinder />} />
+                <Route path="/sac-code-list" element={<SacCodeListPage />} />
+                <Route path="/hsn-code/:chapterSlug" element={<HsnChapterPage />} />
                 <Route path="/free-billing-software-for-shop" element={<FreeBillingSoftwareForShop />} />
                 <Route path="/about" element={<About />} />
 

@@ -14,6 +14,11 @@ const GUIDES = [
     desc: 'Exclusive aur Inclusive (Reverse) GST calculate karein + CGST/SGST/IGST breakup dekhein.'
   },
   {
+    to: '/hsn-code-finder',
+    title: 'HSN Code Finder',
+    desc: '21,000+ official HSN & SAC codes search karein, chapter list dekhein aur seedhe invoice mein bharein.'
+  },
+  {
     to: '/gst-bill-kaise-banaye',
     title: 'GST Bill Kaise Banaye (Step-by-Step)',
     desc: 'Complete guide to making GST & Non-GST bills online or manually.'
