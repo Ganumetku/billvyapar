@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import api from '../services/api';
@@ -7,6 +8,7 @@ import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { generateEwayBillJson } from '../utils/ewayBillGenerator';
 import { downloadFile } from '../utils/gstr1Generator';
 import { getTenantId } from '../utils/tenant';
+import { computeFloatingMenuPosition } from '../utils/dropdownPosition';
 import {
   formatCurrencyIN,
   formatSupplierAddress,
@@ -153,8 +155,8 @@ export default function Invoices() {
   const [endDate, setEndDate] = useState('');
   const [clientFilter, setClientFilter] = useState('ALL');
 
-  // Action Menu Dropdown State (Per Row)
-  const [openActionMenuId, setOpenActionMenuId] = useState(null);
+  // Action Menu Dropdown State (Portal-positioned so table/card overflow never clips it)
+  const [openActionMenu, setOpenActionMenu] = useState(null);
 
   // Modals State
   const [selectedInvoice, setSelectedInvoice] = useState(null);
@@ -187,11 +189,22 @@ export default function Invoices() {
   const [ewbVehicleType, setEwbVehicleType] = useState('R');
   const [ewbCopied, setEwbCopied] = useState(false);
 
-  // Close action menu on click outside
+  // Close floating action menu on click outside, Escape, scroll, or resize
   useEffect(() => {
-    const handleDocumentClick = () => setOpenActionMenuId(null);
-    document.addEventListener('click', handleDocumentClick);
-    return () => document.removeEventListener('click', handleDocumentClick);
+    const closeMenu = () => setOpenActionMenu(null);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    document.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', closeMenu, true);
+    window.addEventListener('resize', closeMenu);
+    return () => {
+      document.removeEventListener('click', closeMenu);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', closeMenu, true);
+      window.removeEventListener('resize', closeMenu);
+    };
   }, []);
 
   const fetchInvoices = async () => {
@@ -1046,7 +1059,7 @@ export default function Invoices() {
                     const curr = inv.currency || 'INR';
                     const currSymbol = curr === 'INR' ? '₹' : `${curr} `;
                     const invoiceKey = inv.id || inv.invoiceNumber;
-                    const isMenuOpen = openActionMenuId === invoiceKey;
+                    const isMenuOpen = openActionMenu?.invoiceKey === invoiceKey;
 
                     return (
                       <tr key={invoiceKey} className="hover:bg-slate-50/80 transition-colors">
@@ -1165,12 +1178,27 @@ export default function Invoices() {
                               <span>WhatsApp</span>
                             </button>
 
-                            {/* More Actions Dropdown Menu */}
+                            {/* More Actions Dropdown Trigger */}
                             <div className="relative">
                               <button
+                                type="button"
+                                aria-haspopup="menu"
+                                aria-expanded={isMenuOpen}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setOpenActionMenuId(isMenuOpen ? null : invoiceKey);
+                                  if (isMenuOpen) {
+                                    setOpenActionMenu(null);
+                                    return;
+                                  }
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const style = computeFloatingMenuPosition(
+                                    rect,
+                                    window.innerWidth,
+                                    window.innerHeight,
+                                    208,
+                                    260
+                                  );
+                                  setOpenActionMenu({ invoiceKey, inv, isPaid, style });
                                 }}
                                 className={`p-1.5 rounded-lg border transition-colors ${
                                   isMenuOpen ? 'bg-slate-200 text-slate-900 border-slate-300' : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
@@ -1179,86 +1207,6 @@ export default function Invoices() {
                               >
                                 <MoreVertical className="w-4 h-4" />
                               </button>
-
-                              {/* Dropdown Menu Popup */}
-                              {isMenuOpen && (
-                                <div 
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="absolute right-0 top-full mt-1 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs divide-y divide-slate-100 animate-fadeIn text-left"
-                                >
-                                  <div className="py-1">
-                                    <button
-                                      onClick={() => {
-                                        openEwbModal(inv);
-                                        setOpenActionMenuId(null);
-                                      }}
-                                      className="w-full px-3 py-2 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 flex items-center gap-2 font-medium"
-                                    >
-                                      <Truck className="w-3.5 h-3.5 text-indigo-600" />
-                                      <span>Generate E-Way Bill JSON</span>
-                                    </button>
-
-                                    <button
-                                      onClick={() => {
-                                        openEmailModal(inv);
-                                        setOpenActionMenuId(null);
-                                      }}
-                                      className="w-full px-3 py-2 hover:bg-sky-50 text-slate-700 hover:text-sky-700 flex items-center gap-2 font-medium"
-                                    >
-                                      <Mail className="w-3.5 h-3.5 text-sky-600" />
-                                      <span>Send via Email</span>
-                                    </button>
-
-                                    <button
-                                      onClick={() => {
-                                        setPosReceiptInvoice(inv);
-                                        setOpenActionMenuId(null);
-                                      }}
-                                      className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
-                                    >
-                                      <Printer className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Print 80mm POS Receipt</span>
-                                    </button>
-
-                                    {!isPaid && (
-                                      <button
-                                        onClick={() => {
-                                          handleWhatsAppReminder(inv);
-                                          setOpenActionMenuId(null);
-                                        }}
-                                        className="w-full px-3 py-2 hover:bg-amber-50 text-amber-800 flex items-center gap-2 font-medium"
-                                      >
-                                        <Bell className="w-3.5 h-3.5 text-amber-600" />
-                                        <span>Send WhatsApp Reminder</span>
-                                      </button>
-                                    )}
-
-                                    <button
-                                      onClick={() => {
-                                        navigate('/invoices/new', { state: { duplicateFrom: inv } });
-                                        setOpenActionMenuId(null);
-                                      }}
-                                      className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
-                                    >
-                                      <Copy className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Duplicate Invoice</span>
-                                    </button>
-                                  </div>
-
-                                  <div className="py-1">
-                                    <button
-                                      onClick={() => {
-                                        handleDelete(inv.id, inv.invoiceNumber);
-                                        setOpenActionMenuId(null);
-                                      }}
-                                      className="w-full px-3 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2 font-medium"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                                      <span>Delete Document</span>
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
                             </div>
 
                           </div>
@@ -1960,6 +1908,95 @@ export default function Invoices() {
           </div>
         );
       })()}
+
+      {/* Portal Floating Action Menu (Never clipped by table/card overflow) */}
+      {openActionMenu && typeof document !== 'undefined' && createPortal(
+        <div
+          role="menu"
+          onClick={(e) => e.stopPropagation()}
+          style={openActionMenu.style}
+          className="z-[9999] bg-white rounded-2xl border border-slate-200 shadow-2xl py-1.5 text-xs divide-y divide-slate-100 animate-fadeIn text-left"
+        >
+          <div className="py-1">
+            <button
+              type="button"
+              onClick={() => {
+                openEwbModal(openActionMenu.inv);
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3 py-2 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 flex items-center gap-2 font-medium"
+            >
+              <Truck className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Generate E-Way Bill JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                openEmailModal(openActionMenu.inv);
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3 py-2 hover:bg-sky-50 text-slate-700 hover:text-sky-700 flex items-center gap-2 font-medium"
+            >
+              <Mail className="w-3.5 h-3.5 text-sky-600" />
+              <span>Send via Email</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPosReceiptInvoice(openActionMenu.inv);
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-500" />
+              <span>Print 80mm POS Receipt</span>
+            </button>
+
+            {!openActionMenu.isPaid && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleWhatsAppReminder(openActionMenu.inv);
+                  setOpenActionMenu(null);
+                }}
+                className="w-full px-3 py-2 hover:bg-amber-50 text-amber-800 flex items-center gap-2 font-medium"
+              >
+                <Bell className="w-3.5 h-3.5 text-amber-600" />
+                <span>Send WhatsApp Reminder</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                navigate('/invoices/new', { state: { duplicateFrom: openActionMenu.inv } });
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 font-medium"
+            >
+              <Copy className="w-3.5 h-3.5 text-slate-500" />
+              <span>Duplicate Invoice</span>
+            </button>
+          </div>
+
+          <div className="py-1">
+            <button
+              type="button"
+              onClick={() => {
+                handleDelete(openActionMenu.inv.id, openActionMenu.inv.invoiceNumber);
+                setOpenActionMenu(null);
+              }}
+              className="w-full px-3 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2 font-medium"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-red-500" />
+              <span>Delete Document</span>
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
 
     </div>
   );

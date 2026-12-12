@@ -122,7 +122,7 @@ export default function HsnAutocompleteInput({
 
       {isOpen && (
         <div
-          className="absolute z-30 left-0 mt-1 w-72 sm:w-80 max-h-64 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl text-left"
+          className="absolute z-40 left-0 mt-1 w-72 sm:w-80 max-w-[calc(100vw-2rem)] max-h-64 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl text-left"
           role="listbox"
         >
           {/* Goods vs Services toggle (loads SAC only when clicked or "99..." typed) */}

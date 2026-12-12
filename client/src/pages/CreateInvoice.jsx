@@ -1261,7 +1261,7 @@ export default function CreateInvoice() {
 
                   {/* Dropdown Results */}
                   {isPartySearchOpen && (
-                    <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl py-1 text-xs">
+                    <div className="absolute z-40 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl py-1 text-xs">
                       {filteredParties.length > 0 ? (
                         filteredParties.map(p => (
                           <div

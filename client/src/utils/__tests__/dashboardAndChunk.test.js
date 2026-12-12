@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { isChunkLoadError, reloadOnceForChunkError } from '../lazyWithRetry';
+import { computeFloatingMenuPosition } from '../dropdownPosition';
 import worker from '../../../../worker.js';
 
 describe('lazyWithRetry chunk recovery', () => {
@@ -85,5 +86,42 @@ describe('Worker stale asset chunk protection', () => {
       jsEnv
     );
     expect(res.status).toBe(200);
+  });
+});
+
+describe('computeFloatingMenuPosition dropdown placement', () => {
+  it('opens downward when space below is ample and flips upward near bottom edge', () => {
+    const downPos = computeFloatingMenuPosition(
+      { top: 200, bottom: 232, left: 900, right: 932 },
+      1280,
+      800,
+      208,
+      260
+    );
+    expect(downPos.top).toBe(236);
+    expect(downPos.bottom).toBeUndefined();
+    expect(downPos.left).toBe(724);
+
+    const upPos = computeFloatingMenuPosition(
+      { top: 680, bottom: 712, left: 900, right: 932 },
+      1280,
+      760,
+      208,
+      260
+    );
+    expect(upPos.bottom).toBe(84);
+    expect(upPos.top).toBeUndefined();
+  });
+
+  it('clamps horizontal placement safely within narrow mobile viewports', () => {
+    const mobilePos = computeFloatingMenuPosition(
+      { top: 120, bottom: 152, left: 10, right: 42 },
+      360,
+      700,
+      208,
+      260
+    );
+    expect(mobilePos.left).toBe(8);
+    expect(mobilePos.width).toBe(208);
   });
 });
