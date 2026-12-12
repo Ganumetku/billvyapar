@@ -82,23 +82,6 @@ export default function Reports() {
   // Active Tab
   const [activeTab, setActiveTab] = useState('SLABS'); // 'SLABS' | 'B2B' | 'B2CS' | 'HSN' | 'CDNR'
 
-  // UNVERIFIED: Rate list derived from statutory tax schedules and general tax commentary.
-  // Not extracted from an authenticated official GSTN schema definition.
-  const OFFICIAL_PORTAL_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
-
-  const nonStandardRates = useMemo(() => {
-    const ratesSet = new Set();
-    filteredInvoices.forEach(inv => {
-      (inv.items || []).forEach(it => {
-        const r = parseFloat(it.gstRate);
-        if (!isNaN(r) && !OFFICIAL_PORTAL_RATES.includes(r)) {
-          ratesSet.add(r);
-        }
-      });
-    });
-    return Array.from(ratesSet).sort((a, b) => a - b);
-  }, [filteredInvoices]);
-
   useEffect(() => {
     async function loadReportsData() {
       try {
@@ -182,6 +165,23 @@ export default function Reports() {
       return true;
     });
   }, [invoices, periodFilter, selectedFy, customStartDate, customEndDate]);
+
+  // UNVERIFIED: Rate list derived from statutory tax schedules and general tax commentary.
+  // Not extracted from an authenticated official GSTN schema definition.
+  const OFFICIAL_PORTAL_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+
+  const nonStandardRates = useMemo(() => {
+    const ratesSet = new Set();
+    filteredInvoices.forEach(inv => {
+      (inv.items || []).forEach(it => {
+        const r = parseFloat(it.gstRate);
+        if (!isNaN(r) && !OFFICIAL_PORTAL_RATES.includes(r)) {
+          ratesSet.add(r);
+        }
+      });
+    });
+    return Array.from(ratesSet).sort((a, b) => a - b);
+  }, [filteredInvoices]);
 
   // Financial & Tax Calculations
   const metrics = useMemo(() => {
