@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { StaticRouter } from 'react-router-dom/server';
 import { describe, it, expect, vi } from 'vitest';
 import worker from '../../../../worker.js';
+import HsnChapterPage from '../../pages/HsnChapterPage.jsx';
+import SacCodeListPage from '../../pages/SacCodeListPage.jsx';
 import {
   HSN_DATA_SOURCE_META,
   cleanRawDescription,
@@ -309,5 +314,54 @@ describe('Cloudflare Worker SEO handling for HSN Finder, SAC List, and Chapter p
     };
     const jsonRes = await worker.fetch(new Request('https://gstbillo.com/data/hsn/index-light.json'), jsonEnv);
     expect(jsonRes.status).toBe(200);
+  });
+});
+
+describe('HSN Chapter & SAC List crawl-safe Bill Banao buttons', () => {
+  it('renders per-heading and per-row Bill Banao actions as buttons (never href="/invoices/new?prefill=...")', () => {
+    const chapterHtml = renderToString(
+      React.createElement(
+        StaticRouter,
+        { location: '/hsn-code/chapter-01' },
+        React.createElement(HsnChapterPage, {
+          chapterCode: '01',
+          initialChapterData: {
+            chapter: '01',
+            name: 'Live animals',
+            headings: [
+              {
+                code: '0101',
+                description: 'Live horses, asses, mules and hinnies',
+                items: [{ code: '01012100', description: 'Pure-bred breeding animals' }]
+              }
+            ]
+          }
+        })
+      )
+    );
+
+    expect(chapterHtml).toContain('href="/invoices/new"');
+    expect(chapterHtml).not.toMatch(/\shref="\/invoices\/new\?/);
+    expect(chapterHtml).toContain('data-nav-to="/invoices/new?prefill=hsn&amp;hsn=0101"');
+    expect(chapterHtml).toContain('data-nav-to="/invoices/new?prefill=hsn&amp;hsn=01012100"');
+
+    const sacHtml = renderToString(
+      React.createElement(
+        StaticRouter,
+        { location: '/sac-code-list' },
+        React.createElement(SacCodeListPage, {
+          initialSacData: {
+            items: [
+              { c: '9954', d: 'Construction services' },
+              { c: '995411', d: 'Construction services of residential buildings' }
+            ]
+          }
+        })
+      )
+    );
+
+    expect(sacHtml).toContain('href="/invoices/new"');
+    expect(sacHtml).not.toMatch(/\shref="\/invoices\/new\?/);
+    expect(sacHtml).toContain('data-nav-to="/invoices/new?prefill=hsn&amp;hsn=995411"');
   });
 });

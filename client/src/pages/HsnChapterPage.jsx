@@ -160,9 +160,9 @@ export default function HsnChapterPage({
   const nextChapter = metaIndex < HSN_CHAPTERS_META.length - 1 ? HSN_CHAPTERS_META[metaIndex + 1] : null;
 
   const handleStaticTableClick = (e) => {
-    const anchor = e.target?.closest?.('a[href^="/"]');
-    if (!anchor) return;
-    const href = anchor.getAttribute('href');
+    const navTarget = e.target?.closest?.('[data-nav-to], a[href^="/"]');
+    if (!navTarget) return;
+    const href = navTarget.getAttribute('data-nav-to') || navTarget.getAttribute('href');
     if (href) {
       e.preventDefault();
       navigate(href);
@@ -291,20 +291,21 @@ export default function HsnChapterPage({
             dangerouslySetInnerHTML={{ __html: capturedStaticHtml }}
           />
         ) : visibleHeadings.length > 0 && (
-          <div data-static-table-route={canonicalPath} className="space-y-8">
+          <div data-static-table-route={canonicalPath} onClick={handleStaticTableClick} className="space-y-8">
             {visibleHeadings.map((heading) => (
               <section key={heading.code} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
                 <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base sm:text-lg font-bold text-slate-900">
                     Heading {heading.code} — {heading.description}
                   </h2>
-                  <Link
-                    to={buildHsnInvoicePrefillUrl(heading.code)}
-                    className="text-xs font-semibold text-blue-700 hover:underline inline-flex items-center gap-1 shrink-0"
+                  <button
+                    type="button"
+                    data-nav-to={buildHsnInvoicePrefillUrl(heading.code)}
+                    className="text-xs font-semibold text-blue-700 hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
                   >
                     <FilePlus className="w-3.5 h-3.5" />
                     <span>Heading {heading.code} se Bill Banao</span>
-                  </Link>
+                  </button>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -316,15 +317,15 @@ export default function HsnChapterPage({
                         <th className="py-2.5 px-3.5 font-bold w-28 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 [&_tr:hover]:bg-slate-50/70 [&_td]:py-2 [&_td]:px-3.5 [&_td]:align-top [&_td:first-child]:font-mono [&_td:first-child]:font-bold [&_td:first-child]:text-slate-900 [&_td:first-child]:whitespace-nowrap [&_td:nth-child(2)]:text-slate-700 [&_td:nth-child(2)]:leading-relaxed [&_td:last-child]:text-right [&_td:last-child]:whitespace-nowrap [&_a]:text-xs [&_a]:font-semibold [&_a]:text-blue-700 [&_a:hover]:underline">
+                    <tbody className="divide-y divide-slate-100 [&_tr:hover]:bg-slate-50/70 [&_td]:py-2 [&_td]:px-3.5 [&_td]:align-top [&_td:first-child]:font-mono [&_td:first-child]:font-bold [&_td:first-child]:text-slate-900 [&_td:first-child]:whitespace-nowrap [&_td:nth-child(2)]:text-slate-700 [&_td:nth-child(2)]:leading-relaxed [&_td:last-child]:text-right [&_td:last-child]:whitespace-nowrap [&_button]:text-xs [&_button]:font-semibold [&_button]:text-blue-700 [&_button:hover]:underline [&_button]:cursor-pointer">
                       {heading.items.map((item) => (
                         <tr key={item.code}>
                           <td>{item.code}</td>
                           <td>{formatChapterCellDescription(item, heading.code)}</td>
                           <td>
-                            <Link to={buildHsnInvoicePrefillUrl(item.code)}>
+                            <button type="button" data-nav-to={buildHsnInvoicePrefillUrl(item.code)}>
                               Bill Banao →
-                            </Link>
+                            </button>
                           </td>
                         </tr>
                       ))}

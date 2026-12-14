@@ -87,9 +87,9 @@ export default function SacCodeListPage({ initialSacData = null }) {
   const headings = useMemo(() => groupSacItemsByHeading(sacData?.items || []), [sacData]);
 
   const handleStaticTableClick = (e) => {
-    const anchor = e.target?.closest?.('a[href^="/"]');
-    if (!anchor) return;
-    const href = anchor.getAttribute('href');
+    const navTarget = e.target?.closest?.('[data-nav-to], a[href^="/"]');
+    if (!navTarget) return;
+    const href = navTarget.getAttribute('data-nav-to') || navTarget.getAttribute('href');
     if (href) {
       e.preventDefault();
       navigate(href);
@@ -189,7 +189,7 @@ export default function SacCodeListPage({ initialSacData = null }) {
             dangerouslySetInnerHTML={{ __html: capturedStaticHtml }}
           />
         ) : (
-          <div data-static-table-route="/sac-code-list" className="space-y-8">
+          <div data-static-table-route="/sac-code-list" onClick={handleStaticTableClick} className="space-y-8">
             {headings.map((group) => (
               <section key={group.code} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
                 <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
@@ -206,15 +206,15 @@ export default function SacCodeListPage({ initialSacData = null }) {
                         <th className="py-2.5 px-3.5 font-bold w-28 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 [&_tr:hover]:bg-slate-50/70 [&_td]:py-2 [&_td]:px-3.5 [&_td]:align-top [&_td:first-child]:font-mono [&_td:first-child]:font-bold [&_td:first-child]:text-slate-900 [&_td:first-child]:whitespace-nowrap [&_td:nth-child(2)]:text-slate-700 [&_td:nth-child(2)]:leading-relaxed [&_td:last-child]:text-right [&_td:last-child]:whitespace-nowrap [&_a]:text-xs [&_a]:font-semibold [&_a]:text-blue-700 [&_a:hover]:underline">
+                    <tbody className="divide-y divide-slate-100 [&_tr:hover]:bg-slate-50/70 [&_td]:py-2 [&_td]:px-3.5 [&_td]:align-top [&_td:first-child]:font-mono [&_td:first-child]:font-bold [&_td:first-child]:text-slate-900 [&_td:first-child]:whitespace-nowrap [&_td:nth-child(2)]:text-slate-700 [&_td:nth-child(2)]:leading-relaxed [&_td:last-child]:text-right [&_td:last-child]:whitespace-nowrap [&_button]:text-xs [&_button]:font-semibold [&_button]:text-blue-700 [&_button:hover]:underline [&_button]:cursor-pointer">
                       {group.items.map((item) => (
                         <tr key={item.code}>
                           <td>{item.code}</td>
                           <td>{item.description}</td>
                           <td>
-                            <Link to={buildHsnInvoicePrefillUrl(item.code)}>
+                            <button type="button" data-nav-to={buildHsnInvoicePrefillUrl(item.code)}>
                               Bill Banao →
-                            </Link>
+                            </button>
                           </td>
                         </tr>
                       ))}
