@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { getTenantId } from '../utils/tenant';
 import { 
@@ -36,6 +36,10 @@ import {
 
 function getCachedInvoices() {
   try {
+    const cached = getCachedWorkspaceData();
+    if (cached.invoices && cached.invoices.length > 0) {
+      return cached.invoices;
+    }
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
@@ -58,9 +62,10 @@ function getCachedInvoices() {
 }
 
 export default function Reports() {
-  const initialInvoices = getCachedInvoices();
+  const initialCache = getCachedWorkspaceData();
+  const initialInvoices = initialCache.invoices?.length ? initialCache.invoices : getCachedInvoices();
   const [invoices, setInvoices] = useState(initialInvoices);
-  const [businessProfile, setBusinessProfile] = useState(null);
+  const [businessProfile, setBusinessProfile] = useState(initialCache.profile || null);
   const [loading, setLoading] = useState(initialInvoices.length === 0);
 
   // Financial Year Selection (REP-01)
@@ -85,7 +90,9 @@ export default function Reports() {
   useEffect(() => {
     async function loadReportsData() {
       try {
-        setLoading(true);
+        if (initialInvoices.length === 0) {
+          setLoading(true);
+        }
         const [invRes, profileRes] = await Promise.all([
           api.get('/invoices'),
           api.get('/profile')

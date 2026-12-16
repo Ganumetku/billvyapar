@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -53,6 +53,8 @@ export default function Admin() {
   const [paymentClaims, setPaymentClaims] = useState([]);
   const [supportTickets, setSupportTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const hasLoadedRef = useRef(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -79,9 +81,15 @@ export default function Admin() {
     !import.meta.env.PROD
   );
 
-  const loadAdminData = async () => {
+  const loadAdminData = async ({ silent = false } = {}) => {
+    const showInitialSkeleton = !silent && !hasLoadedRef.current;
     try {
-      setLoading(true);
+      if (showInitialSkeleton) {
+        setLoading(true);
+      } else {
+        setIsRefreshing(true);
+      }
+
       const [usersRes, claimsRes, ticketsRes] = await Promise.all([
         api.get('/admin/users').catch(() => ({ data: { data: [] } })),
         api.get('/admin/claims').catch(() => ({ data: { data: [] } })),
@@ -90,26 +98,30 @@ export default function Admin() {
 
       if (usersRes.data?.success && Array.isArray(usersRes.data.data)) {
         setUsersList(usersRes.data.data);
-      } else {
+      } else if (!hasLoadedRef.current) {
         setUsersList([]);
       }
       if (claimsRes.data?.success && Array.isArray(claimsRes.data.data)) {
         setPaymentClaims(claimsRes.data.data);
-      } else {
+      } else if (!hasLoadedRef.current) {
         setPaymentClaims([]);
       }
       if (ticketsRes.data?.success && Array.isArray(ticketsRes.data.data)) {
         setSupportTickets(ticketsRes.data.data);
-      } else {
+      } else if (!hasLoadedRef.current) {
         setSupportTickets([]);
       }
+      hasLoadedRef.current = true;
     } catch (err) {
       console.error('Admin data error:', err);
-      setUsersList([]);
-      setPaymentClaims([]);
-      setSupportTickets([]);
+      if (!hasLoadedRef.current) {
+        setUsersList([]);
+        setPaymentClaims([]);
+        setSupportTickets([]);
+      }
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
   };
 
@@ -117,8 +129,14 @@ export default function Admin() {
     try {
       const res = await api.post('/admin/claims/approve', { claimId, userId });
       if (res.data?.success) {
+        setPaymentClaims((prev) => prev.map((c) => (c.id === claimId ? { ...c, status: 'APPROVED' } : c)));
+        setUsersList((prev) =>
+          prev.map((u) =>
+            u.userId === userId ? { ...u, isPro: true, isTrialExpired: false, plan: 'PRO_UNLIMITED' } : u
+          )
+        );
         setStatusMessage(`🎉 Approved UTR payment! Pro Plan activated for ${userEmail || 'user'}.`);
-        loadAdminData();
+        loadAdminData({ silent: true });
       }
     } catch (err) {
       console.error(err);
@@ -129,8 +147,9 @@ export default function Admin() {
     try {
       const res = await api.post('/admin/claims/reject', { claimId, userId });
       if (res.data?.success) {
+        setPaymentClaims((prev) => prev.map((c) => (c.id === claimId ? { ...c, status: 'REJECTED' } : c)));
         setStatusMessage('Payment claim rejected.');
-        loadAdminData();
+        loadAdminData({ silent: true });
       }
     } catch (err) {
       console.error(err);
@@ -176,8 +195,20 @@ export default function Admin() {
     try {
       const res = await api.put('/admin/users/update-pro', { userId, isPro: newIsPro });
       if (res.data?.success) {
+        setUsersList((prev) =>
+          prev.map((u) =>
+            u.userId === userId
+              ? {
+                  ...u,
+                  isPro: newIsPro,
+                  isTrialExpired: !newIsPro && (u.daysRemaining ?? 15) <= 0,
+                  plan: newIsPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL'
+                }
+              : u
+          )
+        );
         setStatusMessage(`User status updated to ${newIsPro ? 'PRO Active' : 'Free Trial'}`);
-        loadAdminData();
+        loadAdminData({ silent: true });
       }
     } catch (err) {
       console.error('Update error:', err);
@@ -188,8 +219,15 @@ export default function Admin() {
     try {
       const res = await api.put('/admin/users/extend-trial', { userId, days: 15 });
       if (res.data?.success) {
+        setUsersList((prev) =>
+          prev.map((u) =>
+            u.userId === userId
+              ? { ...u, isPro: false, isTrialExpired: false, daysRemaining: 15, plan: 'FREE_TRIAL' }
+              : u
+          )
+        );
         setStatusMessage('Extended 15 additional trial days!');
-        loadAdminData();
+        loadAdminData({ silent: true });
       }
     } catch (err) {
       console.error('Extend trial error:', err);
@@ -233,7 +271,7 @@ export default function Admin() {
         if (res.data?.fullAuthDelete === false) {
           setShowDeleteSqlHelp(true);
         }
-        loadAdminData();
+        loadAdminData({ silent: true });
       } else {
         setDeleteError(res.data?.error || 'Account delete nahi ho paya.');
         if (res.data?.needsSqlSetup) {
@@ -332,10 +370,12 @@ export default function Admin() {
           </div>
 
           <button
-            onClick={loadAdminData}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto border border-slate-200"
+            onClick={() => loadAdminData({ silent: true })}
+            disabled={isRefreshing}
+            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-70 text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto border border-slate-200"
           >
-            <RefreshCw className="w-4 h-4" /> Refresh Records
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Refreshing...' : 'Refresh Records'}</span>
           </button>
         </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
 import { getTenantId } from '../utils/tenant';
@@ -28,6 +28,10 @@ import {
 
 function getCachedCustomers() {
   try {
+    const cached = getCachedWorkspaceData();
+    if (cached.customers && cached.customers.length > 0) {
+      return cached.customers;
+    }
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
@@ -206,15 +210,23 @@ export default function Customers() {
       if (editingCustomer) {
         const res = await api.put(`/customers/${editingCustomer.id}`, payload);
         if (res.data.success) {
+          if (res.data.data) {
+            setCustomers(prev => prev.map(c => c.id === editingCustomer.id ? res.data.data : c));
+          } else {
+            fetchCustomers();
+          }
           setSuccess('✅ Party updated successfully!');
-          fetchCustomers();
           setTimeout(closeModal, 700);
         }
       } else {
         const res = await api.post('/customers', payload);
         if (res.data.success) {
+          if (res.data.data) {
+            setCustomers(prev => [res.data.data, ...prev]);
+          } else {
+            fetchCustomers();
+          }
           setSuccess('🎉 Party added to directory!');
-          fetchCustomers();
           setTimeout(closeModal, 700);
         }
       }

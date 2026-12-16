@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { INDIAN_GST_STATES, getStateFromGSTIN } from '../utils/gstStateCodes';
 import { validateGSTIN } from '../utils/gstinValidator';
@@ -33,8 +33,9 @@ import {
 
 export default function BusinessProfile() {
   const navigate = useNavigate();
+  const initialProf = getCachedWorkspaceData().profile;
   const [activeTab, setActiveTab] = useState('PROFILE'); // 'PROFILE' | 'COMPANIES'
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProf);
   const [saving, setSaving] = useState(false);
 
   // Business List
@@ -42,12 +43,12 @@ export default function BusinessProfile() {
   const [activeBizId, setActiveBizId] = useState(getActiveBusinessId());
 
   // Business Details
-  const [businessName, setBusinessName] = useState('');
-  const [legalName, setLegalName] = useState('');
-  const [gstin, setGstin] = useState('');
+  const [businessName, setBusinessName] = useState(initialProf?.businessName || '');
+  const [legalName, setLegalName] = useState(initialProf?.legalName || '');
+  const [gstin, setGstin] = useState(initialProf?.gstin || '');
   const [gstinWarning, setGstinWarning] = useState('');
-  const [stateCode, setStateCode] = useState('27');
-  const [stateName, setStateName] = useState('Maharashtra');
+  const [stateCode, setStateCode] = useState(initialProf?.stateCode || '27');
+  const [stateName, setStateName] = useState(initialProf?.stateName || 'Maharashtra');
 
   // DPDP Act 2023 Account Erasure (DPDP-01)
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -55,26 +56,28 @@ export default function BusinessProfile() {
   const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Contact Details
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState(initialProf?.phone || '');
+  const [email, setEmail] = useState(initialProf?.email || '');
 
   // Physical Address
-  const [addressLine1, setAddressLine1] = useState('');
-  const [addressLine2, setAddressLine2] = useState('');
-  const [city, setCity] = useState('');
-  const [pincode, setPincode] = useState('');
+  const [addressLine1, setAddressLine1] = useState(initialProf?.addressLine1 || '');
+  const [addressLine2, setAddressLine2] = useState(initialProf?.addressLine2 || '');
+  const [city, setCity] = useState(initialProf?.city || '');
+  const [pincode, setPincode] = useState(initialProf?.pincode || '');
 
   // Bank Account Details
-  const [bankName, setBankName] = useState('');
-  const [accountName, setAccountName] = useState('');
-  const [accountNumber, setAccountNumber] = useState('');
-  const [ifscCode, setIfscCode] = useState('');
-  const [branchName, setBranchName] = useState('');
-  const [upiId, setUpiId] = useState('');
+  const [bankName, setBankName] = useState(initialProf?.bankName || '');
+  const [accountName, setAccountName] = useState(initialProf?.accountName || '');
+  const [accountNumber, setAccountNumber] = useState(initialProf?.accountNumber || '');
+  const [ifscCode, setIfscCode] = useState(initialProf?.ifscCode || '');
+  const [branchName, setBranchName] = useState(initialProf?.branchName || '');
+  const [upiId, setUpiId] = useState(initialProf?.upiId || '');
 
   // Logo & Terms
-  const [logoUrl, setLogoUrl] = useState('');
-  const [defaultTerms, setDefaultTerms] = useState('1. Goods once sold will not be taken back.\n2. Payment due within 15 days of invoice date.');
+  const [logoUrl, setLogoUrl] = useState(initialProf?.logoUrl || '');
+  const [defaultTerms, setDefaultTerms] = useState(
+    initialProf?.defaultTerms || '1. Goods once sold will not be taken back.\n2. Payment due within 15 days of invoice date.'
+  );
 
   // Add New Business Modal State
   const [isAddBizModalOpen, setIsAddBizModalOpen] = useState(false);
@@ -96,7 +99,9 @@ export default function BusinessProfile() {
 
   const loadProfile = async () => {
     try {
-      setLoading(true);
+      if (!initialProf) {
+        setLoading(true);
+      }
       const res = await api.get('/profile');
       if (res.data.success && res.data.data) {
         const p = res.data.data;

@@ -53,9 +53,11 @@ export default function Subscription() {
     setIsUpiModalOpen(true);
   };
 
-  const fetchSubscriptionStatus = async () => {
+  const fetchSubscriptionStatus = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       const res = await api.get('/subscription/status');
       if (res.data.success) {
         setSubStatus(res.data.data);
@@ -102,7 +104,7 @@ export default function Subscription() {
       if (res.data?.success) {
         setUtrSubmitted(true);
         setSuccessMsg(`🎉 UTR ${utrNumber.trim()} submitted! Payment is pending Owner verification. Your Pro Plan will be activated once approved by Owner.`);
-        fetchSubscriptionStatus();
+        fetchSubscriptionStatus({ silent: true });
       }
     } catch (err) {
       console.error('UTR submission error:', err);
@@ -158,7 +160,7 @@ export default function Subscription() {
             });
             if (activateRes.data.success) {
               setSuccessMsg('🎉 Subscription activated! Welcome to GSTBillo Pro.');
-              fetchSubscriptionStatus();
+              fetchSubscriptionStatus({ silent: true });
             }
           },
           theme: {
@@ -175,7 +177,7 @@ export default function Subscription() {
           });
           if (activateRes.data.success) {
             setSuccessMsg('🎉 Pro Subscription activated successfully!');
-            fetchSubscriptionStatus();
+            fetchSubscriptionStatus({ silent: true });
           }
           setProcessing(false);
         }, 1500);

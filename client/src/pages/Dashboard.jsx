@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import api, { getCachedWorkspaceData, computeDashboardStats } from '../services/api';
 import SEO from '../components/SEO';
 import { 
   Plus, 
@@ -39,11 +39,24 @@ export const DASHBOARD_ERROR_TEXT = 'Data load nahi ho paya. Dobara try karein';
 export default function Dashboard() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState(null);
-  const [subStatus, setSubStatus] = useState(null);
-  const [businessProfile, setBusinessProfile] = useState(null);
-  const [recentInvoices, setRecentInvoices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialWorkspace = getCachedWorkspaceData();
+  const initialStats =
+    initialWorkspace.dashboardStats ||
+    (initialWorkspace.invoices && initialWorkspace.invoices.length > 0
+      ? {
+          ...computeDashboardStats(initialWorkspace.invoices),
+          recentInvoices: initialWorkspace.invoices.slice(0, 5)
+        }
+      : null);
+  const hasInitialCache = Boolean(initialStats || initialWorkspace.profile);
+
+  const [stats, setStats] = useState(initialStats);
+  const [subStatus, setSubStatus] = useState(initialWorkspace.subscription || null);
+  const [businessProfile, setBusinessProfile] = useState(initialWorkspace.profile || null);
+  const [recentInvoices, setRecentInvoices] = useState(
+    Array.isArray(initialStats?.recentInvoices) ? initialStats.recentInvoices.slice(0, 5) : []
+  );
+  const [loading, setLoading] = useState(!hasInitialCache);
   const [error, setError] = useState('');
   const [checklistDismissed, setChecklistDismissed] = useState(false);
   const activeRequestIdRef = useRef(0);
@@ -61,7 +74,7 @@ export default function Dashboard() {
       const res = await migrateLegacyDataToSupabase(currentUser);
       setMigrationMessage(`🎉 Successfully migrated ${res.migratedInvoices} invoices, ${res.migratedCustomers} parties, and ${res.migratedItems} items to your Supabase Cloud Database!`);
       setLegacyStats({ invoices: 0, customers: 0, items: 0 });
-      loadDashboardData();
+      loadDashboardData({ silent: true });
     } catch (err) {
       setMigrationMessage(err.message || 'Migration encountered an error.');
     } finally {
@@ -69,12 +82,14 @@ export default function Dashboard() {
     }
   };
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = async ({ silent = false } = {}) => {
     const requestId = ++activeRequestIdRef.current;
     let timeoutId = null;
 
     try {
-      setLoading(true);
+      if (!silent && !hasInitialCache) {
+        setLoading(true);
+      }
       setError('');
 
       const fetchPromise = Promise.all([
@@ -103,7 +118,9 @@ export default function Dashboard() {
     } catch (err) {
       if (requestId !== activeRequestIdRef.current) return;
       console.error('Dashboard data error:', err);
-      setError(DASHBOARD_ERROR_TEXT);
+      if (!stats) {
+        setError(DASHBOARD_ERROR_TEXT);
+      }
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
       if (requestId === activeRequestIdRef.current) {

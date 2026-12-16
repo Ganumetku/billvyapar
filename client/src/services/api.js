@@ -20,8 +20,26 @@ if (isSupabaseConfigured() && supabase?.auth?.onAuthStateChange) {
   });
 }
 
+function hasStoredSupabaseSession() {
+  if (lastDetectedUser) return true;
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.access_token && parsed?.user?.id) return true;
+        }
+      }
+    }
+  } catch (_) {}
+  return false;
+}
+
 function getStorageKey(user) {
-  return (user || lastDetectedUser) ? AUTH_STORAGE_KEY : GUEST_STORAGE_KEY;
+  return (user || hasStoredSupabaseSession()) ? AUTH_STORAGE_KEY : GUEST_STORAGE_KEY;
 }
 
 // Local fallback store for offline resilience (NO PASSWORDS OR SENSITIVE SECRETS)
@@ -31,7 +49,7 @@ function getOfflineStore(user = null) {
     let raw = localStorage.getItem(key);
 
     // Seamless legacy migration for logged-in user
-    if (!raw && user) {
+    if (!raw && (user || hasStoredSupabaseSession())) {
       raw = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (raw) {
         localStorage.setItem(AUTH_STORAGE_KEY, raw);
@@ -39,10 +57,22 @@ function getOfflineStore(user = null) {
       }
     }
 
-    return raw ? JSON.parse(raw) : { profile: null, items: [], customers: [], invoices: [], subscription: null };
+    return raw ? JSON.parse(raw) : { profile: null, items: [], customers: [], invoices: [], subscription: null, dashboardSummary: null };
   } catch (e) {
-    return { profile: null, items: [], customers: [], invoices: [], subscription: null };
+    return { profile: null, items: [], customers: [], invoices: [], subscription: null, dashboardSummary: null };
   }
+}
+
+export function getCachedWorkspaceData() {
+  const store = getOfflineStore();
+  return {
+    profile: store.profile || null,
+    items: Array.isArray(store.items) ? store.items : [],
+    customers: Array.isArray(store.customers) ? store.customers : [],
+    invoices: Array.isArray(store.invoices) ? store.invoices : [],
+    subscription: store.subscription || null,
+    dashboardStats: store.dashboardSummary || null
+  };
 }
 
 function saveOfflineStore(store, user = null) {
@@ -223,7 +253,7 @@ function mapProfileFromDb(p) {
   };
 }
 
-function computeDashboardStats(invoices = []) {
+export function computeDashboardStats(invoices = []) {
   let totalRevenue = 0;
   let totalGstCollected = 0;
   let totalIgst = 0;
@@ -474,6 +504,8 @@ const api = {
       if (url.includes('includeRecent=1')) {
         stats.recentInvoices = invoices.slice(0, 5);
       }
+      offlineStore.dashboardSummary = stats;
+      saveOfflineStore(offlineStore, user);
       return { data: { success: true, data: stats } };
     }
 
@@ -702,7 +734,10 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapCustomerFromDb(data), message: 'Party added successfully!' } };
+            const mappedCust = mapCustomerFromDb(data);
+            offlineStore.customers = [mappedCust, ...(offlineStore.customers || []).filter(c => c.id !== mappedCust.id)];
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedCust, message: 'Party added successfully!' } };
           }
         } catch (e) {
           console.warn('Customer create fallback:', e);
@@ -745,7 +780,10 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapItemFromDb(data), message: 'Item saved to catalog!' } };
+            const mappedItem = mapItemFromDb(data);
+            offlineStore.items = [mappedItem, ...(offlineStore.items || []).filter(i => i.id !== mappedItem.id)];
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedItem, message: 'Item saved to catalog!' } };
           }
         } catch (e) {
           console.warn('Item create fallback:', e);
@@ -855,11 +893,20 @@ const api = {
                       await supabase.from('items').update({ current_stock: updated }).eq('id', dbItem.id).eq('user_id', user.id);
                     }
                   } catch (e) {}
+                  const cachedIdx = (offlineStore.items || []).findIndex(it => it.id === line.id || it.name === line.name);
+                  if (cachedIdx >= 0) {
+                    const curLocal = parseFloat(offlineStore.items[cachedIdx].currentStock) || 0;
+                    offlineStore.items[cachedIdx].currentStock = isPurchase ? (curLocal + qty) : Math.max(0, curLocal - qty);
+                  }
                 }
               }
             }
 
-            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Invoice created successfully!' } };
+            const mappedInvoice = mapInvoiceFromDb(data);
+            offlineStore.invoices = [mappedInvoice, ...(offlineStore.invoices || []).filter(i => i.id !== mappedInvoice.id)];
+            offlineStore.dashboardSummary = null;
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedInvoice, message: 'Invoice created successfully!' } };
           }
         } catch (e) {
           console.warn('Invoice create fallback:', e);
@@ -1036,7 +1083,10 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapCustomerFromDb(data), message: 'Party updated!' } };
+            const mappedCust = mapCustomerFromDb(data);
+            offlineStore.customers = (offlineStore.customers || []).map(c => c.id === mappedCust.id ? mappedCust : c);
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedCust, message: 'Party updated!' } };
           }
         } catch (e) {}
       }
@@ -1074,7 +1124,10 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapItemFromDb(data), message: 'Item updated!' } };
+            const mappedItem = mapItemFromDb(data);
+            offlineStore.items = (offlineStore.items || []).map(i => i.id === mappedItem.id ? mappedItem : i);
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedItem, message: 'Item updated!' } };
           }
         } catch (e) {}
       }
@@ -1107,7 +1160,11 @@ const api = {
 
           if (!error && data) {
             setSyncStatus('SYNCED');
-            return { data: { success: true, data: mapInvoiceFromDb(data), message: 'Invoice updated!' } };
+            const mappedInv = mapInvoiceFromDb(data);
+            offlineStore.invoices = (offlineStore.invoices || []).map(i => (i.id === mappedInv.id || i.invoiceNumber === mappedInv.invoiceNumber) ? mappedInv : i);
+            offlineStore.dashboardSummary = null;
+            saveOfflineStore(offlineStore, user);
+            return { data: { success: true, data: mappedInv, message: 'Invoice updated!' } };
           }
         } catch (e) {}
       }
@@ -1231,7 +1288,8 @@ const api = {
         } catch (e) {}
       }
       offlineStore.invoices = offlineStore.invoices.filter(i => i.id !== id && i.invoiceNumber !== id);
-      saveOfflineStore(offlineStore);
+      offlineStore.dashboardSummary = null;
+      saveOfflineStore(offlineStore, user);
       return { data: { success: true, message: 'Invoice deleted.' } };
     }
 

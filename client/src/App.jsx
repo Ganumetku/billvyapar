@@ -59,7 +59,7 @@ export default function App() {
         <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col font-sans pb-16 md:pb-0">
           <Navbar />
           <main className="flex-1">
-            <Suspense fallback={<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4 animate-pulse"><div className="h-24 bg-slate-200/70 rounded-2xl"></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div><div className="h-28 bg-slate-200/70 rounded-2xl"></div></div></div>}>
+            <Suspense fallback={<div className="min-h-[60vh]"><div className="h-0.5 w-full bg-indigo-100 overflow-hidden"><div className="h-full w-1/3 bg-indigo-600 animate-pulse"></div></div></div>}>
               <Routes>
                 {/* Homepage for logged-out visitors is Landing; for logged-in users is Dashboard */}
                 <Route path="/" element={<HomeRoute />} />

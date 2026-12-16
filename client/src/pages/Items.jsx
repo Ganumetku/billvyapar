@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { getTenantId } from '../utils/tenant';
 import { 
@@ -32,6 +32,10 @@ const UOM_OPTIONS = ['Pcs', 'Kg', 'Mtr', 'Box', 'Hrs', 'Set', 'Nos', 'Ltr', 'Sq.
 
 function getCachedItems() {
   try {
+    const cached = getCachedWorkspaceData();
+    if (cached.items && cached.items.length > 0) {
+      return cached.items;
+    }
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
@@ -191,15 +195,23 @@ export default function Items() {
       if (editingItem) {
         const res = await api.put(`/items/${editingItem.id}`, payload);
         if (res.data.success) {
+          if (res.data.data) {
+            setItems(prev => prev.map(i => i.id === editingItem.id ? res.data.data : i));
+          } else {
+            fetchItems();
+          }
           setSuccess('Item updated successfully!');
-          fetchItems();
           setTimeout(closeModal, 700);
         }
       } else {
         const res = await api.post('/items', payload);
         if (res.data.success) {
+          if (res.data.data) {
+            setItems(prev => [res.data.data, ...prev]);
+          } else {
+            fetchItems();
+          }
           setSuccess('Item created successfully!');
-          fetchItems();
           setTimeout(closeModal, 700);
         }
       }

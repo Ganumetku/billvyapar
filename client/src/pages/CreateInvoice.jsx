@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import LiveInvoicePreview from '../components/LiveInvoicePreview';
 import HsnAutocompleteInput from '../components/HsnAutocompleteInput';
@@ -88,13 +88,44 @@ export default function CreateInvoice() {
   const [lastCreatedInvoice, setLastCreatedInvoice] = useState(null);
   const [showShopDetails, setShowShopDetails] = useState(!currentUser);
 
-  // Loading & Reference Data
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => {
+    const cached = getCachedWorkspaceData();
+    let guestProf = null;
+    try {
+      const raw = localStorage.getItem('gstbillo_guest_profile');
+      if (raw) guestProf = JSON.parse(raw);
+    } catch (e) {}
+    const initialProf =
+      (cached.profile && cached.profile.businessName)
+        ? cached.profile
+        : (guestProf || {
+            businessName: 'My Store',
+            tradeName: 'My Store',
+            phone: '',
+            gstin: '',
+            addressLine1: '',
+            city: 'Mumbai',
+            stateCode: '27',
+            stateName: 'Maharashtra',
+            pincode: '',
+            upiId: '',
+            defaultTerms: 'Goods once sold will not be taken back.'
+          });
+    const year = new Date().getFullYear();
+    const initialNum = `INV-${year}-${String((cached.invoices?.length || 0) + 1).padStart(4, '0')}`;
+    return { ...cached, initialProf, initialNum };
+  }, []);
+
+  // Loading & Reference Data (render desk immediately from cache, sync in background)
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [savedCustomers, setSavedCustomers] = useState([]);
-  const [savedItems, setSavedItems] = useState([]);
-  const [businessProfile, setBusinessProfile] = useState(null);
-  const [subStatus, setSubStatus] = useState(null);
+  const [savedCustomers, setSavedCustomers] = useState(initialCache.customers);
+  const [savedItems, setSavedItems] = useState(initialCache.items);
+  const [businessProfile, setBusinessProfile] = useState(initialCache.initialProf);
+  const [subStatus, setSubStatus] = useState(initialCache.subscription);
+  const invoiceNumberEditedRef = useRef(false);
+  const userTouchedTermsRef = useRef(false);
+  const userTouchedStateRef = useRef(false);
 
   // Billing Mode: 'CASH' (Walk-in quick bill) vs 'CREDIT' (Party selected)
   const [billingMode, setBillingMode] = useState('CREDIT'); // 'CREDIT' | 'CASH'
@@ -103,7 +134,7 @@ export default function CreateInvoice() {
   const [invoiceType, setInvoiceType] = useState('TAX_INVOICE');
   const [billCopyLabel, setBillCopyLabel] = useState(() => getStoredBillCopyLabel());
   const [currency, setCurrency] = useState('INR');
-  const [invoiceNumber, setInvoiceNumber] = useState('');
+  const [invoiceNumber, setInvoiceNumber] = useState(initialCache.initialNum);
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState(new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0]);
   const applicableRates = useMemo(() => getApplicableGstRates(invoiceDate), [invoiceDate]);
@@ -117,8 +148,8 @@ export default function CreateInvoice() {
   const [customerAddress, setCustomerAddress] = useState('');
   const [customerCity, setCustomerCity] = useState('');
   const [customerPincode, setCustomerPincode] = useState('');
-  const [customerStateCode, setCustomerStateCode] = useState('27');
-  const [customerStateName, setCustomerStateName] = useState('Maharashtra');
+  const [customerStateCode, setCustomerStateCode] = useState(initialCache.initialProf.stateCode || '27');
+  const [customerStateName, setCustomerStateName] = useState(initialCache.initialProf.stateName || 'Maharashtra');
   const [prefillSupplyIntent, setPrefillSupplyIntent] = useState('');
 
   // Party Search Dropdown
@@ -140,7 +171,7 @@ export default function CreateInvoice() {
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [reduceStock, setReduceStock] = useState(true);
   const [notes, setNotes] = useState('');
-  const [terms, setTerms] = useState('');
+  const [terms, setTerms] = useState(initialCache.initialProf.defaultTerms || 'Goods once sold will not be taken back.');
 
   // Transport & e-Way Bill Fields
   const [vehicleNumber, setVehicleNumber] = useState('');
@@ -237,9 +268,71 @@ export default function CreateInvoice() {
   };
 
   useEffect(() => {
+    // Apply immediate prefill/duplicate synchronously on mount so URL params and forms appear instantly
+    const activeBizStateCode = initialCache.initialProf.stateCode || '27';
+    if (preselectedCustomer) {
+      applyCustomer(preselectedCustomer);
+    } else if (duplicateFrom) {
+      if (duplicateFrom.invoiceType) setInvoiceType(duplicateFrom.invoiceType);
+      if (duplicateFrom.currency) setCurrency(duplicateFrom.currency);
+      if (duplicateFrom.invoiceDate) setInvoiceDate(duplicateFrom.invoiceDate);
+      if (duplicateFrom.customer) applyCustomer(duplicateFrom.customer);
+      if (duplicateFrom.items && Array.isArray(duplicateFrom.items)) {
+        setItems(duplicateFrom.items.map((i, idx) => ({
+          id: String(idx + 1),
+          name: i.name || '',
+          hsnCode: i.hsnCode || '',
+          quantity: i.quantity || 1,
+          rate: i.rate || 0,
+          discountPercent: i.discountPercent || 0,
+          uom: i.uom || 'Pcs',
+          gstRate: i.gstRate !== undefined ? i.gstRate : 18
+        })));
+      }
+      if (duplicateFrom.flatDiscount) setFlatDiscount(duplicateFrom.flatDiscount);
+      if (duplicateFrom.notes) setNotes(duplicateFrom.notes);
+      if (duplicateFrom.terms) setTerms(duplicateFrom.terms);
+    } else {
+      let sessionRaw = null;
+      try {
+        sessionRaw = sessionStorage.getItem(GST_CALC_PREFILL_STORAGE_KEY);
+      } catch (e) {}
+      const calcPrefill = parseInvoicePrefillParams(location.search, sessionRaw);
+      if (calcPrefill) {
+        userTouchedStateRef.current = true;
+        setInvoiceType('TAX_INVOICE');
+        setItems([{
+          id: '1',
+          name: '',
+          hsnCode: calcPrefill.hsnCode || '',
+          quantity: calcPrefill.quantity || 1,
+          rate: calcPrefill.hsnCode && !calcPrefill.rate ? '' : calcPrefill.rate,
+          discountPercent: 0,
+          uom: 'Pcs',
+          gstRate: calcPrefill.gstRate,
+          isCustomGst: calcPrefill.isCustomGst
+        }]);
+        const resolvedState = resolvePrefillCustomerState(calcPrefill, {
+          stateCode: activeBizStateCode,
+          stateName: initialCache.initialProf.stateName || 'Maharashtra'
+        });
+        if (resolvedState) {
+          setCustomerStateCode(resolvedState.stateCode);
+          setCustomerStateName(resolvedState.stateName);
+          setPrefillSupplyIntent(resolvedState.supplyIntent === 'inter' ? 'inter' : '');
+        }
+        if (resolvedState?.needsStateSelection) {
+          setBillingMode('CREDIT');
+        }
+        clearInvoicePrefillSession();
+        if (location.search) {
+          navigate('/invoices/new', { replace: true });
+        }
+      }
+    }
+
     async function loadInitialData() {
       try {
-        setLoading(true);
         const [profileRes, custRes, itemRes, nextNumRes, subRes] = await Promise.all([
           api.get('/profile'),
           api.get('/customers'),
@@ -249,110 +342,25 @@ export default function CreateInvoice() {
         ]);
 
         if (subRes.data?.success) setSubStatus(subRes.data.data);
-        let activeBizStateCode = '27';
         if (profileRes.data?.success && profileRes.data?.data && profileRes.data.data.businessName) {
           const prof = profileRes.data.data;
-          activeBizStateCode = prof.stateCode || '27';
           setBusinessProfile(prof);
-          setCustomerStateCode(activeBizStateCode);
-          setCustomerStateName(prof.stateName || 'Maharashtra');
-          setTerms(prof.defaultTerms || 'Goods once sold will not be taken back.');
-        } else {
-          // Fallback to guest profile from localStorage or friendly default
-          let guestProf = null;
-          try {
-            const raw = localStorage.getItem('gstbillo_guest_profile');
-            if (raw) guestProf = JSON.parse(raw);
-          } catch (e) {}
-          if (!guestProf) {
-            guestProf = {
-              businessName: 'My Store',
-              tradeName: 'My Store',
-              phone: '',
-              gstin: '',
-              addressLine1: '',
-              city: 'Mumbai',
-              stateCode: '27',
-              stateName: 'Maharashtra',
-              pincode: '',
-              upiId: '',
-              defaultTerms: 'Goods once sold will not be taken back.'
-            };
+          if (!preselectedCustomer && !duplicateFrom && !userTouchedStateRef.current) {
+            setCustomerStateCode(prof.stateCode || '27');
+            setCustomerStateName(prof.stateName || 'Maharashtra');
           }
-          activeBizStateCode = guestProf.stateCode || '27';
-          setBusinessProfile(guestProf);
-          setCustomerStateCode(activeBizStateCode);
-          setCustomerStateName(guestProf.stateName || 'Maharashtra');
-          setTerms(guestProf.defaultTerms || 'Goods once sold will not be taken back.');
+          if (!duplicateFrom?.terms && !userTouchedTermsRef.current) {
+            setTerms(prof.defaultTerms || 'Goods once sold will not be taken back.');
+          }
         }
 
         if (custRes.data?.success) setSavedCustomers(custRes.data.data || []);
         if (itemRes.data?.success) setSavedItems(itemRes.data.data || []);
-        if (nextNumRes.data?.success) setInvoiceNumber(nextNumRes.data.nextInvoiceNumber);
-
-        if (preselectedCustomer) {
-          applyCustomer(preselectedCustomer);
-        } else if (duplicateFrom) {
-          if (duplicateFrom.invoiceType) setInvoiceType(duplicateFrom.invoiceType);
-          if (duplicateFrom.currency) setCurrency(duplicateFrom.currency);
-          if (duplicateFrom.invoiceDate) setInvoiceDate(duplicateFrom.invoiceDate);
-          if (duplicateFrom.customer) applyCustomer(duplicateFrom.customer);
-          if (duplicateFrom.items && Array.isArray(duplicateFrom.items)) {
-            setItems(duplicateFrom.items.map((i, idx) => ({
-              id: String(idx + 1),
-              name: i.name || '',
-              hsnCode: i.hsnCode || '',
-              quantity: i.quantity || 1,
-              rate: i.rate || 0,
-              discountPercent: i.discountPercent || 0,
-              uom: i.uom || 'Pcs',
-              gstRate: i.gstRate !== undefined ? i.gstRate : 18
-            })));
-          }
-          if (duplicateFrom.flatDiscount) setFlatDiscount(duplicateFrom.flatDiscount);
-          if (duplicateFrom.notes) setNotes(duplicateFrom.notes);
-          if (duplicateFrom.terms) setTerms(duplicateFrom.terms);
-        } else {
-          let sessionRaw = null;
-          try {
-            sessionRaw = sessionStorage.getItem(GST_CALC_PREFILL_STORAGE_KEY);
-          } catch (e) {}
-          const calcPrefill = parseInvoicePrefillParams(location.search, sessionRaw);
-          if (calcPrefill) {
-            setInvoiceType('TAX_INVOICE');
-            setItems([{
-              id: '1',
-              name: '',
-              hsnCode: calcPrefill.hsnCode || '',
-              quantity: calcPrefill.quantity || 1,
-              rate: calcPrefill.hsnCode && !calcPrefill.rate ? '' : calcPrefill.rate,
-              discountPercent: 0,
-              uom: 'Pcs',
-              gstRate: calcPrefill.gstRate,
-              isCustomGst: calcPrefill.isCustomGst
-            }]);
-            const resolvedState = resolvePrefillCustomerState(calcPrefill, {
-              stateCode: activeBizStateCode,
-              stateName: (profileRes.data?.data?.stateName) || 'Maharashtra'
-            });
-            if (resolvedState) {
-              setCustomerStateCode(resolvedState.stateCode);
-              setCustomerStateName(resolvedState.stateName);
-              setPrefillSupplyIntent(resolvedState.supplyIntent === 'inter' ? 'inter' : '');
-            }
-            if (resolvedState?.needsStateSelection) {
-              setBillingMode('CREDIT');
-            }
-            clearInvoicePrefillSession();
-            if (location.search) {
-              navigate('/invoices/new', { replace: true });
-            }
-          }
+        if (nextNumRes.data?.success && !invoiceNumberEditedRef.current) {
+          setInvoiceNumber(nextNumRes.data.nextInvoiceNumber);
         }
       } catch (err) {
         console.error('Error loading initial invoice data:', err);
-      } finally {
-        setLoading(false);
       }
     }
 
@@ -841,6 +849,7 @@ export default function CreateInvoice() {
     setLastCreatedInvoice(null);
     setActiveTab('form');
     try {
+      invoiceNumberEditedRef.current = false;
       const res = await api.get('/invoices/next-number');
       if (res.data?.success && res.data.nextInvoiceNumber) {
         setInvoiceNumber(res.data.nextInvoiceNumber);
@@ -977,7 +986,10 @@ export default function CreateInvoice() {
             <input
               type="text"
               value={invoiceNumber}
-              onChange={(e) => setInvoiceNumber(e.target.value)}
+              onChange={(e) => {
+                invoiceNumberEditedRef.current = true;
+                setInvoiceNumber(e.target.value);
+              }}
               className="font-bold text-slate-900 focus:outline-none bg-transparent w-full sm:w-24 font-mono text-xs"
             />
           </div>

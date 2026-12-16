@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import QRCode from 'qrcode';
-import api from '../services/api';
+import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { generateEwayBillJson } from '../utils/ewayBillGenerator';
@@ -108,6 +108,10 @@ function getInvoiceBalanceDue(inv) {
 
 function getCachedInvoices() {
   try {
+    const cached = getCachedWorkspaceData();
+    if (cached.invoices && cached.invoices.length > 0) {
+      return cached.invoices;
+    }
     const tenantId = getTenantId();
     const raw = localStorage.getItem('billvyapar_cloud_db_v2');
     if (raw) {
