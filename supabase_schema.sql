@@ -321,3 +321,49 @@ DROP POLICY IF EXISTS "Admins can view all subscriptions" ON public.subscription
 CREATE POLICY "Admins can view all subscriptions"
     ON public.subscriptions FOR SELECT
     USING ((auth.uid()::uuid = user_id) OR public.is_admin());
+
+-- ==============================================================================
+-- 8. Owner Admin Permanent User Delete RPC (Cascades + Removes auth.users)
+-- ==============================================================================
+CREATE OR REPLACE FUNCTION public.admin_delete_user(target_user_id UUID)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+DECLARE
+    caller_email TEXT := LOWER(COALESCE(auth.jwt()->>'email', ''));
+    target_email TEXT;
+    is_caller_admin BOOLEAN := (
+        caller_email IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com')
+        OR COALESCE(auth.jwt()->'app_metadata'->>'role', '') = 'admin'
+        OR COALESCE(auth.jwt()->'user_metadata'->>'role', '') = 'admin'
+    );
+BEGIN
+    IF NOT is_caller_admin THEN
+        RAISE EXCEPTION 'Unauthorized: only owner admins can delete accounts';
+    END IF;
+
+    IF target_user_id = auth.uid() THEN
+        RAISE EXCEPTION 'Cannot delete your own active admin account';
+    END IF;
+
+    SELECT LOWER(COALESCE(email, '')) INTO target_email FROM auth.users WHERE id = target_user_id;
+    IF target_email IN ('ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com') THEN
+        RAISE EXCEPTION 'Protected owner account cannot be deleted';
+    END IF;
+
+    DELETE FROM public.invoices WHERE user_id = target_user_id;
+    DELETE FROM public.customers WHERE user_id = target_user_id;
+    DELETE FROM public.items WHERE user_id = target_user_id;
+    DELETE FROM public.subscriptions WHERE user_id = target_user_id;
+    DELETE FROM public.business_profiles WHERE user_id = target_user_id;
+    DELETE FROM public.contact_tickets WHERE user_id = target_user_id;
+    DELETE FROM auth.users WHERE id = target_user_id;
+
+    RETURN jsonb_build_object('deleted', true, 'user_id', target_user_id);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_delete_user(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.admin_delete_user(UUID) TO authenticated;

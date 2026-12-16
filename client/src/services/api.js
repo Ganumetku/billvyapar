@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured, setSyncStatus } from './supabase';
+import { deleteAdminUserInSupabase } from '../utils/adminActions';
 
 /**
  * Direct Supabase API Client Layer for BillVyapar GST
@@ -1165,6 +1166,12 @@ const api = {
     const user = await getAuthenticatedUser();
     const offlineStore = getOfflineStore();
     const id = url.split('/').pop();
+
+    // Admin User Deletion (Owner Control Panel)
+    if (url.includes('/admin/users/')) {
+      const result = await deleteAdminUserInSupabase(supabase, id, { currentUser: user });
+      return { data: result };
+    }
 
     // Account Deletion & Right to Erasure under DPDP Act 2023 (DPDP-01)
     if (url.includes('/account') || url.includes('/profile/erase')) {
