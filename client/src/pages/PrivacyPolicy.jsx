@@ -29,10 +29,10 @@ export default function PrivacyPolicy() {
             <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
               <Lock className="w-4 h-4" />
             </div>
-            1. Information Collection &amp; Multi-Tenant Isolation
+            1. Information We Collect &amp; How Accounts Are Kept Separate
           </h2>
           <p>
-            We collect information provided directly by Indian businesses, including Business Trade Name, GSTIN, mobile contact, email address, bank account details for invoice footers, and customer directory details. Every account is strictly isolated in PostgreSQL using PostgreSQL Row-Level Security (RLS) policies bound directly to the authenticated user ID (<code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">auth.uid() = user_id</code>).
+            We collect information provided directly by Indian businesses, including Business Trade Name, GSTIN, mobile contact, email address, bank account details for invoice footers, and customer directory details. Every account is kept separate: database access rules allow only the signed-in owner of an account to read or change its records.
           </p>
         </section>
 
@@ -44,7 +44,7 @@ export default function PrivacyPolicy() {
             2. Data Storage &amp; Encryption
           </h2>
           <p>
-            Your business data, customer profiles, and generated invoices are safely stored with multi-region redundancy and SSL/TLS 1.3 encryption in transit. We do not sell, rent, or share your business records or customer lists with any third-party advertisers.
+            Your business data, customer profiles, and generated invoices are stored in a managed PostgreSQL database (Supabase) with encryption at rest, HTTPS/TLS encryption in transit, and Row-Level Security so each account can only access its own records. We do not sell, rent, or share your business records or customer lists with any third-party advertisers.
           </p>
         </section>
 
@@ -86,6 +86,14 @@ export default function PrivacyPolicy() {
           </h2>
           <p>
             GSTBillo utilizes Google Tag Manager and Google Analytics (GTM-W6PN9FM8) to monitor aggregated traffic trends, page loading performance, and application stability. No sensitive customer invoice data, GSTINs, bank accounts, or financial records are ever sent to analytics services.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">6. Contact &amp; Grievances</h2>
+          <p>
+            For privacy questions, data access or deletion requests, or any grievance, write to us at{' '}
+            <a href="mailto:developertechx@gmail.com" className="text-indigo-600 font-semibold underline">developertechx@gmail.com</a>.
           </p>
         </section>
 

@@ -7,6 +7,7 @@ import LiveInvoicePreview from '../components/LiveInvoicePreview';
 import HsnAutocompleteInput from '../components/HsnAutocompleteInput';
 import { generateInvoicePDFLazy } from '../utils/pdfLoader';
 import { INDIAN_GST_STATES } from '../utils/gstStateCodes';
+import { toLocalISODate, localISODateAfterDays } from '../utils/localDate';
 import { getApplicableGstRates, isLegacyGstRate, validateCustomGstRate } from '../utils/gstCalculator';
 import {
   GST_CALC_PREFILL_STORAGE_KEY,
@@ -22,8 +23,10 @@ import {
   getStoredBillCopyLabel,
   saveStoredBillCopyLabel,
   hasInvoicePayloadChanged,
-  validateRule46Warnings
+  validateRule46Warnings,
+  formatDateDDMMYYYY
 } from '../utils/invoiceRule46';
+import { THERMAL_WIDTHS, printThermalReceipt, printA4Invoice } from '../utils/thermalReceipt';
 import { 
   FilePlus, 
   User, 
@@ -99,14 +102,14 @@ export default function CreateInvoice() {
       (cached.profile && cached.profile.businessName)
         ? cached.profile
         : (guestProf || {
-            businessName: 'My Store',
-            tradeName: 'My Store',
+            businessName: '',
+            tradeName: '',
             phone: '',
             gstin: '',
             addressLine1: '',
-            city: 'Mumbai',
-            stateCode: '27',
-            stateName: 'Maharashtra',
+            city: '',
+            stateCode: '',
+            stateName: '',
             pincode: '',
             upiId: '',
             defaultTerms: 'Goods once sold will not be taken back.'
@@ -135,8 +138,8 @@ export default function CreateInvoice() {
   const [billCopyLabel, setBillCopyLabel] = useState(() => getStoredBillCopyLabel());
   const [currency, setCurrency] = useState('INR');
   const [invoiceNumber, setInvoiceNumber] = useState(initialCache.initialNum);
-  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
-  const [dueDate, setDueDate] = useState(new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0]);
+  const [invoiceDate, setInvoiceDate] = useState(() => toLocalISODate());
+  const [dueDate, setDueDate] = useState(() => localISODateAfterDays(15));
   const applicableRates = useMemo(() => getApplicableGstRates(invoiceDate), [invoiceDate]);
 
   // Customer / Party Details
@@ -159,7 +162,7 @@ export default function CreateInvoice() {
 
   // Line Items
   const [items, setItems] = useState([
-    { id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }
+    { id: '1', name: '', hsnCode: '', quantity: 1, rate: '', discountPercent: 0, uom: 'Pcs', gstRate: 18 }
   ]);
   const [flatDiscount, setFlatDiscount] = useState(0);
 
@@ -199,6 +202,9 @@ export default function CreateInvoice() {
   const [success, setSuccess] = useState('');
   const [reexportConflictMsg, setReexportConflictMsg] = useState('');
   const [pendingRule46Action, setPendingRule46Action] = useState(null);
+  const [queuedActionAfterSwitch, setQueuedActionAfterSwitch] = useState(null);
+  const [lastExportAction, setLastExportAction] = useState(null);
+  const [printChoiceInvoice, setPrintChoiceInvoice] = useState(null);
   const [lang, setLang] = useState(() => {
     try {
       return localStorage.getItem('gstbillo_lang') === 'hi' ? 'hi' : 'en';
@@ -255,12 +261,26 @@ export default function CreateInvoice() {
     setIsPartySearchOpen(false);
   };
 
+  const applyShopState = (updated, stateCode) => {
+    const found = INDIAN_GST_STATES.find((s) => s.code === stateCode);
+    if (!found) return;
+    const previousShopState = businessProfile?.stateCode || '';
+    updated.stateCode = found.code;
+    updated.stateName = found.name;
+    if (!userTouchedStateRef.current && !customerGstin && (!previousShopState || customerStateCode === previousShopState)) {
+      setCustomerStateCode(found.code);
+      setCustomerStateName(found.name);
+    }
+  };
+
   const handleUpdateGuestProfile = (field, value) => {
     const updated = {
       ...(businessProfile || {}),
       [field]: value
     };
     if (field === 'businessName') updated.tradeName = value;
+    if (field === 'stateCode') applyShopState(updated, value);
+    if (field === 'gstin' && value.length >= 2) applyShopState(updated, value.substring(0, 2));
     setBusinessProfile(updated);
     try {
       localStorage.setItem('gstbillo_guest_profile', JSON.stringify(updated));
@@ -388,7 +408,7 @@ export default function CreateInvoice() {
         name: '', 
         hsnCode: '', 
         quantity: 1, 
-        rate: 0, 
+        rate: '',
         discountPercent: 0, 
         uom: 'Pcs', 
         gstRate: invoiceType === 'BILL_OF_SUPPLY' ? 0 : 18 
@@ -413,7 +433,7 @@ export default function CreateInvoice() {
 
   const removeItemRow = (index) => {
     if (items.length <= 1) {
-      setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
+      setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: '', discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
       return;
     }
     setItems(prev => prev.filter((_, i) => i !== index));
@@ -428,7 +448,7 @@ export default function CreateInvoice() {
   };
 
   // Real-Time Tax Calculations
-  const businessStateCode = businessProfile?.stateCode || '27';
+  const businessStateCode = businessProfile?.stateCode || customerStateCode;
   const {
     isBillOfSupply,
     isExport,
@@ -527,28 +547,38 @@ export default function CreateInvoice() {
       doc.save(`${docType}_${docNum}.pdf`);
     } else if (actionAfterSave === 'whatsapp') {
       await handleWhatsAppDirect(payload);
-    } else if (actionAfterSave === 'print') {
-      const doc = await generateInvoicePDFLazy(payload);
-      const blobUrl = doc.output('bloburl');
-      const printWin = window.open(blobUrl, '_blank');
-      if (printWin) {
-        printWin.focus();
-      } else {
-        doc.save(`${docType}_${docNum}.pdf`);
-      }
     }
+  };
+
+  const handlePrintChoice = async (format) => {
+    const inv = printChoiceInvoice;
+    if (!inv) return;
+    try {
+      if (format === 'a4') {
+        await printA4Invoice(inv, generateInvoicePDFLazy);
+      } else {
+        await printThermalReceipt(inv, format);
+      }
+    } catch (err) {
+      setError(err?.message || 'Could not open the print window.');
+    }
+  };
+
+  const closePrintChoice = () => {
+    setPrintChoiceInvoice(null);
+    if (!currentUser) setShowGuestPrompt(true);
   };
 
   const buildCurrentInvoicePayload = (effectiveCustomerName) => {
     const effectiveBusiness = businessProfile || {
-      businessName: 'My Store',
-      tradeName: 'My Store',
+      businessName: '',
+      tradeName: '',
       phone: '',
       gstin: '',
       addressLine1: '',
-      city: 'Mumbai',
-      stateCode: '27',
-      stateName: 'Maharashtra',
+      city: '',
+      stateCode: '',
+      stateName: '',
       pincode: '',
       upiId: '',
       defaultTerms: 'Goods once sold will not be taken back.'
@@ -633,6 +663,18 @@ export default function CreateInvoice() {
     const validItems = items.filter(i => i.name && i.name.trim());
     if (validItems.length === 0) {
       reportFormError('Please enter at least 1 Item Name (Section 2)');
+      return;
+    }
+
+    if (!String(businessProfile?.businessName || '').trim()) {
+      setShowShopDetails(true);
+      reportFormError('Please enter your Shop / Business Name (Your Shop Details)');
+      return;
+    }
+
+    if (invoiceType === 'TAX_INVOICE' && !businessProfile?.stateCode) {
+      setShowShopDetails(true);
+      reportFormError('Please select your Shop State (Your Shop Details) — GST type depends on it');
       return;
     }
 
@@ -750,19 +792,22 @@ export default function CreateInvoice() {
       if (res.data?.success) {
         setSuccess('Bill generated successfully!');
         setLastCreatedInvoice(invoicePayload);
+        setLastExportAction(actionAfterSave);
 
-        if (['download_pdf', 'whatsapp', 'print'].includes(actionAfterSave)) {
+        if (['download_pdf', 'whatsapp'].includes(actionAfterSave)) {
           try {
             await exportInvoiceByAction(actionAfterSave, invoicePayload);
           } catch (exportErr) {
             console.error('Export error:', exportErr);
-            setError('Saved bill, but PDF/print export failed: ' + (exportErr?.message || 'Unknown error'));
+            setError('Saved bill, but PDF export failed: ' + (exportErr?.message || 'Unknown error'));
           }
         }
 
         // For guest users, NEVER redirect to /invoices (which requires login).
         // Instead, show the friendly guest account prompt modal so their bill and download remain accessible.
-        if (!currentUser) {
+        if (actionAfterSave === 'print') {
+          setPrintChoiceInvoice(invoicePayload);
+        } else if (!currentUser) {
           setShowGuestPrompt(true);
         } else if (actionAfterSave === 'redirect' || actionAfterSave === 'save') {
           setTimeout(() => {
@@ -822,7 +867,7 @@ export default function CreateInvoice() {
       `Namaste ${inv.customer?.name || 'Customer'}!\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
       `*Bill Amount:* ₹${totalVal}\n` +
       (inv.balanceDue > 0 ? `*Balance Due:* ₹${balance}\n` : `*Status:* Paid in Full\n`) +
-      `*Date:* ${inv.invoiceDate}\n\n` +
+      `*Date:* ${formatDateDDMMYYYY(inv.invoiceDate)}\n\n` +
       `Thank you for doing business with us!`
     );
     const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
@@ -841,7 +886,7 @@ export default function CreateInvoice() {
     setCustomerStateCode(businessProfile?.stateCode || '27');
     setCustomerStateName(businessProfile?.stateName || 'Maharashtra');
     setPrefillSupplyIntent('');
-    setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: 0, discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
+    setItems([{ id: '1', name: '', hsnCode: '', quantity: 1, rate: '', discountPercent: 0, uom: 'Pcs', gstRate: 18 }]);
     setFlatDiscount(0);
     setPaymentStatus('PAID');
     setCustomPaidAmount('');
@@ -869,7 +914,7 @@ export default function CreateInvoice() {
     const firstField = pendingRule46Action?.warnings?.[0]?.field;
     setPendingRule46Action(null);
     setActiveTab('form');
-    if (firstField === 'shopAddress') {
+    if (firstField === 'shopAddress' || firstField === 'shopGstin') {
       setShowShopDetails(true);
     } else if (firstField === 'customerAddress' || firstField === 'customerName') {
       setBillingMode('CREDIT');
@@ -892,6 +937,22 @@ export default function CreateInvoice() {
       handleSaveInvoice(targetAction, { skipRule46Warnings: true });
     }
   };
+
+  const handleSwitchToNonGstBill = () => {
+    const targetAction = pendingRule46Action?.actionAfterSave;
+    setPendingRule46Action(null);
+    setInvoiceType('BILL_OF_SUPPLY');
+    setItems((prev) => prev.map((i) => ({ ...i, gstRate: 0 })));
+    if (targetAction) setQueuedActionAfterSwitch(targetAction);
+  };
+
+  useEffect(() => {
+    if (queuedActionAfterSwitch && invoiceType === 'BILL_OF_SUPPLY') {
+      const action = queuedActionAfterSwitch;
+      setQueuedActionAfterSwitch(null);
+      handleSaveInvoice(action);
+    }
+  }, [queuedActionAfterSwitch, invoiceType]);
 
   const renderStatusAlerts = (showReexportBanner = false) => (
     <>
@@ -952,7 +1013,7 @@ export default function CreateInvoice() {
       />
 
       {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -964,7 +1025,7 @@ export default function CreateInvoice() {
           </button>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2 whitespace-nowrap">
                 <Zap className="w-5 h-5 text-indigo-600 fill-indigo-600" />
                 New Sale / Bill
               </h1>
@@ -974,7 +1035,8 @@ export default function CreateInvoice() {
               </span>
             </div>
             <p className="text-slate-500 text-xs mt-0.5">
-              Fill details on the left, watch your bill generate live on the right.
+              <span className="hidden lg:inline">Fill details on the left, watch your bill generate live on the right.</span>
+              <span className="lg:hidden">Fill details below, then tap Live Preview to see your bill.</span>
             </p>
           </div>
         </div>
@@ -1151,15 +1213,36 @@ export default function CreateInvoice() {
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    City &amp; State
+                    City
                   </label>
                   <input
                     type="text"
                     value={businessProfile?.city || ''}
                     onChange={(e) => handleUpdateGuestProfile('city', e.target.value)}
-                    placeholder="e.g. Mumbai, Maharashtra"
+                    placeholder="e.g. Lucknow"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-none"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    State {invoiceType === 'TAX_INVOICE' && <span className="text-rose-500">*</span>}
+                  </label>
+                  <select
+                    data-rule46-field="shopState"
+                    value={businessProfile?.stateCode || ''}
+                    onChange={(e) => handleUpdateGuestProfile('stateCode', e.target.value)}
+                    className={`w-full px-3 py-2 text-xs rounded-lg border outline-none bg-white ${
+                      invoiceType === 'TAX_INVOICE' && !businessProfile?.stateCode
+                        ? 'border-amber-300 bg-amber-50/30 focus:border-amber-500 focus:ring-1 focus:ring-amber-500'
+                        : 'border-slate-200 focus:border-blue-700 focus:ring-1 focus:ring-blue-700'
+                    }`}
+                  >
+                    <option value="">Select your state</option>
+                    {INDIAN_GST_STATES.map((s) => (
+                      <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -1168,6 +1251,7 @@ export default function CreateInvoice() {
                   </label>
                   <input
                     type="text"
+                    data-rule46-field="shopGstin"
                     value={businessProfile?.gstin || ''}
                     onChange={(e) => handleUpdateGuestProfile('gstin', e.target.value.toUpperCase())}
                     placeholder="Leave empty if Non-GST"
@@ -1477,7 +1561,7 @@ export default function CreateInvoice() {
                       <div className="flex-1 min-w-[140px] relative">
                         <input
                           type="text"
-                          placeholder="Type Item Name or select from catalog..."
+                          placeholder="Item name or pick from list"
                           value={item.name}
                           onChange={(e) => updateItemRow(index, 'name', e.target.value)}
                           className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
@@ -1561,6 +1645,7 @@ export default function CreateInvoice() {
                           min="0"
                           step="any"
                           value={item.rate}
+                          placeholder="0"
                           onChange={(e) => updateItemRow(index, 'rate', e.target.value)}
                           className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono font-bold text-slate-900 bg-white text-xs"
                         />
@@ -1713,7 +1798,7 @@ export default function CreateInvoice() {
               className="w-full py-2.5 rounded-xl border border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-50/70 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Add Another Item</span>
+              <span>Add Another Item</span>
             </button>
           </div>
 
@@ -1939,37 +2024,6 @@ export default function CreateInvoice() {
             {renderStatusAlerts(true)}
           </div>
 
-          {/* Action Buttons for Mobile View (inside form) */}
-          <div className="flex flex-col sm:flex-row gap-2 pt-2 lg:hidden">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSaveInvoice('download_pdf')}
-              className="flex-1 py-3 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download PDF</span>
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSaveInvoice('whatsapp')}
-              className="flex-1 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>Save &amp; WhatsApp</span>
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSaveInvoice('print')}
-              className="flex-1 py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 min-h-[44px]"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Save &amp; Print</span>
-            </button>
-          </div>
-
         </div>
 
         {/* RIGHT COLUMN: Live Real-Time Invoice Preview (Sticky on Desktop) */}
@@ -2066,7 +2120,7 @@ export default function CreateInvoice() {
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>Save to Device</span>
+              <span>Save Bill Only</span>
             </button>
 
             <button
@@ -2164,6 +2218,16 @@ export default function CreateInvoice() {
               ))}
             </ul>
 
+            {pendingRule46Action.warnings.some((w) => w.id === 'supplier_gstin_missing') && (
+              <button
+                type="button"
+                onClick={handleSwitchToNonGstBill}
+                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors"
+              >
+                {lang === 'hi' ? 'Non-GST बिल (Bill of Supply) बनाएं' : 'Make Non-GST Bill (Bill of Supply) instead'}
+              </button>
+            )}
+
             <div className="flex flex-col-reverse sm:flex-row gap-2 pt-1">
               <button
                 type="button"
@@ -2180,6 +2244,46 @@ export default function CreateInvoice() {
                 Fix now
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {printChoiceInvoice && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div role="dialog" aria-labelledby="print-choice-title" className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 id="print-choice-title" className="font-extrabold text-slate-900 text-base">Print Bill</h3>
+                <p className="text-xs text-slate-500 font-mono">Invoice #{printChoiceInvoice.invoiceNumber} • ₹{printChoiceInvoice.grandTotal?.toLocaleString('en-IN')}</p>
+              </div>
+              <button type="button" onClick={closePrintChoice} className="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="space-y-2 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => handlePrintChoice('a4')}
+                className="w-full py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 min-h-[44px]"
+              >
+                <Printer className="w-4 h-4" />
+                <span>A4 Page (Normal Printer)</span>
+              </button>
+              {THERMAL_WIDTHS.map((w) => (
+                <button
+                  key={w.mm}
+                  type="button"
+                  onClick={() => handlePrintChoice(w.mm)}
+                  className="w-full py-3 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 flex items-center justify-center gap-2 min-h-[44px]"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>{w.label} Thermal Receipt</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Receipt opens in a new window. In the print dialog, choose your thermal printer and set margins to none.
+            </p>
           </div>
         </div>
       )}
@@ -2208,23 +2312,40 @@ export default function CreateInvoice() {
               </button>
             </div>
 
+            {lastExportAction === 'download_pdf' && (
+              <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                PDF downloaded. Check your Downloads folder.
+              </p>
+            )}
+
             {/* Quick Actions */}
             <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => handleDownloadDirect(lastCreatedInvoice)}
-                className="py-2.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white flex items-center justify-center gap-1.5 shadow-xs min-h-[40px]"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
-              </button>
               <button
                 type="button"
                 onClick={() => handleWhatsAppDirect(lastCreatedInvoice)}
                 className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 shadow-xs min-h-[40px]"
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>WhatsApp Share</span>
+                <span>{lastExportAction === 'whatsapp' ? 'Share Again' : 'WhatsApp Share'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownloadDirect(lastCreatedInvoice)}
+                className="py-2.5 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 flex items-center justify-center gap-1.5 min-h-[40px]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{lastExportAction === 'download_pdf' ? 'Download Again' : 'Download PDF'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGuestPrompt(false);
+                  setPrintChoiceInvoice(lastCreatedInvoice);
+                }}
+                className="col-span-2 py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 min-h-[38px]"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print (A4 or Thermal Receipt)</span>
               </button>
             </div>
 

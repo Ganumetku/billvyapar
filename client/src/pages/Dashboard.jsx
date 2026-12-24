@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api, { getCachedWorkspaceData, computeDashboardStats } from '../services/api';
 import SEO from '../components/SEO';
+import { formatDateDDMMYYYY } from '../utils/invoiceRule46';
 import { 
   Plus, 
   FileText, 
@@ -152,7 +153,7 @@ export default function Dashboard() {
       `Namaste ${custName}! 🙏\n\nYour invoice #${inv.invoiceNumber} from *${bizName}* is ready.\n\n` +
       `💰 *Bill Amount:* ₹${total}\n` +
       (inv.status !== 'PAID' ? `⚠️ *Balance Due:* ₹${balance}\n` : `✅ *Status:* Paid in Full\n`) +
-      `📅 *Date:* ${inv.invoiceDate}\n\n` +
+      `📅 *Date:* ${formatDateDDMMYYYY(inv.invoiceDate)}\n\n` +
       `Thank you for doing business with us!`
     );
 
@@ -246,7 +247,7 @@ export default function Dashboard() {
                 Offline Invoices Detected ({legacyStats.invoices} Invoices, {legacyStats.customers} Parties, {legacyStats.items} Items)
               </h3>
               <p className="text-indigo-200 text-xs leading-relaxed">
-                You have offline data saved in this browser. Click below to securely migrate all records to your PostgreSQL cloud database so they are never lost.
+                You have offline data saved in this browser. Click below to move them to your free account so they are never lost.
               </p>
             </div>
           </div>

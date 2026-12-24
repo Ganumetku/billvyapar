@@ -136,7 +136,7 @@ export default function Signup() {
                 maxLength={10}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder="10-Digit Mobile Number (e.g. 9876543210)"
+                placeholder="e.g. 9876543210"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-indigo-500 font-mono"
                 required
               />

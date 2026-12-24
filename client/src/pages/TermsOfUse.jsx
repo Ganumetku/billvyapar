@@ -56,7 +56,7 @@ export default function TermsOfUse() {
             3. 1-Year Startup Free Plan Access
           </h2>
           <p>
-            Every new registered Indian business receives complimentary 1-Year Full Access to GSTBillo Pro Unlimited features at no cost. This includes unlimited tax invoice generation, instant multi-page PDF downloads, direct WhatsApp sharing, customer and inventory masters, and 1-click GSTR-1 JSON exports.
+            Every new registered Indian business receives complimentary 1-Year Full Access to GSTBillo Pro Unlimited features at no cost, counted from the date of signup. This includes unlimited tax invoice generation, instant multi-page PDF downloads, direct WhatsApp sharing, customer and inventory masters, and 1-click GSTR-1 JSON exports. After the free year, Pro can be continued for ₹49 per month. Creating bills as a guest without an account remains free.
           </p>
         </section>
 

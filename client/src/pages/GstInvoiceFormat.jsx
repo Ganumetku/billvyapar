@@ -272,7 +272,7 @@ export default function GstInvoiceFormat() {
               </div>
               <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
                 <li>Paper bachat aur 3 second printing speed.</li>
-                <li>Bluetooth thermal printer se direct print.</li>
+                <li>2-inch ya 3-inch thermal receipt print.</li>
               </ul>
             </div>
           </div>

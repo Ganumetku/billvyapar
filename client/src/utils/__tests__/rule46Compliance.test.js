@@ -211,6 +211,37 @@ describe('GST Rule 46 Compliance & Invoice Re-export Guard', () => {
       });
       expect(validHighValueB2c).toHaveLength(0);
     });
+
+    it('warns when a Tax Invoice charges GST without the shop GSTIN', () => {
+      const noGstin = { ...validBusiness, gstin: '' };
+      const warnings = validateRule46Warnings({
+        invoiceType: 'TAX_INVOICE',
+        business: noGstin,
+        customer: { name: 'Ravi', gstin: '' },
+        items: [{ name: 'LED Bulb', quantity: 1, rate: 100, gstRate: 18 }],
+        subtotal: 100
+      });
+      expect(warnings[0].id).toBe('supplier_gstin_missing');
+      expect(warnings[0].field).toBe('shopGstin');
+
+      const zeroRated = validateRule46Warnings({
+        invoiceType: 'TAX_INVOICE',
+        business: noGstin,
+        customer: { name: 'Ravi', gstin: '' },
+        items: [{ name: 'Rice', quantity: 1, rate: 100, gstRate: 0 }],
+        subtotal: 100
+      });
+      expect(zeroRated.some((w) => w.id === 'supplier_gstin_missing')).toBe(false);
+
+      const billOfSupply = validateRule46Warnings({
+        invoiceType: 'BILL_OF_SUPPLY',
+        business: noGstin,
+        customer: { name: 'Ravi', gstin: '' },
+        items: [{ name: 'LED Bulb', quantity: 1, rate: 100, gstRate: 18 }],
+        subtotal: 100
+      });
+      expect(billOfSupply.some((w) => w.id === 'supplier_gstin_missing')).toBe(false);
+    });
   });
 
   describe('Indian currency formatting, empty-field hiding, copy labels, and PDF output', () => {
@@ -243,7 +274,7 @@ describe('GST Rule 46 Compliance & Invoice Re-export Guard', () => {
       ]);
     });
 
-    it('B2C PDF omits N/A and Address line completely when customer address is empty and prints new footer', async () => {
+    it('B2C PDF omits N/A and Address line completely when customer address is empty and carries no GSTBillo branding', async () => {
       const b2cInvoice = {
         invoiceNumber: 'INV-B2C-01',
         invoiceDate: '2026-12-10',
@@ -305,7 +336,7 @@ describe('GST Rule 46 Compliance & Invoice Re-export Guard', () => {
       expect(pdfText).not.toContain('9.0%');
       expect(pdfText).toContain('Date: 10-12-2026');
       expect(pdfText).toContain('9%');
-      expect(pdfText).toContain('Generated via GSTBillo (gstbillo.com)');
+      expect(pdfText).not.toContain('GSTBillo');
       expect(pdfText).toContain('For Patel Provision Store');
       expect(pdfText).toContain('Authorized Signatory');
       expect(pdfText).toContain('2,01,000.00');

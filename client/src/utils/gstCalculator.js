@@ -102,7 +102,8 @@ export function roundToTwo(n) {
  * @returns {number}
  */
 function floorToTwo(n) {
-  return Math.floor(n * 100) / 100;
+  // Pre-round to 4 places so float noise (0.29 * 100 = 28.999…) doesn't floor away a paisa.
+  return Math.floor(Math.round(n * 10000) / 100) / 100;
 }
 
 /**
@@ -198,13 +199,23 @@ export function calculateInvoiceTotals({
   let totalCess = 0;
   let netTaxableSubtotal = 0;
 
+  // The last line with a taxable value absorbs the paisa remainder so line shares sum exactly to flatDiscVal.
+  let lastDiscountLineIndex = -1;
+  lineGrossData.forEach((line, i) => {
+    if (line.grossTaxableValue > 0) lastDiscountLineIndex = i;
+  });
+  let allocatedFlatDiscount = 0;
+
   const calculatedItems = items.map((item, index) => {
     const line = lineGrossData[index];
 
     // Proportional flat discount allocation
     let lineDiscount = 0;
     if (rawSubtotal > 0 && flatDiscVal > 0) {
-      lineDiscount = roundToTwo((line.grossTaxableValue / rawSubtotal) * flatDiscVal);
+      lineDiscount = index === lastDiscountLineIndex
+        ? roundToTwo(flatDiscVal - allocatedFlatDiscount)
+        : roundToTwo((line.grossTaxableValue / rawSubtotal) * flatDiscVal);
+      allocatedFlatDiscount = roundToTwo(allocatedFlatDiscount + lineDiscount);
     }
 
     // Net taxable value = gross taxable - proportional flat discount share

@@ -397,3 +397,35 @@ describe('roundToTwo', () => {
   });
 });
 
+describe('paisa-exact rounding', () => {
+  it('splits an even line tax into equal CGST and SGST despite float noise', () => {
+    const { calculatedItems } = calculateInvoiceTotals({
+      items: [{ quantity: 1, rate: 3.2, gstRate: 18 }]
+    });
+    expect(calculatedItems[0].totalTaxForLine).toBe(0.58);
+    expect(calculatedItems[0].cgst).toBe(0.29);
+    expect(calculatedItems[0].sgst).toBe(0.29);
+  });
+
+  it('never splits an even line tax unequally across a range of rates', () => {
+    for (let paise = 1; paise <= 5000; paise++) {
+      const { calculatedItems } = calculateInvoiceTotals({
+        items: [{ quantity: 1, rate: paise / 100, gstRate: 18 }]
+      });
+      const { totalTaxForLine, cgst, sgst } = calculatedItems[0];
+      expect(roundToTwo(cgst + sgst)).toBe(totalTaxForLine);
+      if (Math.round(totalTaxForLine * 100) % 2 === 0) expect(cgst).toBe(sgst);
+    }
+  });
+
+  it('allocates the full flat discount across lines with no paisa leftover', () => {
+    const result = calculateInvoiceTotals({
+      items: [1, 2, 3].map(() => ({ quantity: 1, rate: 100, gstRate: 0 })),
+      flatDiscount: 100
+    });
+    const allocated = result.calculatedItems.reduce((sum, it) => sum + it.flatDiscountShare, 0);
+    expect(roundToTwo(allocated)).toBe(100);
+    expect(result.netTaxableSubtotal).toBe(200);
+  });
+});
+

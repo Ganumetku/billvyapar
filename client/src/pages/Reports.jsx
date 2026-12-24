@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import api, { getCachedWorkspaceData } from '../services/api';
 import SEO from '../components/SEO';
 import { getTenantId } from '../utils/tenant';
+import { toLocalISODate } from '../utils/localDate';
 import { 
   generateGstr1Json, 
   generateSalesRegisterCsv, 
@@ -330,19 +331,19 @@ export default function Reports() {
   // Export Sales Register CSV
   const handleExportSalesCsv = () => {
     const csv = generateSalesRegisterCsv(filteredInvoices);
-    downloadFile(csv, `Sales_Register_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
+    downloadFile(csv, `Sales_Register_${toLocalISODate()}.csv`, 'text/csv;charset=utf-8;');
   };
 
   // Export B2B CSV
   const handleExportB2bCsv = () => {
     const csv = generateB2bCsv(filteredInvoices);
-    downloadFile(csv, `GSTR1_B2B_Table4_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
+    downloadFile(csv, `GSTR1_B2B_Table4_${toLocalISODate()}.csv`, 'text/csv;charset=utf-8;');
   };
 
   // Export HSN Summary CSV
   const handleExportHsnCsv = () => {
     const csv = generateHsnCsv(filteredInvoices, businessProfile || {});
-    downloadFile(csv, `GSTR1_HSN_Table12_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
+    downloadFile(csv, `GSTR1_HSN_Table12_${toLocalISODate()}.csv`, 'text/csv;charset=utf-8;');
   };
 
   return (

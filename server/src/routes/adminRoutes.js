@@ -68,7 +68,7 @@ router.get('/users', verifyToken, requireAdmin, async (req, res) => {
         status: 'ACTIVE',
         isPro: false,
         trialStartDate: new Date().toISOString(),
-        trialEndDate: new Date(Date.now() + 15 * 86400000).toISOString()
+        trialEndDate: new Date(Date.now() + 365 * 86400000).toISOString()
       };
 
       const now = Date.now();

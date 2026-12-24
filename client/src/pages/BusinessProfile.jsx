@@ -787,7 +787,7 @@ export default function BusinessProfile() {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1 text-xs">UPI Virtual Payment Address (VPA) for Auto-QR</label>
+                <label className="block text-slate-700 font-bold mb-1 text-xs">UPI ID for QR Code on Bills</label>
                 <input
                   type="text"
                   value={upiId}
@@ -795,7 +795,7 @@ export default function BusinessProfile() {
                   placeholder="e.g. yourname@okhdfcbank / 9876543210@paytm"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:border-indigo-500"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">Generating invoices will automatically embed a scan-and-pay UPI QR code linked to this VPA.</p>
+                <p className="text-[10px] text-slate-400 mt-1">Every bill will show a scan-and-pay QR code for this UPI ID with the exact bill amount.</p>
               </div>
             </div>
 

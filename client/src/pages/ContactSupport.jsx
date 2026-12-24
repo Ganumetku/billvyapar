@@ -29,7 +29,7 @@ export default function ContactSupport({ canonicalPath }) {
   const location = useLocation();
   const resolvedPath = canonicalPath || (location?.pathname === '/contact' ? '/contact' : '/support');
   const isContactPage = resolvedPath === '/contact';
-  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || '';
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'developertechx@gmail.com';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -89,10 +89,7 @@ export default function ContactSupport({ canonicalPath }) {
       const response = await api.post('/contact', formData);
 
       if (response.data && response.data.success) {
-        setSuccessResult(response.data.data || {
-          ticketId: 'SUP-' + Date.now().toString(36).toUpperCase(),
-          targetEmail: supportEmail
-        });
+        setSuccessResult({ targetEmail: supportEmail, ...(response.data.data || {}) });
         setFormData({
           name: user?.displayName || user?.email?.split('@')[0] || '',
           email: user?.email || '',
@@ -106,11 +103,7 @@ export default function ContactSupport({ canonicalPath }) {
       }
     } catch (err) {
       console.error('Contact submit error:', err);
-      // Even if network error occurs, show confirmation
-      setSuccessResult({
-        ticketId: 'SUP-' + Date.now().toString(36).toUpperCase(),
-        targetEmail: supportEmail
-      });
+      setErrorMsg(`Could not send your message. Please check your internet and try again, or email us at ${supportEmail}.`);
     } finally {
       setLoading(false);
     }
@@ -124,16 +117,16 @@ export default function ContactSupport({ canonicalPath }) {
     {
       q: "How fast will support respond to my inquiry?",
       a: supportEmail
-        ? `Our dedicated support team reviews all inquiries sent to ${supportEmail} within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers.`
-        : "Our dedicated support team reviews all support tickets submitted here within 2 to 4 business hours. Priority support is provided for Pro Unlimited subscribers."
+        ? `We read every message sent to ${supportEmail} and usually reply within a few hours on working days.`
+        : "We read every ticket submitted here and usually reply within a few hours on working days."
     },
     {
       q: "How do I upgrade to GSTBillo Pro Unlimited?",
-      a: "You can visit the Pro Subscription page in the top menu, make a single payment of ₹49 via UPI (Google Pay / PhonePe / Paytm), and enter your 12-digit UTR transaction number for instant activation."
+      a: "Every new account gets Pro free for the first year — nothing to pay. After your free year ends, you can continue Pro for ₹49/month by paying via UPI (Google Pay / PhonePe / Paytm); just send us your 12-digit UTR number and we activate it."
     },
     {
       q: "Are my invoices and business data secure?",
-      a: "Yes! All your data is encrypted and synced with cloud security standards. Your business details, customer records, and tax invoices are safely accessible anytime."
+      a: "Yes. Registered account data is encrypted, and database access rules make sure only you can see your business details, customers and invoices. Guest bills never leave your browser."
     },
     {
       q: "Can I generate B2B and B2C GST compliant invoices?",
@@ -150,7 +143,7 @@ export default function ContactSupport({ canonicalPath }) {
             ? 'Contact the GSTBillo team for questions about GST invoicing, thermal printing, or business billing support.'
             : 'Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help.'
         }
-        canonicalUrl={`https://gstbillo.com${resolvedPath}`}
+        canonicalUrl="https://gstbillo.com/contact"
       />
       <div className="max-w-5xl mx-auto space-y-8">
         
@@ -210,9 +203,9 @@ export default function ContactSupport({ canonicalPath }) {
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                 <Clock className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Turnaround Time</h3>
-              <p className="text-xs text-slate-500">Quick response guaranteed</p>
-              <p className="font-bold text-emerald-700 text-sm">Within 2 to 4 Hours</p>
+              <h3 className="font-bold text-slate-900 text-base">Typical Reply Time</h3>
+              <p className="text-xs text-slate-500">Every ticket is read by a real person</p>
+              <p className="font-bold text-emerald-700 text-sm">Usually within a few hours</p>
             </div>
             <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" /> Mon - Sat (9:00 AM - 8:00 PM IST)
@@ -253,7 +246,7 @@ export default function ContactSupport({ canonicalPath }) {
                 <div className="space-y-1">
                   <h4 className="font-extrabold text-base text-emerald-900">Support Request Sent Successfully!</h4>
                   <p className="text-xs text-emerald-700 leading-relaxed">
-                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been logged. {supportEmail ? <>Details have been dispatched to <strong>{supportEmail}</strong>. </> : ''}We will get back to you shortly!
+                    Your support ticket <strong className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-300">{successResult.ticketId}</strong> has been received. We will reply to the email address you entered, usually within a few hours.
                   </p>
                 </div>
               </div>

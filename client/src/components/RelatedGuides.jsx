@@ -72,13 +72,13 @@ export default function RelatedGuides({ currentPath }) {
           <Link
             key={guide.to}
             to={guide.to}
-            className="group p-4 rounded border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-300 transition-colors flex items-start justify-between gap-3"
+            className="group px-4 py-3 sm:p-4 rounded border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-300 transition-colors flex items-start justify-between gap-3"
           >
             <div>
               <div className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
                 {guide.title}
               </div>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              <p className="hidden sm:block text-xs text-slate-600 mt-1 leading-relaxed">
                 {guide.desc}
               </p>
             </div>

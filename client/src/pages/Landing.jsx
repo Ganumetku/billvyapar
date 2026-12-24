@@ -11,7 +11,6 @@ import {
   Printer, 
   Share2, 
   QrCode, 
-  ShieldCheck, 
   Lock, 
   Mail, 
   Phone,
@@ -80,10 +79,10 @@ export default function Landing() {
         ctaSub: "No signup required",
         ctaSecondary: "View sample bills",
         points: [
-          "Zero watermark on bills",
-          "1-Click WhatsApp share",
-          "Dynamic UPI payment QR code",
-          "Thermal POS 2-inch & 3-inch print"
+          "No watermark on your bills",
+          "Share on WhatsApp in one tap",
+          "UPI QR code on every bill",
+          "2-inch & 3-inch receipt print"
         ]
       },
       stepsSection: {
@@ -94,7 +93,7 @@ export default function Landing() {
           {
             number: "1",
             title: "Enter Your Shop Details",
-            desc: "Add your store name, phone number, and optional UPI ID. Your shop details save to your browser automatically so you never re-type them.",
+            desc: "Add your shop name, address and state, plus GSTIN and UPI ID if you have them. They are saved in your browser, so you type them only once.",
             image: "/images/landing/step1-shop-details.webp",
             mobileImage: "/images/landing/step1-shop-details-mobile.webp",
             alt: "Step 1: Enter shop name, phone number, GSTIN and UPI ID"
@@ -102,7 +101,7 @@ export default function Landing() {
           {
             number: "2",
             title: "Add Products & Tax Slabs",
-            desc: "Type item name, quantity, and price. Select applicable GST rate (0%, 5%, 18%, 40%, custom %, or legacy slabs for backdated bills) or Non-GST. CGST, SGST, IGST, and round-off calculate automatically.",
+            desc: "Type the item name, quantity and price, and pick the GST rate. CGST, SGST, IGST and round-off are calculated for you.",
             image: "/images/landing/step2-add-items.webp",
             mobileImage: "/images/landing/step2-add-items-mobile.webp",
             alt: "Step 2: Add line items with automatic CGST and SGST tax calculation"
@@ -110,7 +109,7 @@ export default function Landing() {
           {
             number: "3",
             title: "Download PDF or WhatsApp",
-            desc: "Click Download PDF to get a clean A4 invoice, print on Bluetooth thermal printers, or share directly to customer WhatsApp with one click.",
+            desc: "Download a clean A4 PDF, print a 2-inch or 3-inch receipt, or send the bill to your customer on WhatsApp.",
             image: "/images/landing/step3-share-download.webp",
             mobileImage: "/images/landing/step3-share-download-mobile.webp",
             alt: "Step 3: Download A4 PDF or send invoice to customer WhatsApp"
@@ -122,25 +121,25 @@ export default function Landing() {
         subheading: "Designed specifically for Indian retail shops, shopkeepers, distributors, and service providers.",
         rows: [
           {
-            title: "Instant WhatsApp Sharing with Pre‑Filled Bill Summary",
-            desc: "Send professional bills straight to your customer's WhatsApp in one tap. On supported phones, the PDF attaches directly; on computers, it pre-fills the customer greeting, bill number, total amount, and balance summary.",
+            title: "Send the Bill on WhatsApp in One Tap",
+            desc: "On most phones the PDF bill is attached directly. On a computer, WhatsApp opens with the bill number, amount and date already typed for you.",
             points: [
-              "Pre-filled customer greeting, bill amount, and date",
-              "Direct PDF attachment on supported mobile devices",
-              "No app or login required for customers to receive bills"
+              "Message includes customer name, bill amount and date",
+              "PDF attaches directly on most Android phones and iPhones",
+              "Your customer needs nothing except WhatsApp"
             ],
             image: "/images/landing/feature-whatsapp.webp",
-            mobileImage: "/images/landing/feature-whatsapp-mobile.webp",
+            mobileImage: "/images/landing/feature-whatsapp.webp",
             alt: "WhatsApp share preview on mobile phone showing invoice link and bill summary",
             reverse: false
           },
           {
-            title: "Dynamic UPI Payment QR Code on Every Invoice",
-            desc: "Enter your PhonePe, Google Pay, BHIM, or Paytm UPI VPA in your shop details. GSTBillo automatically prints a dynamic QR code on the invoice with the exact bill amount pre-encoded, letting customers scan and pay instantly.",
+            title: "UPI QR Code on Every Bill",
+            desc: "Add your UPI ID (PhonePe, Google Pay, Paytm or BHIM) once. Every bill gets a QR code with the exact amount, so your customer scans and pays straight into your bank account.",
             points: [
-              "Zero payment gateway fee—money goes directly to your bank account",
-              "Exact bill amount embedded to eliminate manual payment errors",
-              "Prints crisply on both standard A4 PDFs and thermal POS receipts"
+              "No payment gateway fee",
+              "Exact amount is filled in, so no wrong payments",
+              "Prints on A4 bills and thermal receipts"
             ],
             image: "/images/landing/feature-upi-qr.webp",
             mobileImage: "/images/landing/feature-upi-qr-mobile.webp",
@@ -148,12 +147,12 @@ export default function Landing() {
             reverse: true
           },
           {
-            title: "GST Tax Invoice & Non‑GST Retail Cash Memo",
-            desc: "Easily switch between full GST Tax Invoices (with CGST, SGST, IGST, and HSN codes under Rule 46) and simple Bill of Supply or retail cash memos without tax calculation for exempt goods, composition dealers, and unregistered shops.",
+            title: "GST Bill or Non-GST Bill, Your Choice",
+            desc: "Make a GST Tax Invoice with CGST, SGST or IGST and HSN codes. Not GST registered, or selling exempt goods? Make a simple Bill of Supply without tax.",
             points: [
-              "Auto-splits tax into CGST + SGST (intra-state) or IGST (inter-state)",
-              "Compliant with Indian GST Act Rule 46 invoice standards",
-              "1-click toggle between Tax Invoice and Non-GST mode"
+              "CGST + SGST for same-state sales, IGST for other states, picked automatically",
+              "Bill format follows GST Rule 46",
+              "Estimate, Credit Note and Debit Note also available"
             ],
             image: "/images/landing/feature-gst-toggle.webp",
             mobileImage: "/images/landing/feature-gst-toggle-mobile.webp",
@@ -161,15 +160,15 @@ export default function Landing() {
             reverse: false
           },
           {
-            title: "Thermal POS 2‑Inch & 3‑Inch Receipt Printing",
-            desc: "Connect any standard Bluetooth or USB thermal receipt printer (58mm or 80mm). Print compact cash receipts with itemized pricing, tax summary, and UPI QR code directly at your retail counter.",
+            title: "Print 2-Inch and 3-Inch Receipts",
+            desc: "Tap Print and choose a 2-inch (58mm) or 3-inch (80mm) receipt. It prints on any thermal printer your phone or computer can already print to.",
             points: [
-              "Supports all standard ESC/POS 58mm and 80mm receipt printers",
-              "Compact receipt format saves paper roll costs",
-              "Instant print from any mobile, tablet, or billing PC"
+              "Shop name, items, GST and total on one small receipt",
+              "UPI QR code at the bottom for quick payment",
+              "Normal A4 printing is also available"
             ],
             image: "/images/landing/feature-thermal-print.webp",
-            mobileImage: "/images/landing/feature-thermal-print-mobile.webp",
+            mobileImage: "/images/landing/feature-thermal-print.webp",
             alt: "Thermal POS 2-inch cash receipt format with itemized bill and UPI QR code",
             reverse: true
           }
@@ -201,7 +200,7 @@ export default function Landing() {
           },
           {
             question: "Where are my guest bills stored?",
-            answer: "Guest bills and shop details are stored directly in your local browser storage (localStorage). They remain on this specific device. Please note that clearing your browser cookies or cache will erase guest bills. We recommend creating a free account to back up your records permanently."
+            answer: "Guest bills and shop details are saved in your browser on this device only. Clearing your browser data will erase them. Create a free account to keep your bills safe and use them on any device."
           },
           {
             question: "Can I make bills if I do not have a GST number?",
@@ -213,26 +212,24 @@ export default function Landing() {
           },
           {
             question: "How does the UPI payment QR code work?",
-            answer: "Enter your UPI VPA (such as your PhonePe, Google Pay, or Paytm ID) in your shop profile. A dynamic QR code with the exact bill amount prints automatically on the invoice. Customers scan it with their phone camera or UPI app to pay directly into your bank account."
+            answer: "Enter your UPI ID (your PhonePe, Google Pay or Paytm ID) in your shop details. A QR code with the exact bill amount prints on every bill. Your customer scans it with any UPI app and the money goes straight to your bank account."
           },
           {
-            question: "Can I print on thermal POS receipt printers?",
-            answer: "Yes. GSTBillo supports both standard A4 desktop printing and 2-inch (58mm) or 3-inch (80mm) thermal POS printers."
+            question: "Can I print on a thermal receipt printer?",
+            answer: "Yes. Tap Print and choose a 2-inch (58mm) or 3-inch (80mm) receipt, or a normal A4 page. Any thermal printer that your phone or computer can print to will work."
           }
         ]
       },
       trustSection: {
-        badge: "Security & Support",
-        heading: "Transparent, Secure & Indian MSME Focused",
-        subheading: "Real contact channels, transparent data policies, and dedicated support.",
-        guestNotice: "Important Notice for Guests: Bills created without an account are stored directly in your local browser storage. Clearing your browser cookies or cache will erase them. Create a free account in 30 seconds to back up your records permanently in our secure database.",
-        supportTitle: "Customer & Technical Support",
-        supportDesc: "Our team is available to assist you with printer configuration, GST rate slabs, and counter billing workflows.",
-        email: "",
-        storageTitle: "Data Storage & Privacy Standards",
-        storageDesc: "Guest bills remain strictly in your browser storage. Registered accounts are protected with row-level database encryption and backed up continuously.",
-        legalTitle: "Regulatory Compliance",
-        legalDesc: "Designed according to Rule 46 of the Indian CGST Act 2017 and compliant with data protection standards under DPDP Act 2023."
+        heading: "Your Bills Stay Yours",
+        subheading: "No ads on your bills, no selling of your data, and a real person answers your questions.",
+        supportTitle: "Real Support",
+        supportDesc: "Stuck on a GST rate or printing? Write to us. Every message is read by a real person.",
+        supportLink: "Contact Support",
+        storageTitle: "Private Data",
+        storageDesc: "Guest bills stay in your browser on this device. With a free account, only you can see your bills. We never sell your data.",
+        legalTitle: "GST Bill Format",
+        legalDesc: "Bills follow the GST Rule 46 format (CGST Rules, 2017): GSTIN, HSN, place of supply and tax breakup."
       },
       ctaSection: {
         heading: "Start Creating Free GST Bills in 20 Seconds",
@@ -261,7 +258,7 @@ export default function Landing() {
         points: [
           "बिल पर कोई वॉटरमार्क नहीं",
           "1-क्लिक व्हाट्सएप शेयर",
-          "डायनामिक यूपीआई क्यूआर कोड",
+          "हर बिल पर यूपीआई क्यूआर कोड",
           "2-इंच और 3-इंच थर्मल प्रिंट"
         ]
       },
@@ -309,12 +306,12 @@ export default function Landing() {
               "ग्राहक के लिए कोई ऐप या लॉगिन जरूरी नहीं"
             ],
             image: "/images/landing/feature-whatsapp.webp",
-            mobileImage: "/images/landing/feature-whatsapp-mobile.webp",
+            mobileImage: "/images/landing/feature-whatsapp.webp",
             alt: "मोबाइल पर व्हाट्सएप इनवॉइस शेयरिंग का पूर्वावलोकन",
             reverse: false
           },
           {
-            title: "हर बिल पर डायनामिक यूपीआई पेमेंट क्यूआर कोड",
+            title: "हर बिल पर यूपीआई क्यूआर कोड",
             desc: "PhonePe, Google Pay, BHIM या Paytm यूपीआई आईडी दर्ज करें। बिल पर सही रकम का क्यूआर कोड अपने-आप छपता है जिससे ग्राहक तुरंत स्कैन करके भुगतान कर सकें।",
             points: [
               "शून्य पेमेंट गेटवे शुल्क—पैसे सीधे आपके बैंक खाते में",
@@ -323,7 +320,7 @@ export default function Landing() {
             ],
             image: "/images/landing/feature-upi-qr.webp",
             mobileImage: "/images/landing/feature-upi-qr-mobile.webp",
-            alt: "बिल पर डायनामिक यूपीआई क्यूआर कोड",
+            alt: "बिल पर यूपीआई क्यूआर कोड",
             reverse: true
           },
           {
@@ -340,16 +337,16 @@ export default function Landing() {
             reverse: false
           },
           {
-            title: "थर्मल पीओएस 2-इंच और 3-इंच रसीद प्रिंटिंग",
-            desc: "किसी भी ब्लूटूथ या यूएसबी थर्मल रसीद प्रिंटर (58mm या 80mm) को कनेक्ट करें और काउंटर पर तुरंत रसीद निकालें।",
+            title: "2-इंच और 3-इंच रसीद प्रिंट",
+            desc: "प्रिंट दबाएं और 2-इंच (58mm) या 3-इंच (80mm) रसीद चुनें। आपका फोन या कंप्यूटर जिस थर्मल प्रिंटर पर प्रिंट कर सकता है, उस पर रसीद निकलेगी।",
             points: [
-              "सभी स्टैंडर्ड ESC/POS 58mm और 80mm प्रिंटर समर्थित",
-              "छोटा रसीद फॉर्मेट पेपर रोल की बचत करता है",
-              "मोबाइल, टैबलेट या पीसी से तुरंत प्रिंट"
+              "दुकान का नाम, सामान, GST और कुल रकम एक छोटी रसीद पर",
+              "नीचे यूपीआई क्यूआर कोड, ताकि ग्राहक तुरंत भुगतान करे",
+              "सामान्य A4 प्रिंट भी उपलब्ध"
             ],
             image: "/images/landing/feature-thermal-print.webp",
-            mobileImage: "/images/landing/feature-thermal-print-mobile.webp",
-            alt: "थर्मल पीओएस 2-इंच कैश रसीद फॉर्मेट",
+            mobileImage: "/images/landing/feature-thermal-print.webp",
+            alt: "2-इंच थर्मल रसीद फॉर्मेट",
             reverse: true
           }
         ]
@@ -357,7 +354,7 @@ export default function Landing() {
       templatesSection: {
         badge: "उपयोग के लिए तैयार फॉर्मेट",
         heading: "विभिन्न भारतीय व्यापारों के लिए वास्तविक बिल फॉर्मेट",
-        subheading: "देखें कि जीएसटीबिल्लो विभिन्न व्यापारों के लिए कैसा बिल तैयार करता है।",
+        subheading: "देखें कि GSTBillo विभिन्न व्यापारों के लिए कैसा बिल तैयार करता है।",
         tabs: [
           { id: 'kirana', label: 'किराना एवं जनरल स्टोर', image: '/images/landing/template-kirana.webp', desc: 'अनाज, तेल, किराना सामान के लिए 0% और 5% टैक्स एवं यूपीआई क्यूआर।' },
           { id: 'electronics', label: 'मोबाइल एवं इलेक्ट्रॉनिक्स', image: '/images/landing/template-electronics.webp', desc: 'स्मार्टफोन, चार्जर, ईयरबड्स के लिए HSN कोड और 18% टैक्स।' },
@@ -368,7 +365,7 @@ export default function Landing() {
       faqSection: {
         badge: "सटीक उत्तर",
         heading: "अक्सर पूछे जाने वाले सवाल (FAQ)",
-        subheading: "जीएसटीबिल्लो पर बिल बनाने से जुड़ी सभी जरूरी जानकारियां।",
+        subheading: "GSTBillo पर बिल बनाने से जुड़ी सभी जरूरी जानकारियां।",
         items: [
           {
             question: "GST bill kaise banaye?",
@@ -388,7 +385,7 @@ export default function Landing() {
           },
           {
             question: "क्या पीडीएफ बिल पर कोई वॉटरमार्क आता है?",
-            answer: "नहीं। जीएसटीबिल्लो से बनने वाले किसी भी बिल पर कोई वॉटरमार्क, बैकग्राउंड लोगो या विज्ञापन नहीं होता।"
+            answer: "नहीं। GSTBillo से बनने वाले किसी भी बिल पर कोई वॉटरमार्क, बैकग्राउंड लोगो या विज्ञापन नहीं होता।"
           },
           {
             question: "यूपीआई क्यूआर कोड कैसे काम करता है?",
@@ -396,22 +393,20 @@ export default function Landing() {
           },
           {
             question: "क्या थर्मल प्रिंटर पर प्रिंट निकाला जा सकता है?",
-            answer: "हाँ। जीएसटीबिल्लो सामान्य A4 प्रिंट के साथ 2-इंच (58mm) और 3-इंच (80mm) थर्मल पीओएस प्रिंटर को पूरी तरह सपोर्ट करता है।"
+            answer: "हाँ। प्रिंट दबाएं और 2-इंच (58mm) या 3-इंच (80mm) रसीद या सामान्य A4 पेज चुनें। आपका फोन या कंप्यूटर जिस भी थर्मल प्रिंटर पर प्रिंट कर सकता है, वह काम करेगा।"
           }
         ]
       },
       trustSection: {
-        badge: "सुरक्षा एवं सहायता",
-        heading: "पारदर्शी, सुरक्षित और भारतीय व्यापारियों के लिए समर्पित",
-        subheading: "वास्तविक सहायता माध्यम, स्पष्ट डेटा नीति और मजबूत सुरक्षा।",
-        guestNotice: "गेस्ट यूज़र्स के लिए महत्वपूर्ण सूचना: बिना खाते के बने बिल केवल आपके इस डिवाइस के ब्राउज़र में रहते हैं। ब्राउज़र डेटा साफ़ करने पर वे हट सकते हैं। अपने बिलों को सुरक्षित रखने के लिए 30 सेकंड में मुफ्त खाता बना लें।",
-        supportTitle: "ग्राहक एवं तकनीकी सहायता",
-        supportDesc: "प्रिंटर सेटअप, जीएसटी दर या काउंटर बिलिंग में किसी भी सहायता के लिए हमारी टीम तत्पर है।",
-        email: "",
-        storageTitle: "डेटा स्टोरेज एवं सुरक्षा मानक",
-        storageDesc: "गेस्ट डेटा केवल आपके ब्राउज़र में रहता है। रजिस्टर्ड खाते सुरक्षित डेटाबेस एन्क्रिप्शन द्वारा सुरक्षित रहते हैं।",
-        legalTitle: "कानूनी अनुपालन",
-        legalDesc: "भारतीय जीएसटी अधिनियम 2017 के नियम 46 और DPDP अधिनियम 2023 के डेटा सुरक्षा मानकों के अनुरूप निर्मित।"
+        heading: "आपके बिल, आपका डेटा",
+        subheading: "बिल पर कोई विज्ञापन नहीं, आपका डेटा कभी बेचा नहीं जाता, और सवालों का जवाब असली इंसान देता है।",
+        supportTitle: "असली सहायता",
+        supportDesc: "GST दर या प्रिंटिंग में अटके हैं? हमें लिखें। हर मैसेज एक असली इंसान पढ़ता है।",
+        supportLink: "सहायता से संपर्क करें",
+        storageTitle: "निजी डेटा",
+        storageDesc: "गेस्ट बिल इसी डिवाइस के ब्राउज़र में रहते हैं। मुफ्त खाते में आपके बिल सिर्फ़ आप देख सकते हैं। हम आपका डेटा कभी नहीं बेचते।",
+        legalTitle: "GST बिल फॉर्मेट",
+        legalDesc: "बिल GST नियम 46 (CGST नियम, 2017) के फॉर्मेट में बनते हैं: GSTIN, HSN, सप्लाई का स्थान और टैक्स ब्रेकअप।"
       },
       ctaSection: {
         heading: "20 सेकंड में मुफ्त जीएसटी बिल बनाना शुरू करें",
@@ -547,7 +542,7 @@ export default function Landing() {
 
             {/* Right Column: Real Billing Desk Screenshot inside Clean Browser Frame */}
             <div className="lg:col-span-6">
-              <div className="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden max-w-md mx-auto">
                 {/* Browser Title Bar */}
                 <div className="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
@@ -559,20 +554,20 @@ export default function Landing() {
                     https://gstbillo.com/invoices/new
                   </div>
                   <div className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
-                    Live Desk
+                    Sample Bill
                   </div>
                 </div>
 
                 {/* Real Product Screenshot (Responsive with picture/srcset for mobile) */}
                 <picture>
-                  <source media="(max-width: 640px)" srcSet="/images/landing/hero-billing-desk-mobile.webp" width="382" height="600" />
+                  <source media="(max-width: 640px)" srcSet="/images/landing/hero-billing-desk-mobile.webp" width="732" height="1450" />
                   <img 
                     src="/images/landing/hero-billing-desk.webp"
-                    srcSet="/images/landing/hero-billing-desk-sm.webp 720w, /images/landing/hero-billing-desk.webp 1220w"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    alt="GSTBillo fast 20-second online GST invoice generator billing desk with live preview"
-                    width="1220"
-                    height="738"
+                    srcSet="/images/landing/hero-billing-desk-sm.webp 600w, /images/landing/hero-billing-desk.webp 986w"
+                    sizes="(max-width: 768px) 100vw, 448px"
+                    alt="Sample GST tax invoice made on GSTBillo with CGST, SGST breakup and UPI QR code"
+                    width="986"
+                    height="1450"
                     loading="eager"
                     fetchpriority="high"
                     className="w-full h-auto block bg-slate-50"
@@ -641,7 +636,7 @@ export default function Landing() {
                         width="700"
                         height="440"
                         loading="lazy"
-                        className="w-full h-auto object-cover max-h-48 block"
+                        className="w-full h-auto object-cover object-top max-h-48 block"
                       />
                     </picture>
                   </div>
@@ -851,8 +846,8 @@ export default function Landing() {
       </section>
 
       {/* Trust & Real Support Information Section */}
-      <section id="trust" className="py-16 sm:py-20 bg-[#fafafa] border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <section id="trust" className="py-12 sm:py-16 bg-[#fafafa] border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
           
           <div className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-balance">
@@ -863,88 +858,34 @@ export default function Landing() {
             </p>
           </div>
 
-          {/* Important Notice for Guests */}
-          <div className="p-4 sm:p-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1">
-            <div className="font-extrabold flex items-center gap-2 text-amber-950">
-              <ShieldCheck className="w-4 h-4 text-amber-800" />
-              <span>Notice on Guest Data Storage</span>
-            </div>
-            <p className="leading-relaxed text-amber-900/90 text-xs">
-              {t.trustSection.guestNotice}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            {/* Card 1: Customer Support */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
-                <Headphones className="w-4 h-4" />
-              </div>
-              <h3 className="font-extrabold text-sm text-slate-900">
-                {t.trustSection.supportTitle}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.trustSection.supportDesc}
-              </p>
-              <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
-                {t.trustSection.email ? (
-                  <div>
-                    <span className="text-slate-500 block text-[10px] font-bold uppercase">Official Email</span>
-                    <a href={`mailto:${t.trustSection.email}`} className="text-blue-700 font-semibold hover:underline break-all">
-                      {t.trustSection.email}
-                    </a>
-                  </div>
-                ) : null}
-                <div>
-                  <span className="text-slate-500 block text-[10px] font-bold uppercase">Help Desk</span>
-                  <Link to="/support" className="text-blue-700 font-semibold hover:underline flex items-center gap-1">
-                    <span>Open Support Ticket</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2: Data Storage & Privacy */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-                <Lock className="w-4 h-4" />
-              </div>
-              <h3 className="font-extrabold text-sm text-slate-900">
-                {t.trustSection.storageTitle}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.trustSection.storageDesc}
-              </p>
-              <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-                <div>• Zero sell or sharing of customer records</div>
-                <div>• Safe browser storage for guest drafts</div>
-                <div>• Encrypted database for registered users</div>
-              </div>
-            </div>
-
-            {/* Card 3: Regulatory Compliance */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
-                <FileText className="w-4 h-4" />
-              </div>
-              <h3 className="font-extrabold text-sm text-slate-900">
-                {t.trustSection.legalTitle}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.trustSection.legalDesc}
-              </p>
-              <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <Link to="/privacy-policy" className="text-blue-700 font-semibold hover:underline">
-                  Privacy Policy
-                </Link>
-                <Link to="/terms-of-use" className="text-blue-700 font-semibold hover:underline">
-                  Terms of Use
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xs grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div className="p-5 flex gap-3">
+              <Headphones className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <h3 className="font-extrabold text-sm text-slate-900">{t.trustSection.supportTitle}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{t.trustSection.supportDesc}</p>
+                <Link to="/contact" className="inline-flex items-center gap-1 text-xs text-blue-700 font-semibold hover:underline">
+                  <span>{t.trustSection.supportLink}</span>
+                  <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
             </div>
-
+            <div className="p-5 flex gap-3">
+              <Lock className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <h3 className="font-extrabold text-sm text-slate-900">{t.trustSection.storageTitle}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{t.trustSection.storageDesc}</p>
+                <Link to="/privacy-policy" className="inline-block text-xs text-blue-700 font-semibold hover:underline">Privacy Policy</Link>
+              </div>
+            </div>
+            <div className="p-5 flex gap-3">
+              <FileText className="w-5 h-5 text-indigo-700 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <h3 className="font-extrabold text-sm text-slate-900">{t.trustSection.legalTitle}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{t.trustSection.legalDesc}</p>
+                <Link to="/terms-of-use" className="inline-block text-xs text-blue-700 font-semibold hover:underline">Terms of Use</Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>

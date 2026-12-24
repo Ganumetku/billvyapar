@@ -281,6 +281,19 @@ export function validateRule46Warnings({
   const warnings = [];
   const shopAddr = str(business?.addressLine1);
 
+  const chargesGst = (Array.isArray(items) ? items : []).some(
+    (item) => item && str(item.name) && num(item.gstRate) > 0
+  );
+  if (invoiceType === 'TAX_INVOICE' && chargesGst && !str(business?.gstin)) {
+    warnings.push({
+      id: 'supplier_gstin_missing',
+      field: 'shopGstin',
+      message: isHi
+        ? 'आपका GSTIN खाली है। GST रजिस्ट्रेशन के बिना बिल पर GST (CGST/SGST/IGST) नहीं लिया जा सकता। अपना GSTIN भरें, या Non-GST बिल (Bill of Supply) बनाएं।'
+        : 'Aapka GSTIN khali hai. GST registration ke bina bill par GST (CGST/SGST/IGST) nahi le sakte. Apna GSTIN bharein, ya Non-GST bill (Bill of Supply) banayein.'
+    });
+  }
+
   if (invoiceType === 'TAX_INVOICE' && !shopAddr) {
     warnings.push({
       id: 'shop_address_missing',

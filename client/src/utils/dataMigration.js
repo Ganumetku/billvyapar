@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { toLocalISODate } from './localDate';
 
 /**
  * Checks if the browser has legacy offline data from prior versions of the app.
@@ -119,7 +120,7 @@ export async function migrateLegacyDataToSupabase(user) {
     const { error } = await supabase.from('invoices').insert({
       user_id: userId,
       invoice_number: inv.invoiceNumber,
-      invoice_date: inv.invoiceDate || new Date().toISOString().split('T')[0],
+      invoice_date: inv.invoiceDate || toLocalISODate(),
       due_date: inv.dueDate || null,
       invoice_type: inv.invoiceType || 'TAX_INVOICE',
       currency: inv.currency || 'INR',

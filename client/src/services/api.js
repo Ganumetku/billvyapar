@@ -1,5 +1,7 @@
 import { supabase, isSupabaseConfigured, setSyncStatus } from './supabase';
 import { deleteAdminUserInSupabase } from '../utils/adminActions';
+import { toLocalISODate } from '../utils/localDate';
+import { FREE_PRO_DAYS, FREE_PRO_PLAN_LABEL, resolveFreeProEndMs, daysLeft } from '../utils/plan';
 
 /**
  * Direct Supabase API Client Layer for BillVyapar GST
@@ -523,7 +525,7 @@ const api = {
       return { data: { success: true, data: gstr1 } };
     }
 
-    // 6. Subscription Status (15-Day Free Trial & Pro Access)
+    // 6. Subscription Status (1-Year Free Pro, then paid Pro)
     if (url.includes('/subscription/status')) {
       if (user && supabase) {
         try {
@@ -535,9 +537,11 @@ const api = {
 
           const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com'].includes((user.email || '').toLowerCase().trim());
           const isPro = isOwner || Boolean(data?.is_pro);
-          const now = Date.now();
-          const trialEnd = data?.trial_end_date ? new Date(data.trial_end_date).getTime() : (now + 15 * 86400000);
-          const daysRemaining = isOwner ? 999 : Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)));
+          const trialEnd = resolveFreeProEndMs({
+            trialEndDate: data?.trial_end_date,
+            startDate: data?.trial_start_date || data?.created_at || user.created_at
+          });
+          const daysRemaining = isOwner ? 999 : daysLeft(trialEnd);
           const isTrialExpired = !isPro && daysRemaining <= 0;
 
           return {
@@ -550,7 +554,7 @@ const api = {
                 plan: isOwner ? 'PRO_UNLIMITED' : (data?.plan || (isPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL')),
                 status: isTrialExpired ? 'EXPIRED' : (data?.status || 'ACTIVE'),
                 utrNumber: data?.utr_number || null,
-                planName: isPro ? 'GSTBillo Pro Unlimited' : (isTrialExpired ? 'Free Trial Expired' : `15-Day Free Trial (${daysRemaining} days left)`)
+                planName: isPro ? 'GSTBillo Pro Unlimited' : (isTrialExpired ? 'Free Year Ended' : `${FREE_PRO_PLAN_LABEL} (${daysRemaining} days left)`)
               }
             }
           };
@@ -563,11 +567,11 @@ const api = {
           success: true,
           data: {
             isPro: false,
-            daysRemaining: 15,
+            daysRemaining: FREE_PRO_DAYS,
             isTrialExpired: false,
             plan: 'FREE_TRIAL',
             status: 'ACTIVE',
-            planName: '15-Day Free Trial (15 days left)'
+            planName: `${FREE_PRO_PLAN_LABEL} (${FREE_PRO_DAYS} days left)`
           }
         }
       };
@@ -592,13 +596,12 @@ const api = {
               const sub = subs?.find(s => s.user_id === p.user_id);
               const isOwner = ['ganeshmetku7832@gmail.com', 'ganesh.technicul@gmail.com', 'developertechx@gmail.com'].includes((p.email || '').toLowerCase().trim());
               
-              const now = Date.now();
-              const createdAtMs = p.created_at ? new Date(p.created_at).getTime() : now;
-              const trialEnd = sub?.trial_end_date 
-                ? new Date(sub.trial_end_date).getTime() 
-                : (createdAtMs + 15 * 86400000);
+              const trialEnd = resolveFreeProEndMs({
+                trialEndDate: sub?.trial_end_date,
+                startDate: sub?.trial_start_date || p.created_at
+              });
               
-              const daysRemaining = isOwner ? 999 : Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)));
+              const daysRemaining = isOwner ? 999 : daysLeft(trialEnd);
               const isPro = isOwner ? true : Boolean(sub?.is_pro);
               const isTrialExpired = !isPro && daysRemaining <= 0;
 
@@ -798,7 +801,7 @@ const api = {
 
     // 3. Create Invoice
     if (url.includes('/invoices')) {
-      const invDate = payload.invoiceDate || new Date().toISOString().split('T')[0];
+      const invDate = payload.invoiceDate || toLocalISODate();
       const targetFy = getFinancialYear(invDate);
 
       // Duplicate Check (VAL-02): Disallow duplicate invoice number within the same Financial Year
@@ -845,7 +848,7 @@ const api = {
             .insert({
               user_id: user.id,
               invoice_number: payload.invoiceNumber,
-              invoice_date: payload.invoiceDate || new Date().toISOString().split('T')[0],
+              invoice_date: payload.invoiceDate || toLocalISODate(),
               due_date: payload.dueDate || null,
               invoice_type: payload.invoiceType || 'TAX_INVOICE',
               currency: payload.currency || 'INR',
@@ -957,22 +960,29 @@ const api = {
     // 5. Submit Support Ticket
     if (url.includes('/contact')) {
       const ticketId = 'SUP-' + Date.now().toString(36).toUpperCase();
-      if (supabase) {
-        try {
-          await supabase.from('contact_tickets').insert({
-            user_id: user?.id || null,
-            ticket_id: ticketId,
-            name: payload.name || 'Anonymous',
-            email: payload.email || '',
-            phone: payload.phone || '',
-            category: payload.category || 'General Support',
-            subject: payload.subject || '',
-            message: payload.message || '',
-            status: 'OPEN'
-          });
-        } catch (e) {}
+      const failure = { data: { success: false, error: 'Could not send your message right now. Please try again, or email us directly.' } };
+      if (!supabase) return failure;
+      try {
+        const { error } = await supabase.from('contact_tickets').insert({
+          user_id: user?.id || null,
+          ticket_id: ticketId,
+          name: payload.name || 'Anonymous',
+          email: payload.email || '',
+          phone: payload.phone || '',
+          category: payload.category || 'General Support',
+          subject: payload.subject || '',
+          message: payload.message || '',
+          status: 'OPEN'
+        });
+        if (error) {
+          console.error('Support ticket insert failed:', error);
+          return failure;
+        }
+      } catch (e) {
+        console.error('Support ticket insert failed:', e);
+        return failure;
       }
-      return { data: { success: true, message: 'Support ticket submitted successfully! Ticket ID: ' + ticketId } };
+      return { data: { success: true, data: { ticketId }, message: 'Support ticket submitted successfully! Ticket ID: ' + ticketId } };
     }
 
     // Admin Claims Approval / Rejection
@@ -1213,7 +1223,7 @@ const api = {
             }, { onConflict: 'user_id' });
         } catch (e) {}
       }
-      return { data: { success: true, message: 'Trial extended by 15 days.' } };
+      return { data: { success: true, message: `Free access extended by ${payload.days || 15} days.` } };
     }
 
     return { data: { success: true } };

@@ -3,6 +3,7 @@ const router = express.Router();
 const { verifyToken } = require('../middleware/auth');
 const { isInitialized, admin } = require('../config/firebaseAdmin');
 const { readDb, writeDb } = require('../utils/db');
+const { istISODate, istISODateAfterDays } = require('../utils/dates');
 
 const generateId = () => 'inv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
 
@@ -206,8 +207,8 @@ router.post('/', verifyToken, async (req, res) => {
     const newInvoice = {
       tenantId,
       invoiceNumber: invoiceNumber || formatInvoiceNumber(currentCount),
-      invoiceDate: invoiceDate || new Date().toISOString().split('T')[0],
-      dueDate: dueDate || new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
+      invoiceDate: invoiceDate || istISODate(),
+      dueDate: dueDate || istISODateAfterDays(15),
       invoiceType,
       currency: currency || 'INR',
       exportDetails: exportDetails || null,

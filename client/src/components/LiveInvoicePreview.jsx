@@ -264,7 +264,7 @@ export default function LiveInvoicePreview({
               ) : (
                 <tr>
                   <td colSpan="6" className="py-6 text-center text-slate-400 italic">
-                    Type item name on the left to see live preview
+                    Add an item in Bill Entry to see the live preview
                   </td>
                 </tr>
               )}

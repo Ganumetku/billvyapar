@@ -643,7 +643,6 @@ export async function generateInvoicePDF(invoice, businessOverride = null) {
     doc.setFontSize(6.5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(148, 163, 184);
-    doc.text('Generated via GSTBillo (gstbillo.com)', 105, 290, { align: 'center' });
     doc.text(`Page ${p} of ${totalPages}`, 196, 290, { align: 'right' });
   }
 

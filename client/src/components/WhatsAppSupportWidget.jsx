@@ -1,9 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 
 export default function WhatsAppSupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolledPastFold, setScrolledPastFold] = useState(false);
+  const { pathname } = useLocation();
   const supportPhone = '918433877355'; // Owner / Support WhatsApp number
+  const isBillEditor = pathname === '/invoices/new';
+
+  useEffect(() => {
+    const onScroll = () => setScrolledPastFold(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  const mobileVisibility = isBillEditor
+    ? 'hidden lg:flex'
+    : (scrolledPastFold || isOpen ? 'flex' : 'hidden md:flex');
 
   const handleOpenWhatsApp = (customMsg = '') => {
     const defaultMsg = 'Namaste! 🙏 I am using GSTBillo (GST Bill Maker) app and I need help regarding: ';
@@ -12,7 +27,7 @@ export default function WhatsAppSupportWidget() {
   };
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end font-sans">
+    <div className={`fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 flex-col items-end font-sans ${mobileVisibility}`}>
       {/* Quick Action Popup when clicked */}
       {isOpen && (
         <div className="mb-3 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3 animate-fadeIn text-slate-900 text-xs">
@@ -25,7 +40,7 @@ export default function WhatsAppSupportWidget() {
                 <div className="font-extrabold text-slate-900 text-xs">GSTBillo Support</div>
                 <div className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Online • Typically replies in 5 mins
+                  Usually replies within a few hours
                 </div>
               </div>
             </div>
@@ -49,10 +64,10 @@ export default function WhatsAppSupportWidget() {
               👉 Invoice kaise banayein?
             </button>
             <button
-              onClick={() => handleOpenWhatsApp('Hello! I want to upgrade to GSTBillo Pro (₹49/mo).')}
+              onClick={() => handleOpenWhatsApp('Hello! I have a question about the GSTBillo Pro plan.')}
               className="w-full text-left p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium transition-colors"
             >
-              💎 Pro Subscription Lena Hai
+              💎 Pro Plan ke baare mein
             </button>
             <button
               onClick={() => handleOpenWhatsApp('Hello! I have a question regarding my account.')}

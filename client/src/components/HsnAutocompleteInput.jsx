@@ -92,7 +92,7 @@ export default function HsnAutocompleteInput({
         type="text"
         maxLength={40}
         data-rule46-field={dataRule46Field}
-        placeholder="e.g. 8471 or search"
+        placeholder="HSN e.g. 8471"
         value={value}
         onFocus={() => {
           setIsOpen(true);

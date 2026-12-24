@@ -80,16 +80,16 @@ export default function About() {
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-2 shadow-xs">
             <Printer className="w-5 h-5 text-blue-700" />
-            <h2 className="text-base font-bold text-slate-900">A4 PDF, Thermal POS &amp; UPI QR</h2>
+            <h2 className="text-base font-bold text-slate-900">A4 PDF, Thermal Receipt &amp; UPI QR</h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Download watermark-free A4 PDFs, print 2-inch (58mm) or 3-inch (80mm) thermal receipts, add dynamic UPI QR codes, and share bills on WhatsApp.
+              Download watermark-free A4 PDFs, print 2-inch (58mm) or 3-inch (80mm) thermal receipts, add a UPI QR code with the exact amount, and share bills on WhatsApp.
             </p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-2 shadow-xs">
             <Lock className="w-5 h-5 text-blue-700" />
             <h2 className="text-base font-bold text-slate-900">Transparent Data Control</h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Guest drafts stay in your local browser storage, while optional free registered accounts sync with isolated multi-tenant PostgreSQL Row-Level Security (RLS).
+              Guest bills stay in your browser on your own device. With a free account, your bills are saved online and only you can see them.
             </p>
           </div>
         </section>

@@ -193,10 +193,10 @@ export default function VyaparAlternativeFree() {
         {/* Real Screenshots Preview */}
         <div className="grid md:grid-cols-2 gap-4 mb-10">
           <div className="bg-white border border-slate-200 p-4 rounded shadow-xs">
-            <span className="text-xs font-semibold text-slate-800">Online Web Billing Desk</span>
+            <span className="text-xs font-semibold text-slate-800">A4 GST Bill (Sample)</span>
             <img 
               src="/images/landing/hero-billing-desk-sm.webp" 
-              alt="GSTBillo browser billing desk preview" 
+              alt="Sample A4 GST tax invoice made on GSTBillo" 
               className="w-full rounded border border-slate-200 mt-2" 
               loading="lazy" 
             />

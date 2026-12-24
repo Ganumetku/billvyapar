@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import SEO from '../components/SEO';
+import { FREE_PRO_DAYS, PRO_PRICE_MONTHLY } from '../utils/plan';
 import { 
   ShieldCheck, 
   Zap, 
@@ -37,15 +38,19 @@ export default function Subscription() {
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [utrSubmitted, setUtrSubmitted] = useState(false);
 
-  const ownerUpiVpa = import.meta.env.VITE_OWNER_UPI_VPA || 'billing@upi';
-  const ownerWhatsApp = import.meta.env.VITE_OWNER_WHATSAPP || '919876543210';
+  const ownerUpiVpa = import.meta.env.VITE_OWNER_UPI_VPA || '';
+  const ownerWhatsApp = import.meta.env.VITE_OWNER_WHATSAPP || '918433877355';
 
   const handleOpenPaymentModal = () => {
+    if (!ownerUpiVpa) {
+      navigate('/contact');
+      return;
+    }
     if (!currentUser) {
       navigate('/signup', { 
         state: { 
           from: '/subscription', 
-          message: '💡 Please create a free account or sign in first so your ₹49 Pro Plan can be activated!' 
+          message: '💡 Please create a free account or sign in first so your ₹' + PRO_PRICE_MONTHLY + ' Pro Plan can be activated!' 
         } 
       });
       return;
@@ -75,7 +80,7 @@ export default function Subscription() {
 
   useEffect(() => {
     if (isUpiModalOpen) {
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent(import.meta.env.VITE_MERCHANT_NAME || 'GSTBillo')}&am=49&cu=INR&tn=${encodeURIComponent('GSTBillo Pro Subscription')}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpiVpa)}&pn=${encodeURIComponent(import.meta.env.VITE_MERCHANT_NAME || 'GSTBillo')}&am=${PRO_PRICE_MONTHLY}&cu=INR&tn=${encodeURIComponent('GSTBillo Pro Subscription')}`;
       QRCode.toDataURL(upiUrl, { margin: 1, width: 220 })
         .then(url => setQrCodeUrl(url))
         .catch(err => console.warn('QR Code generation error:', err));
@@ -99,7 +104,7 @@ export default function Subscription() {
       setSubmittingUtr(true);
       const res = await api.post('/subscription/submit-utr', {
         utrNumber: utrNumber.trim(),
-        amount: 49
+        amount: PRO_PRICE_MONTHLY
       });
       if (res.data?.success) {
         setUtrSubmitted(true);
@@ -116,7 +121,7 @@ export default function Subscription() {
 
   const handleWhatsAppConfirm = () => {
     const email = currentUser?.email || 'my-account';
-    const msg = `Hello! I have paid ₹49 for GSTBillo Pro Subscription.\n\n*Account Email:* ${email}\n*UTR / Ref No:* ${utrNumber || 'Attached Below'}\n\nPlease verify and activate my Pro Plan. Thank you!`;
+    const msg = `Hello! I have paid ₹${PRO_PRICE_MONTHLY} for GSTBillo Pro Subscription.\n\n*Account Email:* ${email}\n*UTR / Ref No:* ${utrNumber || 'Attached Below'}\n\nPlease verify and activate my Pro Plan. Thank you!`;
     const url = `https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
@@ -126,7 +131,7 @@ export default function Subscription() {
       navigate('/signup', { 
         state: { 
           from: '/subscription', 
-          message: '💡 Please create a free account or sign in first so your ₹49 Pro Plan can be activated!' 
+          message: '💡 Please create a free account or sign in first so your ₹' + PRO_PRICE_MONTHLY + ' Pro Plan can be activated!' 
         } 
       });
       return;
@@ -136,7 +141,7 @@ export default function Subscription() {
       setProcessing(true);
       setSuccessMsg('');
 
-      const orderRes = await api.post('/subscription/create-order', { planId: 'pro_monthly', amount: 49 });
+      const orderRes = await api.post('/subscription/create-order', { planId: 'pro_monthly', amount: PRO_PRICE_MONTHLY });
       
       if (!orderRes.data.success) {
         alert('Failed to initialize payment');
@@ -211,7 +216,7 @@ export default function Subscription() {
           GSTBillo <span className="text-emerald-600">Free 1-Year Pro Access</span>
         </h1>
         <p className="text-slate-600 text-sm max-w-lg mx-auto">
-          To empower new Indian businesses, SMEs, and entrepreneurs, we are offering full Pro Unlimited access free for 1 year. No subscription fees, no credit card required.
+          Every new account gets full Pro access free for 1 year. No credit card required. After your free year, you can continue Pro for ₹{PRO_PRICE_MONTHLY}/month. Creating bills without an account always stays free.
         </p>
       </div>
 
@@ -228,16 +233,22 @@ export default function Subscription() {
           <ShieldCheck className="w-9 h-9 text-emerald-600 shrink-0" />
           <div>
             <h2 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <span>Current Plan: 1-Year Free Startup Access (Pro Unlimited)</span>
+              <span>
+                Current Plan: {subStatus?.isPro ? 'Pro Unlimited' : subStatus?.isTrialExpired ? 'Free Year Ended' : '1-Year Free Pro'}
+              </span>
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Your account has full unlimited access to all features for 365 days. Enjoy unlimited invoice generation, GSTR-1 reports, WhatsApp sharing, and inventory management.
+              {subStatus?.isPro
+                ? 'Your account has Pro Unlimited access to all features.'
+                : subStatus?.isTrialExpired
+                  ? `Your free year has ended. Continue Pro for ₹${PRO_PRICE_MONTHLY}/month — contact us to renew.`
+                  : `Full Pro access for ${FREE_PRO_DAYS} days from signup${subStatus?.daysRemaining ? ` — ${subStatus.daysRemaining} days left` : ''}. Includes unlimited invoices, GSTR-1 reports, WhatsApp sharing, and inventory management.`}
             </p>
           </div>
         </div>
 
         <span className="text-xs px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-bold tracking-wide shrink-0">
-          ✓ PRO UNLIMITED ACTIVE
+          {subStatus?.isTrialExpired ? 'RENEWAL DUE' : '✓ PRO ACTIVE'}
         </span>
       </div>
 

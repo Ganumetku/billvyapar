@@ -63,7 +63,7 @@ export default function InvoiceTemplates() {
     <div className="bg-[#fafafa] text-slate-900 min-h-screen font-sans antialiased">
       <SEO
         title="Free GST Invoice Templates (A4 PDF & Thermal) | GSTBillo"
-        description="Explore free GST and Non-GST invoice templates for Indian retail shops, kirana stores, electronics, garments, and wholesalers. Customize and download PDF in 20 seconds."
+        description="Free GST and Non-GST invoice templates for kirana, electronics, garments and wholesale shops. Fill in your details and download the PDF in 20 seconds."
         canonicalUrl="https://gstbillo.com/invoice-templates"
         schemaData={pageSchema}
       />

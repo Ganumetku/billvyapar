@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { freeProEndDateFrom } from '../utils/plan';
 
 const AuthContext = createContext();
 
@@ -135,7 +136,7 @@ export function AuthProvider({ children }) {
     if (data.user) {
       const formatted = formatUser(data.user);
       if (data.session) {
-        // Ensure initial business profile & 15-day trial subscription are upserted
+        // Ensure initial business profile & 1-year free Pro subscription are upserted
         try {
           await supabase.from('business_profiles').upsert({
             user_id: data.user.id,
@@ -154,7 +155,7 @@ export function AuthProvider({ children }) {
             status: 'ACTIVE',
             is_pro: false,
             trial_start_date: new Date().toISOString(),
-            trial_end_date: new Date(Date.now() + 15 * 86400000).toISOString()
+            trial_end_date: freeProEndDateFrom()
           }, { onConflict: 'user_id' });
         } catch (e) {
           console.warn('Initial subscription sync note:', e);

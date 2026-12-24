@@ -7,6 +7,21 @@ import { buildHsnInvoicePrefillUrl } from '../utils/hsnSearch';
 import { getCapturedStaticTable } from '../utils/staticPrerenderCache';
 import { ArrowLeft, ArrowRight, FilePlus, AlertTriangle, ExternalLink } from 'lucide-react';
 
+const SEO_TITLE_MAX = 65;
+
+export function shortenChapterName(chapterName, maxLen) {
+  const name = String(chapterName || '').trim();
+  if (name.length <= maxLen) return name;
+  const firstClause = name.split(/[;,]/)[0].trim();
+  if (firstClause.length <= maxLen) return firstClause;
+  const cut = firstClause.slice(0, maxLen + 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  let short = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, maxLen)).replace(/[,:;\-\s]+$/, '');
+  const danglingWord = /\s+(and|or|of|the|for|with|in|to|made|other|such)$/i;
+  while (danglingWord.test(short)) short = short.replace(danglingWord, '');
+  return short;
+}
+
 export function formatChapterSeoTitle(chapterCode, chapterName, partInfo = null, totalParts = 1) {
   const cleanName = String(chapterName || `Chapter ${chapterCode}`).trim();
   const partSuffix = totalParts > 1 && partInfo
@@ -14,11 +29,20 @@ export function formatChapterSeoTitle(chapterCode, chapterName, partInfo = null,
     : '';
   const prefix = `HSN Code Chapter ${chapterCode}${partSuffix}: `;
   const tail = ' — Full List';
-  const full = `${prefix}${cleanName}${tail}`;
-  if (full.length <= 74) return full;
-  const maxNameLen = Math.max(18, 74 - prefix.length - tail.length);
-  const sliced = cleanName.slice(0, maxNameLen).replace(/[,:;-\s]+$/, '');
-  return `${prefix}${sliced}…${tail}`;
+  const firstClause = cleanName.split(/[;,]/)[0].trim();
+  const candidates = [
+    `${prefix}${cleanName}${tail}`,
+    `${prefix}${cleanName}`,
+    `${prefix}${firstClause}${tail}`,
+    `${prefix}${firstClause}`
+  ];
+  const fitting = candidates.find((title) => title.length <= SEO_TITLE_MAX);
+  if (fitting) return fitting;
+  return `${prefix}${shortenChapterName(firstClause, Math.max(12, SEO_TITLE_MAX - prefix.length))}`;
+}
+
+export function formatChapterSeoDescription(chapterCode, chapterName, partLabel, totalCodes) {
+  return `HSN Code Chapter ${chapterCode}${partLabel} (${shortenChapterName(chapterName, 55)}) ke sabhi ${totalCodes} HSN codes ki poori list dekhein.`;
 }
 
 export function buildChapterSchema(chapterCode, chapterName, partInfo = null, totalParts = 1) {
@@ -153,7 +177,7 @@ export default function HsnChapterPage({
   const chapterName = chapterData?.name || chapterMeta.name;
   const seoTitle = formatChapterSeoTitle(chapterCode, chapterName, partInfo, parts.length);
   const partLabel = parts.length > 1 ? ` Part ${partInfo.part} (Headings ${partInfo.fromHeading}–${partInfo.toHeading})` : '';
-  const seoDesc = `HSN Code Chapter ${chapterCode}${partLabel} (${chapterName.slice(0, 55)}) ke sabhi ${partInfo.totalCodes} HSN codes ki poori list dekhein.`;
+  const seoDesc = formatChapterSeoDescription(chapterCode, chapterName, partLabel, partInfo.totalCodes);
   const prevPart = partIndex > 0 ? parts[partIndex - 1] : null;
   const nextPart = partIndex < parts.length - 1 ? parts[partIndex + 1] : null;
   const prevChapter = metaIndex > 0 ? HSN_CHAPTERS_META[metaIndex - 1] : null;

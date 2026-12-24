@@ -4,7 +4,7 @@ const { verifyToken } = require('../middleware/auth');
 const { isInitialized, admin } = require('../config/firebaseAdmin');
 const { readDb, writeDb } = require('../utils/db');
 
-// GET /api/subscription/status - Get subscription status & 15-day free trial info
+// GET /api/subscription/status - Get subscription status & 1-year free Pro info
 router.get('/status', verifyToken, async (req, res) => {
   try {
     const tenantId = req.tenantId;
@@ -21,13 +21,13 @@ router.get('/status', verifyToken, async (req, res) => {
     }
 
     if (!subData) {
-      // Initialize 15-Day Free Trial
+      // Initialize 1-Year Free Pro
       const createdAt = new Date();
       subData = {
         plan: 'FREE_TRIAL',
         status: 'ACTIVE',
         trialStartDate: createdAt.toISOString(),
-        trialEndDate: new Date(createdAt.getTime() + 15 * 86400000).toISOString(),
+        trialEndDate: new Date(createdAt.getTime() + 365 * 86400000).toISOString(),
         isPro: false
       };
       const db = readDb();
@@ -46,7 +46,7 @@ router.get('/status', verifyToken, async (req, res) => {
         ...subData,
         daysRemaining,
         isTrialExpired,
-        planName: subData.isPro ? 'Pro Unlimited Plan' : `15-Day Free Trial (${daysRemaining} days left)`
+        planName: subData.isPro ? 'Pro Unlimited Plan' : `1-Year Free Pro (${daysRemaining} days left)`
       }
     });
   } catch (error) {
@@ -59,7 +59,7 @@ router.get('/status', verifyToken, async (req, res) => {
 router.post('/create-order', verifyToken, async (req, res) => {
   try {
     const tenantId = req.tenantId;
-    const { planId = 'pro_monthly', amount = 499 } = req.body; // ₹499 per month
+    const { planId = 'pro_monthly', amount = 49 } = req.body; // ₹49 per month
 
     const orderId = 'order_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
 

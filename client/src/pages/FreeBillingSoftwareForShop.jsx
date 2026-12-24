@@ -43,7 +43,7 @@ export default function FreeBillingSoftwareForShop() {
     {
       icon: Printer,
       title: "Thermal Printer Ready",
-      desc: "58mm (2-inch) aur 80mm (3-inch) thermal receipt printer se Bluetooth ya USB ke jariye turant print nikalein."
+      desc: "58mm (2-inch) ya 80mm (3-inch) thermal receipt print karein, kisi bhi printer par jisse aapka phone ya computer print kar sakta hai."
     },
     {
       icon: QrCode,

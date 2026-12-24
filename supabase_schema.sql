@@ -128,7 +128,7 @@ CREATE TABLE public.subscriptions (
     status TEXT DEFAULT 'ACTIVE',
     is_pro BOOLEAN DEFAULT false,
     trial_start_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    trial_end_date TIMESTAMP WITH TIME ZONE DEFAULT NOW() + INTERVAL '15 days',
+    trial_end_date TIMESTAMP WITH TIME ZONE DEFAULT NOW() + INTERVAL '365 days',
     current_period_start TIMESTAMP WITH TIME ZONE,
     current_period_end TIMESTAMP WITH TIME ZONE,
     utr_number TEXT,

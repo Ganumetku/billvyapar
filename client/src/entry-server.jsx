@@ -28,6 +28,7 @@ import HsnCodeFinder, {
 } from './pages/HsnCodeFinder';
 import HsnChapterPage, {
   formatChapterSeoTitle,
+  formatChapterSeoDescription,
   buildChapterSchema
 } from './pages/HsnChapterPage';
 import SacCodeListPage, {
@@ -103,8 +104,8 @@ export const routesConfig = {
             "20-Second Fast Billing with Live Invoice Preview",
             "GST Bill Maker with Instant WhatsApp Share",
             "Auto CGST, SGST & IGST Tax Calculator",
-            "Dynamic UPI Payment QR Code on Bills",
-            "Thermal POS 2-inch & 3-inch Print Support",
+            "UPI Payment QR Code on Every Bill",
+            "2-inch & 3-inch Thermal Receipt Print",
             "Zero Watermark on Bills"
           ]
         },
@@ -133,7 +134,7 @@ export const routesConfig = {
               "name": "GST bill kaise banaye?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Click 'Create New Bill', enter your business details, add the customer name, add products with their applicable GST rate, and click Save. You can download the A4 PDF or send it straight to the customer's WhatsApp."
+                "text": "Click 'Create New Bill', enter your shop details, add the customer name, add products with their applicable GST rate (0%, 5%, 18%, 40%, or custom %), and click Download PDF or WhatsApp. You can download the A4 invoice immediately without registration."
               }
             },
             {
@@ -141,7 +142,15 @@ export const routesConfig = {
               "name": "Can I create bills without creating an account?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. You can start creating bills immediately without signing up. Your data is stored safely in your browser. When you create a free account, your data syncs securely to the cloud."
+                "text": "Yes. You can start creating bills immediately as a guest without signing up. Your data is stored safely in your browser. When you create a free account, your data syncs securely to our cloud database."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where are my guest bills stored?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Guest bills and shop details are saved in your browser on this device only. Clearing your browser data will erase them. Create a free account to keep your bills safe and use them on any device."
               }
             },
             {
@@ -149,7 +158,7 @@ export const routesConfig = {
               "name": "Can I make bills if I do not have a GST number?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. Select the Non-GST option to generate a standard retail cash memo or Bill of Supply with zero tax calculation."
+                "text": "Yes. Select the Non-GST option (Bill of Supply) to generate a standard retail cash memo or quotation with zero tax calculation."
               }
             },
             {
@@ -162,18 +171,18 @@ export const routesConfig = {
             },
             {
               "@type": "Question",
-              "name": "How does the UPI QR code work?",
+              "name": "How does the UPI payment QR code work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Enter your UPI VPA (such as your PhonePe, Google Pay, or Paytm ID) in your business profile. A dynamic QR code with the exact bill amount prints automatically on the invoice."
+                "text": "Enter your UPI ID (your PhonePe, Google Pay or Paytm ID) in your shop details. A QR code with the exact bill amount prints on every bill. Your customer scans it with any UPI app and the money goes straight to your bank account."
               }
             },
             {
               "@type": "Question",
-              "name": "How is my business data stored?",
+              "name": "Can I print on a thermal receipt printer?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Guest data remains stored in your local browser. Registered accounts are securely encrypted and backed up in our enterprise database. We never sell or share your customer data."
+                "text": "Yes. Tap Print and choose a 2-inch (58mm) or 3-inch (80mm) receipt, or a normal A4 page. Any thermal printer that your phone or computer can print to will work."
               }
             }
           ]
@@ -419,7 +428,7 @@ export const routesConfig = {
   },
   '/invoice-templates': {
     title: 'Free GST Invoice Templates (A4 PDF & Thermal) | GSTBillo',
-    description: 'Explore free GST and Non-GST invoice templates for Indian retail shops, kirana stores, electronics, garments, and wholesalers. Customize and download PDF in 20 seconds.',
+    description: 'Free GST and Non-GST invoice templates for kirana, electronics, garments and wholesale shops. Fill in your details and download the PDF in 20 seconds.',
     canonical: 'https://gstbillo.com/invoice-templates',
     component: InvoiceTemplates,
     schema: {
@@ -493,7 +502,7 @@ export const routesConfig = {
   '/support': {
     title: 'Contact Support & Help | GSTBillo',
     description: 'Customer support and help desk for GSTBillo free GST invoice generator. Submit a ticket for billing, printer, or GST invoice help.',
-    canonical: 'https://gstbillo.com/support',
+    canonical: 'https://gstbillo.com/contact',
     component: ContactSupport,
     props: { canonicalPath: '/support' }
   },
@@ -568,7 +577,7 @@ export const routesConfig = {
           `/hsn-code/${partInfo.slug}`,
           {
             title: formatChapterSeoTitle(ch.code, ch.name, partInfo, chParts.length),
-            description: `HSN Code Chapter ${ch.code}${partLabel} (${ch.name.slice(0, 55)}) ke sabhi ${partInfo.totalCodes} HSN codes ki poori list dekhein.`,
+            description: formatChapterSeoDescription(ch.code, ch.name, partLabel, partInfo.totalCodes),
             canonical: `https://gstbillo.com/hsn-code/${partInfo.slug}`,
             component: HsnChapterPage,
             schema: buildChapterSchema(ch.code, ch.name, partInfo, chParts.length),

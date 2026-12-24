@@ -9,6 +9,8 @@ import {
   isDeleteConfirmationValid,
   isProtectedOwnerAccount
 } from '../utils/adminActions';
+import { localISODateAfterDays } from '../utils/localDate';
+import { FREE_PRO_DAYS } from '../utils/plan';
 import { 
   Users, 
   Clock, 
@@ -65,7 +67,7 @@ export default function Admin() {
   const [sqlCopied, setSqlCopied] = useState(false);
 
   // Default Calendar Date Range: All Time (From Jan 2026 to Tomorrow)
-  const tomorrowIso = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const tomorrowIso = localISODateAfterDays(1);
   const [startDate, setStartDate] = useState('2026-01-01');
   const [endDate, setEndDate] = useState(tomorrowIso);
   const [activePreset, setActivePreset] = useState('all');
@@ -201,13 +203,13 @@ export default function Admin() {
               ? {
                   ...u,
                   isPro: newIsPro,
-                  isTrialExpired: !newIsPro && (u.daysRemaining ?? 15) <= 0,
+                  isTrialExpired: !newIsPro && (u.daysRemaining ?? FREE_PRO_DAYS) <= 0,
                   plan: newIsPro ? 'PRO_UNLIMITED' : 'FREE_TRIAL'
                 }
               : u
           )
         );
-        setStatusMessage(`User status updated to ${newIsPro ? 'PRO Active' : 'Free Trial'}`);
+        setStatusMessage(`User status updated to ${newIsPro ? 'PRO Active' : 'Free Year'}`);
         loadAdminData({ silent: true });
       }
     } catch (err) {
@@ -295,8 +297,8 @@ export default function Admin() {
 
   // Preset Date Filter Handlers
   const setPresetDate = (days, presetName) => {
-    const end = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-    const start = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    const end = localISODateAfterDays(1);
+    const start = localISODateAfterDays(-days);
     setStartDate(start);
     setEndDate(end);
     setActivePreset(presetName);
@@ -701,7 +703,7 @@ export default function Admin() {
           </div>
 
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-2">
-            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Active 15-Day Trials</div>
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Free-Year Users</div>
             <div className="text-3xl font-bold text-amber-600">{periodActiveTrials}</div>
             <p className="text-xs text-amber-700 font-medium">In Trial Countdown</p>
           </div>
@@ -755,14 +757,14 @@ export default function Admin() {
                       <th className="py-3.5 px-4 w-12 text-center">#</th>
                       <th className="py-3.5 px-4">Business &amp; User Details</th>
                       <th className="py-3.5 px-4">Registration Date</th>
-                      <th className="py-3.5 px-4">15-Day Trial Countdown</th>
+                      <th className="py-3.5 px-4">Free Year Countdown</th>
                       <th className="py-3.5 px-4">Current Plan</th>
                       <th className="py-3.5 px-4 text-right">Owner Actions</th>
                     </tr>
 </thead>
                   <tbody className="divide-y divide-slate-100 text-sm">
                     {paginatedUsers.map((user, index) => {
-                      const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : 15;
+                      const daysLeft = user.daysRemaining !== undefined ? user.daysRemaining : FREE_PRO_DAYS;
                       const isExpired = user.isTrialExpired;
                       const serialNo = startIndex + index + 1;
                       const userClaim = safeClaimsList.find(c => {

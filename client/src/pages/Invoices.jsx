@@ -9,6 +9,7 @@ import { generateEwayBillJson } from '../utils/ewayBillGenerator';
 import { downloadFile } from '../utils/gstr1Generator';
 import { getTenantId } from '../utils/tenant';
 import { computeFloatingMenuPosition } from '../utils/dropdownPosition';
+import { toLocalISODate } from '../utils/localDate';
 import {
   formatCurrencyIN,
   formatSupplierAddress,
@@ -16,6 +17,7 @@ import {
   formatDateDDMMYYYY,
   formatGstRatePercent
 } from '../utils/invoiceRule46';
+import { THERMAL_WIDTHS, printThermalReceipt } from '../utils/thermalReceipt';
 import { 
   FileText, 
   Plus, 
@@ -322,7 +324,7 @@ export default function Invoices() {
         paidAmount: totalPaidNow,
         balanceDue: remainingBalance,
         paymentNotes: paymentNotes || `${paymentMethod} payment on ${new Date().toLocaleDateString()}`,
-        paymentDate: new Date().toISOString().split('T')[0]
+        paymentDate: toLocalISODate()
       });
 
       if (res.data.success) {
@@ -453,13 +455,13 @@ export default function Invoices() {
       doc.save(`${invoice.invoiceType || 'Invoice'}_${invoice.invoiceNumber}.pdf`);
     } catch (e) {}
 
-    const totalVal = getInvoiceGrandTotal(invoice).toLocaleString('en-IN');
-    const balance = getInvoiceBalanceDue(invoice).toLocaleString('en-IN');
+    const totalVal = formatCurrencyIN(getInvoiceGrandTotal(invoice));
+    const balance = formatCurrencyIN(getInvoiceBalanceDue(invoice));
     const upiVpa = invoice.business?.upiId || '';
     const typeTitle = TYPE_LABELS[invoice.invoiceType]?.label || 'Tax Invoice';
-    const statusText = invoice.status === 'PAID' ? 'PAID ✅' : (invoice.status === 'PARTIALLY PAID' ? `PARTIALLY PAID (Balance: ₹${balance}.00)` : `UNPAID (Due: ₹${totalVal}.00)`);
+    const statusText = invoice.status === 'PAID' ? 'PAID ✅' : (invoice.status === 'PARTIALLY PAID' ? `PARTIALLY PAID (Balance: ₹${balance})` : `UNPAID (Due: ₹${totalVal})`);
 
-    let message = `Hello *${invoice.customer?.name || 'Customer'}*,\n\nHere is your ${typeTitle} *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n📄 *Doc No:* #${invoice.invoiceNumber}\n💰 *Grand Total:* ₹${totalVal}.00\n💳 *Payment Status:* ${statusText}\n🗓️ *Date:* ${invoice.invoiceDate || ''}`;
+    let message = `Hello *${invoice.customer?.name || 'Customer'}*,\n\nHere is your ${typeTitle} *#${invoice.invoiceNumber}* from *${invoice.business?.businessName || 'our business'}*.\n\n📄 *Doc No:* #${invoice.invoiceNumber}\n💰 *Grand Total:* ₹${totalVal}\n💳 *Payment Status:* ${statusText}\n🗓️ *Date:* ${formatDateDDMMYYYY(invoice.invoiceDate)}`;
 
     if (invoice.status !== 'PAID') {
       message += `\n⏳ *Balance Due:* ₹${balance}.00\n📅 *Due Date:* ${invoice.dueDate || invoice.invoiceDate || 'Immediate'}`;
@@ -1797,7 +1799,7 @@ export default function Invoices() {
           <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-bold text-slate-900 text-sm">80mm POS Thermal Receipt</h3>
+                <h3 className="font-bold text-slate-900 text-sm">Thermal Receipt Preview</h3>
                 <button onClick={() => setPosReceiptInvoice(null)} className="p-1 rounded-lg bg-slate-100 text-slate-500">
                   <X className="w-4 h-4" />
                 </button>
@@ -1896,17 +1898,21 @@ export default function Invoices() {
                 <div className="text-right text-[9px] text-slate-500 pt-2">
                   For {posReceiptInvoice.business?.businessName || 'Business'} • Authorized Signatory
                 </div>
-                <div className="text-center text-[10px] text-slate-400 pt-1">Generated via GSTBillo (gstbillo.com)</div>
               </div>
 
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => window.print()}
-                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Print Thermal Receipt</span>
-                </button>
+              <div className="grid grid-cols-2 gap-2">
+                {THERMAL_WIDTHS.map((w, idx) => (
+                  <button
+                    key={w.mm}
+                    onClick={() => printThermalReceipt(posReceiptInvoice, w.mm).catch((err) => alert(err.message))}
+                    className={`py-2.5 rounded-xl font-bold text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5 ${
+                      idx === 0 ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-800'
+                    }`}
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Print {w.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
